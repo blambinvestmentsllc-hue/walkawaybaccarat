@@ -18,10 +18,9 @@ window.WAB_CONFIG = {
   book: {
     title: "Walk Away Baccarat",
     subtitle: "The Honest Strategy and Bankroll Playbook for Your Vegas or Macau Trip",
-    author: "Maxwell Pepper",
     release: "December 2026",
     /* TODO: replace with the live Amazon product URL when the KDP listing is up. */
-    url: "https://www.amazon.com/s?k=Walk+Away+Baccarat+Maxwell+Pepper"
+    url: "https://www.amazon.com/s?k=Walk+Away+Baccarat"
   },
   /* Homepage and /lab/ waitlist. /try/ has no form. */
   waitlist: {
