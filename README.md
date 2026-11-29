@@ -8,9 +8,7 @@ node tools/verify-sim.cjs --quick
 node tools/check-try.cjs
 ```
 
-Edit payment links, the book URL, the contact mailbox, and the Formspree id in `js/config.js`.
+Edit payment links, the book URL, and the contact mailbox in `js/config.js`. The homepage and `/lab/` waitlist posts to FormSubmit at `hello@walkawaybaccarat.com`.
 
-- TODO: replace `YOUR_FORM_ID` in `formspreeEndpoint` before the waitlist can deliver mail.
 - TODO: replace `book.url` with the live Amazon listing.
-- TODO: confirm `hello@walkawaybaccarat.com` receives mail.
 - Optional: set `stripe.walk71Url` to the monthly link plus `?prefilled_promo_code=WALK71` if the Stripe promotion code should be prefilled.

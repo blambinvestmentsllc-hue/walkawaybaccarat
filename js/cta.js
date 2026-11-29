@@ -23,8 +23,30 @@
   var codes = document.querySelectorAll("[data-trial-code]");
   for (var c = 0; c < codes.length; c++) codes[c].textContent = cfg.trialCode;
 
-  var forms = document.querySelectorAll("form[data-waitlist]");
-  for (var f = 0; f < forms.length; f++) forms[f].action = cfg.formspreeEndpoint;
+  var wait = cfg.waitlist;
+  if (wait && wait.action) {
+    var forms = document.querySelectorAll("form[data-waitlist]");
+    for (var f = 0; f < forms.length; f++) {
+      forms[f].action = wait.action;
+      forms[f].method = "POST";
+      setHidden(forms[f], "_subject", wait.subject);
+      setHidden(forms[f], "_template", wait.template);
+      setHidden(forms[f], "_captcha", wait.captcha);
+      setHidden(forms[f], "_next", wait.next);
+    }
+  }
+
+  function setHidden(form, name, value) {
+    if (value == null) return;
+    var field = form.querySelector('input[name="' + name + '"]');
+    if (!field) {
+      field = document.createElement("input");
+      field.type = "hidden";
+      field.name = name;
+      form.insertBefore(field, form.firstChild);
+    }
+    field.value = value;
+  }
 
   var mails = document.querySelectorAll("[data-cta='mail']");
   for (var m = 0; m < mails.length; m++) {

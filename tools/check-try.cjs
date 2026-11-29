@@ -54,9 +54,28 @@ assert(/mailto:/i.test(help), "/help/ needs a mailto link");
 assert(!/<form/i.test(help), "/help/ must not include a form");
 assert(help.includes("1-800-GAMBLER"), "helpline missing on /help/");
 
+const home = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const lab = fs.readFileSync(path.join(__dirname, "..", "lab", "index.html"), "utf8");
+const action = "https://formsubmit.co/hello@walkawaybaccarat.com";
+[home, lab].forEach((page) => {
+  assert(page.includes(action), "waitlist action");
+  assert(page.includes('name="_subject" value="Walk Away Baccarat waitlist signup"'), "waitlist subject");
+  assert(page.includes('name="_template" value="table"'), "waitlist template");
+  assert(page.includes('name="_captcha" value="false"'), "waitlist captcha");
+  assert(page.includes('name="_next" value="https://walkawaybaccarat.com/thanks/"'), "waitlist next");
+  assert(page.includes('name="_honey"'), "waitlist honeypot");
+});
+assert(!/formspree|YOUR_FORM_ID/i.test(home + lab), "Formspree placeholder still present");
+assert(!/formsubmit/i.test(html), "/try/ must not post to FormSubmit");
+
+const thanks = fs.readFileSync(path.join(__dirname, "..", "thanks", "index.html"), "utf8");
+assert(!/<form/i.test(thanks), "thanks page must not include a form");
+
 const config = fs.readFileSync(path.join(__dirname, "..", "js", "config.js"), "utf8");
 assert(config.includes("https://buy.stripe.com/cNieV6aQda793Hfgh2bjW06"), "monthly Stripe URL");
 assert(config.includes("https://buy.stripe.com/fZudR2e2pcfhelT4ykbjW05"), "lifetime Stripe URL");
+assert(config.includes(action), "config waitlist action");
+assert(!/YOUR_FORM_ID|formspree/i.test(config), "config still mentions Formspree");
 assert(fs.readFileSync(path.join(__dirname, "..", "CNAME"), "utf8").trim() === "walkawaybaccarat.com", "CNAME");
 
 if (failed) process.exit(1);

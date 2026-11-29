@@ -5,7 +5,6 @@ window.WAB_CONFIG = {
   brand: "Walk Away Baccarat",
   siteUrl: "https://walkawaybaccarat.com",
   trialCode: "WALK71",
-  /* TODO: confirm this mailbox is live before the book ships. */
   contactEmail: "hello@walkawaybaccarat.com",
   stripe: {
     monthlyUrl: "https://buy.stripe.com/cNieV6aQda793Hfgh2bjW06",
@@ -24,7 +23,12 @@ window.WAB_CONFIG = {
     /* TODO: replace with the live Amazon product URL when the KDP listing is up. */
     url: "https://www.amazon.com/s?k=Walk+Away+Baccarat+Maxwell+Pepper"
   },
-  /* TODO: replace YOUR_FORM_ID with the real Formspree form id.
-     The waitlist on the homepage and /lab/ posts here. /try/ has no form. */
-  formspreeEndpoint: "https://formspree.io/f/YOUR_FORM_ID"
+  /* Homepage and /lab/ waitlist. /try/ has no form. */
+  waitlist: {
+    action: "https://formsubmit.co/hello@walkawaybaccarat.com",
+    subject: "Walk Away Baccarat waitlist signup",
+    template: "table",
+    captcha: "false",
+    next: "https://walkawaybaccarat.com/thanks/"
+  }
 };
