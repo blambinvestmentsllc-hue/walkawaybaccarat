@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>You’re in — Walk Away Baccarat</title>
+  <meta name="description" content="Thank you for checking out Strategy Lab early access.">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://walkawaybaccarat.com/lab/welcome/">
+  <meta property="og:title" content="You’re in — Walk Away Baccarat">
+  <meta property="og:description" content="Thank you for checking out Strategy Lab early access.">
+  <meta property="og:image" content="https://walkawaybaccarat.com/assets/og.png">
+  <meta name="theme-color" content="#0e2419">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="page-welcome">
+  <header class="site-header">
+    <div class="bar">
+      <a class="wordmark" href="/"><span>Walk Away</span> Baccarat</a>
+      <nav aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/try/">Calculator</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <article class="wrap welcome-card">
+      <p class="kicker">Strategy Lab · early access</p>
+      <h1>Thank you.</h1>
+      <p>If Stripe sent you here, checkout finished. Early access is tied to the email on your Stripe receipt. This page never sees your card.</p>
+      <p id="checkout-missing">No checkout reference was attached to this link. If you just paid, the receipt from Stripe is the record that matters.</p>
+      <p id="checkout-ref" hidden>Checkout reference<br><code class="ref" id="ref-value"></code></p>
+      <p>The free Trip Bankroll Calculator is ready now. The rest of the lab is in early access, and we’ll use the address you checked out with.</p>
+      <p><a class="btn btn-felt" href="/try/">Open the free calculator</a></p>
+      <p class="fine">21+. For education and entertainment. No system beats the house edge. Help: <a href="tel:18004262537">1-800-GAMBLER</a>.</p>
+    </article>
+  </main>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var raw = params.get("session_id");
+      var missing = document.getElementById("checkout-missing");
+      var box = document.getElementById("checkout-ref");
+      var code = document.getElementById("ref-value");
+      if (!raw || !box || !code) return;
+      var clean = raw.trim();
+      if (!/^[A-Za-z0-9_\-]{8,255}$/.test(clean)) return;
+      code.textContent = clean;
+      box.hidden = false;
+      if (missing) missing.hidden = true;
+    })();
+  </script>
+</body>
+</html>

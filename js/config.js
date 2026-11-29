@@ -1,0 +1,30 @@
+/* Walk Away Baccarat — public site config.
+   Change payment and book links here. js/cta.js copies them onto every
+   [data-cta] control. Do not add real-money casino links. */
+window.WAB_CONFIG = {
+  brand: "Walk Away Baccarat",
+  siteUrl: "https://walkawaybaccarat.com",
+  trialCode: "WALK71",
+  /* TODO: confirm this mailbox is live before the book ships. */
+  contactEmail: "hello@walkawaybaccarat.com",
+  stripe: {
+    monthlyUrl: "https://buy.stripe.com/cNieV6aQda793Hfgh2bjW06",
+    lifetimeUrl: "https://buy.stripe.com/fZudR2e2pcfhelT4ykbjW05",
+    /* WALK71 is typed on the monthly Stripe checkout ("Add promotion code").
+       To prefill it later, set walk71Url to monthlyUrl + "?prefilled_promo_code=WALK71". */
+    walk71Url: "https://buy.stripe.com/cNieV6aQda793Hfgh2bjW06",
+    monthlyPrice: "$4.99/month",
+    lifetimePrice: "$29.99 lifetime"
+  },
+  book: {
+    title: "Walk Away Baccarat",
+    subtitle: "The Honest Strategy and Bankroll Playbook for Your Vegas or Macau Trip",
+    author: "Maxwell Pepper",
+    release: "December 2026",
+    /* TODO: replace with the live Amazon product URL when the KDP listing is up. */
+    url: "https://www.amazon.com/s?k=Walk+Away+Baccarat+Maxwell+Pepper"
+  },
+  /* TODO: replace YOUR_FORM_ID with the real Formspree form id.
+     The waitlist on the homepage and /lab/ posts here. /try/ has no form. */
+  formspreeEndpoint: "https://formspree.io/f/YOUR_FORM_ID"
+};

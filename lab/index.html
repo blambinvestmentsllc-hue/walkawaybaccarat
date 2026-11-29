@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strategy Lab early access — Walk Away Baccarat</title>
+  <meta name="description" content="Strategy Lab is in early access. Run the free baccarat trip calculator, or join for $4.99 a month or $29.99 once. Book code WALK71 is the first month free.">
+  <link rel="canonical" href="https://walkawaybaccarat.com/lab/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Walk Away Baccarat">
+  <meta property="og:title" content="Strategy Lab early access">
+  <meta property="og:description" content="The free calculator is here. Early access to the lab is $4.99 a month or $29.99 once.">
+  <meta property="og:url" content="https://walkawaybaccarat.com/lab/">
+  <meta property="og:image" content="https://walkawaybaccarat.com/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://walkawaybaccarat.com/assets/og.png">
+  <meta name="theme-color" content="#0e2419">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="page-lab">
+  <a class="skip" href="#calculator">Skip to the calculator</a>
+  <header class="site-header">
+    <div class="bar">
+      <a class="wordmark" href="/"><span>Walk Away</span> Baccarat</a>
+      <nav aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/try/">Calculator</a>
+        <a href="/lab/" aria-current="page">Lab</a>
+        <a href="/#book">Book</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="wrap try-lead">
+      <p class="kicker">Early access · the calculator is free</p>
+      <h1>Strategy Lab</h1>
+      <p>Open a book preset with the address (try <a href="/lab/?s=flat-banker">flat Banker</a>, <a href="/lab/?s=martingale">Martingale</a>, <a href="/lab/?s=paroli">Paroli</a>, <a href="/lab/?s=flat-player">Player</a>), or set your own numbers. The shoe is dealt on this device.</p>
+    </div>
+    <div class="wrap" id="calculator">
+      <div id="trip-calc"></div>
+      <noscript><p>The calculator needs JavaScript. The published table is on the <a href="/results/">results page</a>.</p></noscript>
+    </div>
+    <section class="wrap" style="padding-top:0.5rem">
+      <p class="kicker">Join early access</p>
+      <h2>$4.99 a month, or $29.99 once.</h2>
+      <p>The calculator above stays free. Early access is the paid home for the lab as it opens. Checkout is on Stripe. Code <strong data-trial-code>WALK71</strong> from the book makes the first month free — enter it on the monthly checkout.</p>
+      <div class="price-grid">
+        <article class="price">
+          <p class="kicker">Monthly</p>
+          <p class="amount" data-price="monthly">$4.99/month</p>
+          <p>Cancel anytime from Stripe. WALK71 applies here.</p>
+          <a class="btn btn-felt" data-cta="monthly" href="/lab/">Join monthly early access</a>
+        </article>
+        <article class="price">
+          <p class="kicker">Lifetime</p>
+          <p class="amount" data-price="lifetime">$29.99 lifetime</p>
+          <p>One payment. No renewal.</p>
+          <a class="btn btn-gold" data-cta="lifetime" href="/lab/">Get lifetime access</a>
+        </article>
+      </div>
+      <form class="waitlist" data-waitlist method="POST" action="https://formspree.io/f/YOUR_FORM_ID">
+        <!-- TODO: Formspree id is set in js/config.js. Replace YOUR_FORM_ID. -->
+        <input type="hidden" name="_subject" value="Walk Away Baccarat lab waitlist">
+        <label>Email, if you want a note when the lab changes
+          <input type="email" name="email" required autocomplete="email" placeholder="you@example.com">
+        </label>
+        <label class="hp">Company<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label>
+        <button class="btn btn-felt" type="submit">Join the waitlist</button>
+        <p class="fine">Product notes only. This form does nothing useful until the Formspree id in the config is real.</p>
+      </form>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="rg">
+        <p class="rg-title">A limit is part of the plan.</p>
+        <p>You must be <strong>21 or older</strong>. For education and entertainment. No system beats the house edge. If gambling stops being entertainment, stop. Call <a href="tel:18004262537">1-800-GAMBLER</a> or see the <a href="/help/">help page</a>.</p>
+      </div>
+      <div class="foot">
+        <p>Walk Away Baccarat · Maxwell Pepper</p>
+        <p class="fine">Not affiliated with any casino. © 2026 Walk Away Baccarat</p>
+      </div>
+    </div>
+  </footer>
+  <script src="/js/config.js"></script>
+  <script src="/js/reference.js"></script>
+  <script src="/js/sim.js"></script>
+  <script src="/js/cta.js"></script>
+  <script src="/js/calculator.js"></script>
+  <script>WabCalc.mount("#trip-calc", { autoRun: true });</script>
+</body>
+</html>

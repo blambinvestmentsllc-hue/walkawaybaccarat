@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free Trip Bankroll Calculator — Walk Away Baccarat</title>
+  <meta name="description" content="Free baccarat practice: a trip calculator, a hand dealer, shoe streaks, and a printable walk-away card. No signup. 21+. No system beats the house edge.">
+  <link rel="canonical" href="https://walkawaybaccarat.com/try/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Walk Away Baccarat">
+  <meta property="og:title" content="Free Trip Bankroll Calculator">
+  <meta property="og:description" content="Practice the walk-away rules in your browser. No signup. The average trip is still a loss.">
+  <meta property="og:url" content="https://walkawaybaccarat.com/try/">
+  <meta property="og:image" content="https://walkawaybaccarat.com/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://walkawaybaccarat.com/assets/og.png">
+  <meta name="theme-color" content="#0e2419">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="page-try">
+  <a class="skip" href="#bankroll">Skip to the calculator</a>
+  <header class="site-header">
+    <div class="bar">
+      <a class="wordmark" href="/"><span>Walk Away</span> Baccarat</a>
+      <nav aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/try/" aria-current="page">Calculator</a>
+        <a href="/lab/">Lab</a>
+        <a href="/help/">Help</a>
+      </nav>
+    </div>
+  </header>
+  <main id="content">
+    <div class="wrap try-lead">
+      <p class="kicker">Free practice · no account · 21+</p>
+      <h1>Trip Bankroll Calculator</h1>
+      <p>The book’s chapter links land on this page. The simulator is first. Nothing you type is uploaded, and nothing here asks for an email.</p>
+      <nav class="chapter-nav" aria-label="Chapters">
+        <a href="#leave-ahead">Leave ahead</a>
+        <a href="#deal">The deal</a>
+        <a href="#house-edge">House edge</a>
+        <a href="#streaks">Streaks</a>
+        <a href="#goals">Goals</a>
+        <a href="#bankroll">Bankroll</a>
+        <a href="#flat-banker">Flat Banker</a>
+        <a href="#martingale">Martingale</a>
+        <a href="#paroli">Paroli</a>
+        <a href="#fibonacci">Fibonacci</a>
+        <a href="#compare">Compare</a>
+        <a href="#time-cap">Time cap</a>
+        <a href="#plan">Plan</a>
+        <a href="#card">Card</a>
+      </nav>
+    </div>
+
+    <section id="bankroll" class="wrap try-block">
+      <h2>Bankroll</h2>
+      <p>Set the money you can lose, the bet, and the lines where the session ends. Chapter links preload a strategy in these controls.</p>
+      <div id="trip-calc"></div>
+      <noscript><p>The calculator needs JavaScript to deal the shoe on your device. It does not ask for an email. The published table is on the <a href="/results/">results page</a>.</p></noscript>
+    </section>
+
+    <section id="leave-ahead" class="wrap try-block">
+      <p class="kicker">The hook</p>
+      <h2>7 in 10 trips can leave ahead.</h2>
+      <p data-lesson="leave-ahead"></p>
+      <p>Flat Banker, $1,000, $25 bets, 100,000 trips. With no win goal, 44.1% finish ahead and the average trip loses $49.89. With a +10% win goal and a −50% stop, 70.6% finish ahead. The average win is $109.99. The average loss is $343.11. The average trip still loses $23.02, because those trips lasted about 86 hands instead of 190.</p>
+      <div class="pair">
+        <figure>
+          <figcaption>44% <span>no win goal</span></figcaption>
+          <img src="/assets/charts/ahead-44.svg" width="280" height="280" alt="44 of 100 dots marked as finishing ahead.">
+        </figure>
+        <figure>
+          <figcaption>71% <span>+10% and −50%</span></figcaption>
+          <img src="/assets/charts/ahead-71.svg" width="280" height="280" alt="71 of 100 dots marked as finishing ahead.">
+        </figure>
+      </div>
+    </section>
+
+    <section id="deal" class="wrap try-block">
+      <p class="kicker">Punto banco</p>
+      <h2>How a hand is dealt</h2>
+      <p>Two cards each. Closest to 9 wins. A total of 8 or 9 is a natural and nobody draws. Otherwise the Player draws on 0–5 and stands on 6–7. The Banker then draws or stands from the Player’s third card, or from the Banker’s own total if the Player stood.</p>
+      <div class="hand" aria-live="polite">
+        <div class="hand-side"><span class="who">Player</span><div id="player-cards"></div><span class="total-pip" id="player-total"></span></div>
+        <div class="hand-side"><span class="who">Banker</span><div id="banker-cards"></div><span class="total-pip" id="banker-total"></span></div>
+      </div>
+      <p id="deal-rule">Dealing…</p>
+      <p id="deal-winner"></p>
+      <p class="no-print"><button class="btn btn-felt" type="button" id="deal-again">Deal another hand</button></p>
+    </section>
+
+    <section id="house-edge" class="wrap try-block">
+      <p class="kicker">Measured, not marketed</p>
+      <h2>The house edge</h2>
+      <p>Published 8-deck figures: Banker wins about 45.86% of hands, Player 44.62%, Tie 9.52%. The house edge is about 1.06% on Banker and about 1.24% on Player. A $25 Banker bet costs about 26 cents in expectation. A $25 Player bet costs about 31 cents. A $25 Tie bet, paying 8 to 1, costs about $3.60. Ties on Banker or Player only push. They do not create an edge.</p>
+      <p id="edge-live">Measuring a fresh sample of hands…</p>
+      <p>No card-counting shortcut in this game is useful for a tourist. The calculator does not pretend otherwise. Side bets are not part of the plan.</p>
+    </section>
+
+    <section id="streaks" class="wrap try-block">
+      <p class="kicker">Roads</p>
+      <h2>Streaks are a picture, not a prediction</h2>
+      <p>This is one shuffled shoe, dealt until the 14-card cut. A long Banker run does not make Player due, and it does not make Banker hot in a way you can bet. The next hand does not know the last one.</p>
+      <div class="beads" id="beads" aria-hidden="true"></div>
+      <p class="legend"><i class="a"></i> Banker <i class="b"></i> Player <span style="display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:#c6b48a"></span> Tie</p>
+      <p id="streak-note"></p>
+      <p class="no-print"><button class="btn btn-felt" type="button" id="streak-again">Deal another shoe</button></p>
+    </section>
+
+    <section id="goals" class="wrap try-block">
+      <p class="kicker">The three levers</p>
+      <h2>Win goal, stop-loss, and time</h2>
+      <p data-lesson="goals"></p>
+      <p>You cannot move the house edge. You can choose how far up you will go, how far down you will go, and how long you will sit. On Flat Banker with a −50% stop, a +10% goal left 70.6% of trips ahead. A +25% goal left 49.8% ahead. A +50% goal left 44.1% ahead — almost the same as having no goal, because the goal almost never hit (9.2% of trips).</p>
+      <p>A modest goal is the one that changes the shape. The <a href="#time-cap">time cap</a> is the lever people forget.</p>
+    </section>
+
+    <section id="flat-banker" class="wrap try-block">
+      <p class="kicker">The baseline</p>
+      <h2>Flat Banker</h2>
+      <p data-lesson="flat-banker"></p>
+      <p>One unit on Banker, every hand. No reading the shoe. In the study’s +10% / −50% row: 70.6% ahead, average win $109.99, average loss −$343.11, expected result −$23.02, ruin 0%, about 86 hands. It is the default in the book because the tail is understandable, not because it wins.</p>
+    </section>
+
+    <section id="martingale" class="wrap try-block">
+      <p class="kicker">The seductive one</p>
+      <h2>Martingale</h2>
+      <p data-lesson="martingale"></p>
+      <p>Double after a loss, back to one unit after a win, Banker only. This chapter link loads the version with a +10% goal and no stop except going broke: 89.1% leave ahead by about $113, and 10.9% lose the entire $1,000. Average result about −$9. Sessions last about 14 hands. The table maximum and the remaining bankroll cap the double. A −50% stop in the same study cut ruin to 0% and still lost big: typical loss −$731, 85.9% ahead.</p>
+      <img src="/assets/charts/ahead-89.svg" width="220" height="220" alt="89 of 100 dots ahead, 11 behind, for the Martingale case that can lose the bankroll.">
+    </section>
+
+    <section id="paroli" class="wrap try-block">
+      <p class="kicker">Press the win</p>
+      <h2>Paroli</h2>
+      <p data-lesson="paroli"></p>
+      <p>Banker. After wins, bet 1 unit, then 2, then 4, then back to 1. Any loss resets to 1. With +10% / −50% in the study: 76.4% ahead, average win $136, average loss −$508, expected −$16.23, about 33 hands, ruin 0%. The higher leave-ahead rate is paid for with a fatter losing trip. Loosen the stop to zero and ruin shows up.</p>
+    </section>
+
+    <section id="fibonacci" class="wrap try-block">
+      <p class="kicker">A softer double</p>
+      <h2>Fibonacci</h2>
+      <p data-lesson="fibonacci"></p>
+      <p>Banker. The sequence is 1, 1, 2, 3, 5… One step forward after a loss, two steps back after a win. Ties hold the step. With +10% / −50%: 84.5% ahead, average win $111, average loss −$680, expected −$11.29, about 25 hands, ruin 0%. Play to zero instead and it resembles Martingale: 88.6% ahead and 11.1% ruined.</p>
+    </section>
+
+    <section id="compare" class="wrap try-block">
+      <p class="kicker">Same rules, six systems</p>
+      <h2>Side by side</h2>
+      <p>Every row uses the bankroll, bet, win goal, stop-loss, and hand cap currently set above. Only the betting system changes. 1-3-2-6 is included here with the others. All six expected values should come out negative.</p>
+      <p id="compare-status">Waiting to deal the comparison…</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Your settings, six strategies</caption>
+          <thead>
+            <tr><th>Strategy</th><th>Leave ahead</th><th>Avg win</th><th>Avg loss</th><th>Expected</th><th>Ruin</th><th>Hands</th></tr>
+          </thead>
+          <tbody id="compare-body"></tbody>
+        </table>
+      </div>
+      <p class="no-print"><button class="btn btn-felt" type="button" id="compare-again">Compare again</button></p>
+    </section>
+
+    <section id="time-cap" class="wrap try-block">
+      <p class="kicker">The clock</p>
+      <h2>Capping hands</h2>
+      <p data-lesson="time-cap"></p>
+      <p>More hands means more edge paid, unless a win goal or a stop already ended the trip. The first table is your current rule at four caps. The second is the same bets with the win goal removed, where the cap has more room to matter. A squeezed table can take about a minute a hand. Two hundred hands is a long sit. The +10% / −50% Flat Banker trips in the study lasted about 86.</p>
+      <p id="time-status">Waiting to vary the cap…</p>
+      <div class="table-wrap">
+        <table>
+          <caption id="time-cap-caption">Your current win goal</caption>
+          <thead>
+            <tr><th>Max hands</th><th>Leave ahead</th><th>Expected</th><th>Avg hands</th><th>Ruin</th></tr>
+          </thead>
+          <tbody id="time-body"></tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption>Same bets, no win goal</caption>
+          <thead>
+            <tr><th>Max hands</th><th>Leave ahead</th><th>Expected</th><th>Avg hands</th><th>Ruin</th></tr>
+          </thead>
+          <tbody id="time-open-body"></tbody>
+        </table>
+      </div>
+      <p class="no-print"><button class="btn btn-felt" type="button" id="time-again">Run the caps again</button></p>
+    </section>
+
+    <section id="plan" class="wrap try-block">
+      <p class="kicker">Before you change money</p>
+      <h2>Your trip plan</h2>
+      <p>Built from the settings in the calculator. No email. Change the controls above and this paragraph follows.</p>
+      <div class="panel" id="plan-card">
+        <p id="plan-summary">Set a bankroll above and the plan will fill in.</p>
+        <p id="plan-sentence"><strong>The session is over</strong> when the win goal, the stop, or the hand cap hits. Do not renegotiate it mid-shoe.</p>
+        <p class="fine" id="plan-meta"></p>
+      </div>
+      <p><a href="#card">Put these numbers on the wallet card</a> · <a href="/plan/">Open the longer worksheet</a></p>
+    </section>
+
+    <section id="card" class="wrap try-block">
+      <p class="kicker">Free · no account</p>
+      <h2>Walk-Away Card</h2>
+      <p>Wallet-sized. The fields start from your calculator settings and stay editable. Print it, or download a one-page PDF. Either way it stays on your device.</p>
+      <div class="wallet" id="wallet-card">
+        <p class="wallet-brand">Walk Away Baccarat</p>
+        <p class="wallet-rule">The session is over when any line hits.</p>
+        <label>Strategy <input id="card-strategy" autocomplete="off"></label>
+        <label>Bankroll <input id="card-bank" inputmode="decimal" autocomplete="off"></label>
+        <label>Unit <input id="card-unit" inputmode="decimal" autocomplete="off"></label>
+        <label>Win goal <input id="card-win" autocomplete="off"></label>
+        <label>Stop-loss <input id="card-stop" autocomplete="off"></label>
+        <label>Time cap <input id="card-hands" autocomplete="off"></label>
+        <p class="helpline">21+. For education and entertainment. No system beats the house edge. If it stops being entertainment, stop. <a href="tel:18004262537">1-800-GAMBLER</a></p>
+      </div>
+      <p class="no-print">
+        <button class="btn btn-felt" type="button" id="print-card">Print or save as PDF</button>
+        <button class="btn btn-gold" type="button" id="download-pdf">Download PDF</button>
+        <button class="btn btn-ghost" type="button" id="card-sync">Use calculator settings</button>
+      </p>
+    </section>
+
+    <section id="signup" class="wrap try-block">
+      <p class="kicker">After the free practice</p>
+      <h2>Strategy Lab early access</h2>
+      <p>The practice above stays free. Strategy Lab is the paid home for the trip tools as they open. Checkout is on Stripe. Code <strong data-trial-code>WALK71</strong> from the book is the first month free — enter it on the monthly checkout, under “Add promotion code.”</p>
+      <div class="price-grid">
+        <article class="price">
+          <p class="kicker">Monthly</p>
+          <p class="amount" data-price="monthly">$4.99/month</p>
+          <p>WALK71 applies to this plan.</p>
+          <a class="btn btn-felt" data-cta="walk71" href="/lab/">Join Strategy Lab · $4.99/month</a>
+        </article>
+        <article class="price">
+          <p class="kicker">Lifetime</p>
+          <p class="amount" data-price="lifetime">$29.99 lifetime</p>
+          <p>One payment. The code is for the monthly plan.</p>
+          <a class="btn btn-gold" data-cta="lifetime" href="/lab/">Lifetime access · $29.99</a>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="rg">
+        <p class="rg-title">A limit is part of the plan.</p>
+        <p>You must be <strong>21 or older</strong>. This page is for education and entertainment. No system beats the house edge. You can lose your whole bankroll, including on a setup that usually leaves ahead.</p>
+        <p>If gambling stops being entertainment, stop. In the United States call <a href="tel:18004262537">1-800-GAMBLER</a> (1-800-426-2537) or visit <a href="https://www.ncpgambling.org/">ncpgambling.org</a>. <a href="/help/">Help in other countries</a>.</p>
+      </div>
+      <div class="foot">
+        <p>Walk Away Baccarat · Maxwell Pepper</p>
+        <nav aria-label="Footer">
+          <a href="/">Home</a>
+          <a href="/lab/">Lab</a>
+          <a href="/plan/">Plan</a>
+          <a href="/help/">Help</a>
+        </nav>
+        <p class="fine">Not affiliated with any casino. © 2026 Walk Away Baccarat</p>
+      </div>
+    </div>
+  </footer>
+  <script src="/js/config.js"></script>
+  <script src="/js/reference.js"></script>
+  <script src="/js/sim.js"></script>
+  <script src="/js/cta.js"></script>
+  <script src="/js/calculator.js"></script>
+  <script src="/js/try.js"></script>
+</body>
+</html>
