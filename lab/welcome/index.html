@@ -32,7 +32,7 @@
       <p id="checkout-missing">No checkout reference was attached to this link. If you just paid, the receipt from Stripe is the record that matters.</p>
       <p id="checkout-ref" hidden>Checkout reference<br><code class="ref" id="ref-value"></code></p>
       <p>The free Trip Bankroll Calculator is ready now. The rest of the lab is in early access, and we’ll use the address you checked out with.</p>
-      <p><a class="btn btn-felt" href="/try/">Open the free calculator</a></p>
+      <p><a class="btn btn-felt" href="/try/">Open the free calculator</a> <a class="btn btn-gold" href="/play/">Play free at Vegas</a></p>
       <p class="fine">21+. For education and entertainment. No system beats the house edge. Help: <a href="tel:18004262537">1-800-GAMBLER</a>.</p>
     </article>
   </main>
@@ -49,6 +49,18 @@
       code.textContent = clean;
       box.hidden = false;
       if (missing) missing.hidden = true;
+      if (clean.indexOf("cs_") === 0) {
+        try {
+          localStorage.setItem("wab-premium", JSON.stringify({
+            sessionId: clean,
+            at: Date.now(),
+            source: "stripe-checkout"
+          }));
+        } catch (e) {}
+        window.setTimeout(function () {
+          window.location.replace("/play/?unlocked=1");
+        }, 700);
+      }
     })();
   </script>
 </body>

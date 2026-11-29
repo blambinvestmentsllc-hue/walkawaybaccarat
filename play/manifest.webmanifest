@@ -1,0 +1,15 @@
+{
+  "name": "Walk Away Baccarat",
+  "short_name": "Walk Away",
+  "description": "Play-money baccarat. Leave at your goal.",
+  "start_url": "/play/",
+  "scope": "/play/",
+  "display": "standalone",
+  "background_color": "#083526",
+  "theme_color": "#083526",
+  "icons": [
+    { "src": "/play/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/play/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/play/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

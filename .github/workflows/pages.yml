@@ -30,6 +30,9 @@ jobs:
       - name: Check the book page has every chapter anchor
         run: node tools/check-try.cjs
 
+      - name: Check the playable table
+        run: node tools/check-play.cjs
+
       - name: Prepare the site
         run: |
           mkdir -p _site

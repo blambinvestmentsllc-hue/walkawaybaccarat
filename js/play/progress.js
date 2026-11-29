@@ -1,0 +1,411 @@
+/* Career, mastery, daily chips, and local save for Walk Away Baccarat.
+   Play money only. Premium is a local flag until a backend verifies Stripe. */
+(function (global) {
+  "use strict";
+
+  var E = typeof require !== "undefined" ? require("./engine.js") : global.WabEngine;
+  var KEY = "wab-play-v1";
+  var PREMIUM_KEY = "wab-premium";
+  var DAILY_CAP = 1000;
+
+  var ACHIEVEMENTS = [
+    { id: "first-deal", name: "First Hand", text: "Deal a hand.", test: function (p) { return p.stats.hands >= 1; } },
+    { id: "shoe", name: "Full Shoe", text: "See a shoe through to the cut card.", test: function (p) { return p.stats.shoes >= 1; } },
+    { id: "pig", name: "Ka-boink", text: "Pop the streak pig.", test: function (p) { return p.stats.pigPops >= 1; } },
+    { id: "dragon", name: "Dragon", text: "Win a Dragon 7.", test: function (p) { return p.stats.dragons >= 1; } },
+    { id: "panda", name: "Panda", text: "Win a Panda 8.", test: function (p) { return p.stats.pandas >= 1; } },
+    { id: "tie", name: "The Push", text: "Win a Tie bet.", test: function (p) { return p.stats.ties >= 1; } },
+    { id: "walker", name: "Walked", text: "Leave at your win goal.", test: function (p) { return p.stats.walks >= 1; } },
+    { id: "streak", name: "Five Straight", text: "Win five main bets in a row.", test: function (p) { return p.stats.streakBest >= 5; } },
+    { id: "level5", name: "Regular", text: "Reach level 5.", test: function (p) { return levelInfo(p.xp).level >= 5; } },
+    { id: "squeeze", name: "The Squeeze", text: "Squeeze a deciding card.", test: function (p) { return p.stats.squeezes >= 1; } },
+    { id: "daily3", name: "Three Mornings", text: "Claim the daily chips three times.", test: function (p) { return p.stats.dailies >= 3; } },
+    { id: "natural", name: "Natural", text: "Win a natural 8 or 9.", test: function (p) { return p.stats.naturals >= 1; } },
+    { id: "master", name: "Mastered", text: "Earn a Master badge.", test: function (p) { return hasMaster(p); } }
+  ];
+
+  var COSMETICS = {
+    felt: [
+      { id: "classic", name: "Vegas Green", free: true },
+      { id: "boardwalk", name: "Boardwalk", casino: "atlantic" },
+      { id: "marina", name: "Marina", casino: "singapore" },
+      { id: "imperial", name: "Imperial", casino: "macau" },
+      { id: "salon", name: "Salon", casino: "montecarlo" }
+    ],
+    back: [
+      { id: "burgundy", name: "Burgundy", free: true },
+      { id: "goldcrest", name: "Gold Crest", level: 3 },
+      { id: "jade", name: "Jade", level: 6 },
+      { id: "pearl", name: "Pearl", premium: true }
+    ],
+    chips: [
+      { id: "classic", name: "House", free: true },
+      { id: "sunset", name: "Sunset", level: 2 },
+      { id: "ivory", name: "Ivory", level: 5 },
+      { id: "royal", name: "Royal", premium: true }
+    ]
+  };
+
+  var CHALLENGES = [
+    { id: "walk", name: "Leave on time", text: "Walk away at your win goal." },
+    { id: "natural", name: "A natural", text: "Win a natural 8 or 9." },
+    { id: "pig", name: "Feed the pig", text: "Get a running count right." },
+    { id: "side", name: "A side bet", text: "Win Dragon 7 or Panda 8." },
+    { id: "round", name: "Close a round", text: "Finish one winning round on Brad's system." },
+    { id: "hands", name: "Twenty clean", text: "Play 20 coach-verified hands." },
+    { id: "stop", name: "Honor the stop", text: "Leave when the stop-loss hits." }
+  ];
+
+  function todayKey(date) {
+    var d = date || new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+
+  function blankMastery() {
+    var out = {};
+    E.SYSTEMS.forEach(function (s) {
+      out[s.id] = { sessions: 0, walks: 0, quiz: false, challenge: false, tiers: {} };
+    });
+    return out;
+  }
+
+  function fresh(store) {
+    return {
+      v: 1,
+      wallet: 500,
+      xp: 0,
+      pigPopped: 0,
+      pigStreak: 0,
+      stats: {
+        hands: 0, wins: 0, losses: 0, walks: 0, stops: 0, busts: 0,
+        dragons: 0, pandas: 0, ties: 0, streakBest: 0, sessions: 0,
+        shoes: 0, squeezes: 0, dailies: 0, correctCounts: 0, pigPops: 0, naturals: 0
+      },
+      achievements: {},
+      mastery: blankMastery(),
+      daily: { date: todayKey(), claimed: false, granted: 0, challengeDone: false },
+      cosmetics: { felt: "classic", back: "burgundy", chips: "classic" },
+      settings: { sfx: true, music: true, haptics: true, coach: true, count: true },
+      seenWelcome: false,
+      lastCasino: "vegas",
+      lastSystem: "flat-banker",
+      history: [],
+      live: null
+    };
+  }
+
+  function memoryStore() {
+    var mem = {};
+    return {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+      setItem: function (k, v) { mem[k] = String(v); },
+      removeItem: function (k) { delete mem[k]; }
+    };
+  }
+
+  function ls() {
+    var box = global.localStorage;
+    if (!box) throw new Error("localStorage is not available");
+    return box;
+  }
+
+  function withStore(store, fn) {
+    var prev = global.localStorage;
+    if (store) global.localStorage = store;
+    try { return fn(); }
+    finally { if (store) global.localStorage = prev; }
+  }
+
+  function load(store) {
+    return withStore(store, function () {
+      var p = fresh();
+      try {
+        var raw = ls().getItem(KEY);
+        if (raw) {
+          var saved = JSON.parse(raw);
+          Object.keys(saved).forEach(function (k) { p[k] = saved[k]; });
+          p.stats = Object.assign(fresh().stats, saved.stats || {});
+          p.settings = Object.assign(fresh().settings, saved.settings || {});
+          p.cosmetics = Object.assign(fresh().cosmetics, saved.cosmetics || {});
+          p.mastery = Object.assign(blankMastery(), saved.mastery || {});
+          E.SYSTEMS.forEach(function (s) {
+            p.mastery[s.id] = Object.assign({ sessions: 0, walks: 0, quiz: false, challenge: false, tiers: {} }, p.mastery[s.id] || {});
+          });
+        }
+      } catch (e) { /* keep fresh */ }
+      rollDaily(p);
+      return p;
+    });
+  }
+
+  function save(p, store) {
+    return withStore(store, function () {
+      try { ls().setItem(KEY, JSON.stringify(p)); } catch (e) { /* private mode */ }
+      return p;
+    });
+  }
+
+  function isPremium(store) {
+    return withStore(store, function () {
+      try {
+        var raw = ls().getItem(PREMIUM_KEY);
+        if (!raw) return false;
+        var o = JSON.parse(raw);
+        return !!(o && typeof o.sessionId === "string" && /^cs_[A-Za-z0-9_]{6,}$/.test(o.sessionId));
+      } catch (e) { return false; }
+    });
+  }
+
+  function grantPremium(sessionId, store) {
+    if (!/^cs_[A-Za-z0-9_]{6,}$/.test(sessionId || "")) return false;
+    return withStore(store, function () {
+      ls().setItem(PREMIUM_KEY, JSON.stringify({
+        sessionId: sessionId,
+        at: Date.now(),
+        source: "stripe-checkout"
+      }));
+      return true;
+    });
+  }
+
+  function rollDaily(p, date) {
+    var key = todayKey(date);
+    if (!p.daily || p.daily.date !== key) {
+      p.daily = { date: key, claimed: false, granted: 0, challengeDone: false };
+    }
+  }
+
+  function levelInfo(xp) {
+    var level = 1;
+    var floor = 0;
+    var step = 80;
+    var guard = 0;
+    while (xp >= floor + step && guard < 200) {
+      floor += step;
+      level += 1;
+      step += 40;
+      guard += 1;
+    }
+    return { level: level, into: xp - floor, next: step, xp: xp };
+  }
+
+  function addXp(p, amount) {
+    var before = levelInfo(p.xp).level;
+    p.xp += amount;
+    var after = levelInfo(p.xp);
+    return { amount: amount, levelUp: after.level > before, from: before, to: after.level, info: after };
+  }
+
+  function hasMaster(p) {
+    return E.SYSTEMS.some(function (s) { return p.mastery[s.id] && p.mastery[s.id].tiers.master; });
+  }
+
+  function newAchievements(p) {
+    var earned = [];
+    ACHIEVEMENTS.forEach(function (a) {
+      if (!p.achievements[a.id] && a.test(p)) {
+        p.achievements[a.id] = Date.now();
+        earned.push(a);
+      }
+    });
+    return earned;
+  }
+
+  function bump(p, key, n) {
+    p.stats[key] = (p.stats[key] || 0) + (n == null ? 1 : n);
+    return newAchievements(p);
+  }
+
+  function casinoOpen(p, id, store) {
+    var c = E.casino(id);
+    return !!(c.free || isPremium(store));
+  }
+
+  function systemCoachOpen(p, id, store) {
+    var s = E.systemDef(id);
+    return !!(s.free || isPremium(store));
+  }
+
+  function cosmeticOpen(p, kind, id, store) {
+    var list = COSMETICS[kind] || [];
+    var item = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) item = list[i];
+    if (!item) return false;
+    if (item.free) return true;
+    var premium = isPremium(store);
+    if (item.premium && !premium) return false;
+    if (item.casino && !premium && !E.casino(item.casino).free) return false;
+    if (item.level && levelInfo(p.xp).level < item.level) return false;
+    if (item.premium && premium) return true;
+    if (item.casino && premium) return true;
+    if (item.level && levelInfo(p.xp).level >= item.level) return true;
+    return false;
+  }
+
+  function bonusRoom(p, store) {
+    if (isPremium(store)) return Infinity;
+    rollDaily(p);
+    return Math.max(0, DAILY_CAP - (p.daily.granted || 0));
+  }
+
+  function grantBonus(p, amount, kind, store) {
+    rollDaily(p);
+    var give = amount;
+    if (!isPremium(store)) {
+      var room = Math.max(0, DAILY_CAP - (p.daily.granted || 0));
+      give = Math.min(amount, room);
+      if (kind === "refill" && give < 50) give = 50;
+    }
+    give = Math.max(0, Math.round(give));
+    p.daily.granted = (p.daily.granted || 0) + give;
+    return give;
+  }
+
+  function claimDaily(p, store) {
+    rollDaily(p);
+    if (p.daily.claimed) return { ok: false, amount: 0 };
+    var want = isPremium(store) ? 500 : 100;
+    var amount = grantBonus(p, want, "daily", store);
+    p.daily.claimed = true;
+    p.stats.dailies += 1;
+    var xp = addXp(p, 25);
+    var achievements = newAchievements(p);
+    return { ok: true, amount: amount, xp: xp, achievements: achievements };
+  }
+
+  function challengeOf(date) {
+    var d = date || new Date();
+    var start = new Date(d.getFullYear(), 0, 0);
+    var day = Math.floor((d - start) / 86400000);
+    return CHALLENGES[((day % CHALLENGES.length) + CHALLENGES.length) % CHALLENGES.length];
+  }
+
+  function completeChallenge(p, id, store) {
+    rollDaily(p);
+    var ch = challengeOf();
+    if (p.daily.challengeDone || ch.id !== id) return null;
+    p.daily.challengeDone = true;
+    var chips = grantBonus(p, isPremium(store) ? 200 : 50, "challenge", store);
+    var xp = addXp(p, 40);
+    return { challenge: ch, chips: chips, xp: xp };
+  }
+
+  function tiersOf(m) {
+    return {
+      bronze: m.sessions >= 5,
+      silver: m.walks >= 3,
+      gold: !!m.quiz && m.sessions >= 10,
+      master: !!m.challenge
+    };
+  }
+
+  function freshlyEarned(m) {
+    var now = tiersOf(m);
+    var earned = [];
+    ["bronze", "silver", "gold", "master"].forEach(function (tier) {
+      if (now[tier] && !m.tiers[tier]) {
+        m.tiers[tier] = true;
+        earned.push(tier);
+      }
+    });
+    return earned;
+  }
+
+  function recordSession(p, summary, store) {
+    var id = summary.systemId;
+    var m = p.mastery[id];
+    if (!m) {
+      m = { sessions: 0, walks: 0, quiz: false, challenge: false, tiers: {} };
+      p.mastery[id] = m;
+    }
+    var disciplined = summary.clean && summary.hands >= 5 && (summary.ending === "goal" || summary.ending === "stop");
+    var walk = summary.clean && summary.hands >= 5 && summary.ending === "goal" && summary.profit > 0;
+    if (disciplined) m.sessions += 1;
+    if (walk) m.walks += 1;
+    if (summary.challenge) m.challenge = true;
+    var earned = freshlyEarned(m).map(function (tier) { return { systemId: id, tier: tier }; });
+    if (summary.ending === "goal") p.stats.walks += 1;
+    if (summary.ending === "stop") p.stats.stops += 1;
+    if (summary.ending === "bust") p.stats.busts += 1;
+    p.stats.sessions += 1;
+    var xpAmt = summary.ending === "goal" ? 100 : summary.ending === "stop" ? 40 : 10;
+    earned.forEach(function (b) {
+      xpAmt += b.tier === "master" ? 200 : b.tier === "gold" ? 120 : b.tier === "silver" ? 80 : 50;
+    });
+    var xp = addXp(p, xpAmt);
+    var achievements = newAchievements(p);
+    p.history.unshift({
+      at: Date.now(),
+      casinoId: summary.casinoId,
+      systemId: id,
+      profit: summary.profit,
+      hands: summary.hands,
+      ending: summary.ending,
+      badges: earned.map(function (b) { return b.tier; }),
+      owned: ["bronze", "silver", "gold", "master"].filter(function (t) { return m.tiers[t]; })
+    });
+    p.history = p.history.slice(0, 12);
+    return { earned: earned, disciplined: disciplined, walk: walk, xp: xp, achievements: achievements, mastery: m };
+  }
+
+  function passQuiz(p, systemId) {
+    var m = p.mastery[systemId];
+    if (!m) return [];
+    m.quiz = true;
+    var earned = freshlyEarned(m).map(function (tier) { return { systemId: systemId, tier: tier }; });
+    if (earned.length) addXp(p, 120);
+    return earned;
+  }
+
+  function markChallenge(p, systemId) {
+    var m = p.mastery[systemId];
+    if (!m) return [];
+    m.challenge = true;
+    var earned = freshlyEarned(m).map(function (tier) { return { systemId: systemId, tier: tier }; });
+    if (earned.some(function (b) { return b.tier === "master"; })) addXp(p, 200);
+    return earned;
+  }
+
+  function walkBonus(profit, unit, step) {
+    if (profit <= 0) return 0;
+    var raw = Math.max(unit, Math.round((profit * 0.15) / step) * step);
+    return raw;
+  }
+
+  var api = {
+    KEY: KEY,
+    PREMIUM_KEY: PREMIUM_KEY,
+    DAILY_CAP: DAILY_CAP,
+    ACHIEVEMENTS: ACHIEVEMENTS,
+    COSMETICS: COSMETICS,
+    CHALLENGES: CHALLENGES,
+    fresh: fresh,
+    memoryStore: memoryStore,
+    load: load,
+    save: save,
+    isPremium: isPremium,
+    grantPremium: grantPremium,
+    rollDaily: rollDaily,
+    levelInfo: levelInfo,
+    addXp: addXp,
+    newAchievements: newAchievements,
+    bump: bump,
+    casinoOpen: casinoOpen,
+    systemCoachOpen: systemCoachOpen,
+    cosmeticOpen: cosmeticOpen,
+    bonusRoom: bonusRoom,
+    grantBonus: grantBonus,
+    claimDaily: claimDaily,
+    challengeOf: challengeOf,
+    completeChallenge: completeChallenge,
+    recordSession: recordSession,
+    passQuiz: passQuiz,
+    markChallenge: markChallenge,
+    walkBonus: walkBonus,
+    tiersOf: tiersOf,
+    todayKey: todayKey
+  };
+
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.WabProgress = api;
+})(typeof window !== "undefined" ? window : globalThis);
