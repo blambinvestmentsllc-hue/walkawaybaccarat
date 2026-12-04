@@ -182,6 +182,11 @@ function req(url, opts) {
   );
   assert(merged.demoHands === 9 && merged.wallet === 800, "the device with more hands keeps its bankroll");
   assert(merged.mastery.flat.tiers.silver === true && merged.mastery.flat.walks === 3, "badges merge");
+  const nights = core.mergeProgress(
+    { stats: { hands: 1 }, nights: [{ id: "same", at: 2, net: 10, hands: 4, ending: "goal", strategy: "flat-banker" }] },
+    { stats: { hands: 2 }, nights: [{ id: "same", at: 2, net: 10, hands: 4, ending: "goal", strategy: "flat-banker" }, { id: "new", at: 3, net: -5, hands: 6, ending: "quit", strategy: "free" }] }
+  );
+  assert(nights.nights.length === 2 && nights.nights[0].id === "new", "nights merge by id without double-counting");
 
   const pair = await crypto.subtle.generateKey(
     { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },

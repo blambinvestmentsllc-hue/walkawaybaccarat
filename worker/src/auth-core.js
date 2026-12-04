@@ -7,7 +7,7 @@ var PBKDF2_ITERS = 100000;
 var SESSION_TTL = 30 * 24 * 60 * 60;
 var CODE_ATTEMPTS = 5;
 var jwksCache = { keys: null, at: 0 };
-var ENTITLEMENT_KEYS = ["wallet", "xp", "demoHands", "demoWarned", "mastery", "stats", "achievements", "trip"];
+var ENTITLEMENT_KEYS = ["wallet", "xp", "demoHands", "demoWarned", "mastery", "stats", "achievements", "trip", "nights", "allTimePeak"];
 
 function json(env, request, status, body, extra) {
   var headers = corsHeaders(request, env);
@@ -130,7 +130,36 @@ function sanitizeProgress(input) {
       updated: num(out.trip.updated)
     };
   } else delete out.trip;
+  out.allTimePeak = Math.round(num(out.allTimePeak));
+  out.nights = mergeNights(Array.isArray(src.nights) ? src.nights : [], []);
   return out;
+}
+
+function sanitizeNight(n) {
+  if (!n || typeof n !== "object") return null;
+  var id = String(n.id || "");
+  if (!id) return null;
+  var ending = n.ending === "goal" || n.ending === "stop" ? n.ending : "quit";
+  return {
+    id: id.slice(0, 40),
+    at: num(n.at),
+    net: Math.round(num(n.net)),
+    hands: Math.max(0, Math.round(num(n.hands))),
+    bestStreak: Math.max(0, Math.round(num(n.bestStreak))),
+    biggestWin: Math.max(0, Math.round(num(n.biggestWin))),
+    ending: ending,
+    strategy: String(n.strategy || "").slice(0, 40)
+  };
+}
+
+function mergeNights(a, b) {
+  var map = {};
+  (a || []).concat(b || []).forEach(function (n) {
+    var row = sanitizeNight(n);
+    if (!row) return;
+    map[row.id] = row;
+  });
+  return Object.keys(map).map(function (k) { return map[k]; }).sort(function (x, y) { return y.at - x.at; }).slice(0, 200);
 }
 
 function mergeTrip(a, b) {
@@ -185,7 +214,9 @@ function mergeProgress(server, local) {
     mastery: mergeMastery(s.mastery, l.mastery),
     stats: mergeStats(s.stats, l.stats),
     achievements: Object.assign({}, s.achievements, l.achievements),
-    trip: mergeTrip(s.trip, l.trip)
+    trip: mergeTrip(s.trip, l.trip),
+    nights: mergeNights(s.nights, l.nights),
+    allTimePeak: Math.max(num(s.allTimePeak), num(l.allTimePeak))
   });
 }
 

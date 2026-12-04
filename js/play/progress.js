@@ -101,6 +101,8 @@
       lastLogin: "",
       wheelDate: "",
       history: [],
+      nights: [],
+      allTimePeak: 0,
       live: null
     };
   }
@@ -454,6 +456,31 @@
     return { earned: earned, disciplined: disciplined, walk: walk, xp: xp, achievements: achievements, mastery: m };
   }
 
+  function addNight(p, night) {
+    if (!p.nights) p.nights = [];
+    var row = {
+      id: String(night.id || ("n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))),
+      at: night.at || Date.now(),
+      net: Math.round(Number(night.net) || 0),
+      hands: Math.max(0, Math.round(Number(night.hands) || 0)),
+      bestStreak: Math.max(0, Math.round(Number(night.bestStreak) || 0)),
+      biggestWin: Math.max(0, Math.round(Number(night.biggestWin) || 0)),
+      ending: night.ending === "goal" || night.ending === "stop" ? night.ending : "quit",
+      strategy: String(night.strategy || "free")
+    };
+    if (p.nights.some(function (n) { return n.id === row.id; })) return row;
+    p.nights.unshift(row);
+    p.nights = p.nights.slice(0, 200);
+    var sum = 0;
+    p.nights.forEach(function (n) { sum += n.net; });
+    if (sum > (p.allTimePeak || 0)) p.allTimePeak = sum;
+    return row;
+  }
+
+  function nightsOf(p) {
+    return (p && p.nights) || [];
+  }
+
   function passQuiz(p, systemId) {
     var m = p.mastery[systemId];
     if (!m) return [];
@@ -511,6 +538,8 @@
     challengeOf: challengeOf,
     completeChallenge: completeChallenge,
     recordSession: recordSession,
+    addNight: addNight,
+    nightsOf: nightsOf,
     takeGrant: function () { var g = pendingGrant; pendingGrant = []; return g; },
     passQuiz: passQuiz,
     markChallenge: markChallenge,

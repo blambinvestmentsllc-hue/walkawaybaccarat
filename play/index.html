@@ -456,6 +456,13 @@ header{gap:2px; min-height:0}
 }
 #bankSt{position:relative}
 .bankline{display:flex; align-items:center; gap:3px; min-width:0}
+.nightline{display:block; margin-top:1px; font:600 10px/1.25 var(--f-mono); letter-spacing:0; text-transform:none; color:var(--muted); white-space:normal}
+.nightline .up{color:#7cff9a}
+.nightline .dn{color:#ff8b7b}
+.spark{width:100%; height:52px; display:block}
+.nightrow{display:grid; grid-template-columns:72px 1fr auto; gap:6px; align-items:baseline; padding:7px 0; border-bottom:1px solid rgba(203,185,138,.25); font-size:13px}
+.nightrow b.up{color:#7cff9a}
+.nightrow b.dn{color:#ff8b7b}
 .streak{display:inline-flex; align-items:center; gap:2px; flex:none; padding:0 4px; border-radius:999px; border:1px solid #e07030; background:#3a1208; color:#ffb15a; font:700 11px/1.3 var(--f-mono); box-shadow:0 0 8px rgba(255,110,30,.45)}
 .streak .flame{width:7px; height:10px; border-radius:0 60% 50% 50%; background:linear-gradient(#fff4c4,#ff8a1c 42%,#e23b16); transform:rotate(-38deg); box-shadow:0 0 6px #ff6a1a}
 .streak.hot{color:#ffd36b; border-color:#ffb15a}
@@ -586,6 +593,7 @@ header{gap:2px; min-height:0}
       <button class="pill" type="button" data-act="panda">Panda sound</button>
       <button class="pill" type="button" id="menuHelp">Rules</button>
       <button class="pill" type="button" id="menuNight">New night</button>
+      <button class="pill" type="button" id="menuNights">My nights</button>
     </div>
   </div>
 
@@ -631,7 +639,7 @@ header{gap:2px; min-height:0}
     <div class="st"><small>Decks</small><b id="dVal">8</b></div>
     <div class="st"><small>Hands</small><b id="handsFig">0</b></div>
     <div class="st"><small id="demoLab">Demo</small><b id="demoFig">1000</b></div>
-    <div class="st" id="bankSt"><small>Bank <span id="nightP">+$0</span></small><span class="bankline"><b id="bank">$500</b><span id="streak" class="streak" hidden></span></span></div>
+    <div class="st" id="bankSt"><small>Bank <span id="nightP">+$0</span></small><span class="bankline"><b id="bank">$500</b><span id="streak" class="streak" hidden></span></span><span id="nightLine" class="nightline">Tonight +$0 · All-time +$0</span></div>
     <button class="walkpill" id="walkBtn" type="button">Walk away</button>
   </div>
 
@@ -663,11 +671,11 @@ header{gap:2px; min-height:0}
 <div class="alertfx" id="alertfx" hidden role="alertdialog" aria-modal="true" aria-labelledby="alertT"><div class="alertbox"><h2 id="alertT"></h2><div class="nightsum" id="alertSum"></div><p id="alertP"></p><p id="alertR"></p><div class="btnrow" id="alertB"></div></div></div>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 
-<script src="/js/config.js?v=nav44"></script>
-<script src="/js/play/engine.js?v=nav44"></script>
-<script src="/js/play/progress.js?v=nav44"></script>
-<script src="/js/auth.js?v=nav44"></script>
-<script src="/js/stick.js?v=nav44"></script>
+<script src="/js/config.js?v=nav45"></script>
+<script src="/js/play/engine.js?v=nav45"></script>
+<script src="/js/play/progress.js?v=nav45"></script>
+<script src="/js/auth.js?v=nav45"></script>
+<script src="/js/stick.js?v=nav45"></script>
 <script>
 (function(){
   const dailyMode = /(?:\?|&)daily=1(?:&|$)/.test(location.search);
@@ -1251,7 +1259,74 @@ header{gap:2px; min-height:0}
     el.hidden=false;
     el.innerHTML=html;
   }
+  function nightsSum(){
+    var rows=(prog && prog.nights) || [];
+    var s=0;
+    rows.forEach(function(n){ s += n.net || 0; });
+    return s;
+  }
+  function paintNightLine(){
+    const el=$('nightLine'); if(!el) return;
+    const tonight=S ? S.night : 0;
+    const all=nightsSum() + (S && !S.nightSaved ? tonight : 0);
+    const chip=function(n){ return '<b class="'+(n>=0?'up':'dn')+'">'+(n>0?'+':'')+money(n)+'</b>'; };
+    el.innerHTML='Tonight '+chip(tonight)+' · All-time '+chip(all);
+  }
+  function goalRun(rows){
+    var n=0;
+    for(var i=0;i<rows.length;i++){ if(rows[i].ending!=='goal') break; n++; }
+    return n;
+  }
+  function recordThisNight(ending){
+    if(!window.WabProgress || !prog || !S || !S.stats.hands || S.nightSaved) return;
+    S.nightSaved=true;
+    const end=ending==='goal' ? 'goal' : (ending==='stop' || ending==='bust' ? 'stop' : 'quit');
+    const beforePeak=prog.allTimePeak || 0;
+    WabProgress.addNight(prog, {
+      net: S.night, hands: S.stats.hands, bestStreak: S.bestStreak||0,
+      biggestWin: S.bestHand||0, ending: end, strategy: systemId
+    });
+    const total=nightsSum();
+    const run=goalRun(prog.nights||[]);
+    if(run>=2) showFx(run+' NIGHTS AT THE GOAL');
+    else if(total>beforePeak && S.night>0) showFx('NEW ALL-TIME HIGH');
+    WabProgress.save(prog);
+    paintNightLine();
+  }
+  function openNights(){
+    const rows=(prog && prog.nights) || [];
+    const total=nightsSum();
+    const wins=rows.filter(function(n){ return n.net>0; }).length;
+    const goals=rows.filter(function(n){ return n.ending==='goal'; }).length;
+    const winPct=rows.length ? Math.round(100*wins/rows.length) : 0;
+    const chrono=rows.slice().reverse();
+    var run=0, pts=[];
+    chrono.forEach(function(n){ run += n.net; pts.push(run); });
+    var spark='';
+    if(pts.length){
+      const lo=Math.min(0, Math.min.apply(null, pts));
+      const hi=Math.max(0, Math.max.apply(null, pts));
+      const span=hi-lo || 1;
+      const w=280, h=52;
+      const coords=pts.map(function(v,i){
+        const x=pts.length===1 ? w/2 : (i/(pts.length-1))*w;
+        const y=h-4 - ((v-lo)/span)*(h-8);
+        return x.toFixed(1)+','+y.toFixed(1);
+      }).join(' ');
+      spark='<svg class="spark" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><polyline fill="none" stroke="#e0c56a" stroke-width="2" points="'+coords+'"/></svg>';
+    }
+    const endName={goal:'Walked at goal', stop:'Stop-loss', quit:'Quit'};
+    const list=rows.map(function(n){
+      const when=new Date(n.at).toLocaleDateString('en-US', {month:'short', day:'numeric'});
+      const tab=TABS.filter(function(t){ return t.id===n.strategy; })[0];
+      return '<div class="nightrow"><span>'+esc(when)+'</span><span>'+esc(tab?tab.label:n.strategy)+' · '+n.hands+' hands · '+esc(endName[n.ending]||n.ending)+'</span><b class="'+(n.net>=0?'up':'dn')+'">'+(n>0?'+':'')+money(n.net)+'</b></div>';
+    }).join('') || '<p class="note">No nights yet. Finish one with Walk away, the goal, or the stop.</p>';
+    openSheet('<h2>My nights <button class="pill" data-act="close">Done</button></h2>'
+      +'<p class="note">'+rows.length+' nights · '+winPct+'% winning · '+goals+' walked away at the goal · All-time '+(total>0?'+':'')+money(total)+'</p>'
+      +spark+list);
+  }
   function finishStrategy(ending){
+    recordThisNight(ending);
     if(!window.WabProgress || !prog || systemId==='free' || !S || !S.stats.hands) return;
     const def=window.WabEngine && WabEngine.systemDef(systemId);
     const challenge=!!(def && stratFlags && WabEngine.challengeMet(systemId, stratFlags, 'play'));
@@ -1329,6 +1404,7 @@ header{gap:2px; min-height:0}
     renderMedals();
     renderBets();
     paintStreak();
+    paintNightLine();
     $('dealBtn').disabled=S.phase!=='bet'; $('clearBtn').disabled=S.phase!=='bet'; $('walkBtn').disabled=S.phase!=='bet';
   }
   function paintStreak(){
@@ -1532,6 +1608,7 @@ header{gap:2px; min-height:0}
   };
   $('menuHelp').onclick=function(){ $('playMenu').hidden=true; $('helpBtn').click(); };
   $('menuNight').onclick=function(){ $('playMenu').hidden=true; $('nightBtn').click(); };
+  $('menuNights').onclick=function(){ $('playMenu').hidden=true; openNights(); };
   $('statsBtn').setAttribute('aria-label','Trophy case');
   $('statsBtn').onclick=openTrophy;
   $('helpBtn').onclick=openRules;
