@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://walkawaybaccarat.com/card/">
   <meta name="theme-color" content="#143322">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/styles.css?v=nav33">
+  <link rel="stylesheet" href="/css/styles.css?v=nav34">
   <style>
     body.page-card{background:#143322; color:#f4f1e4}
     .card-wrap{max-width:720px; margin:0 auto; padding:24px 16px 72px}
@@ -65,31 +65,39 @@
     <p class="no-print"><a href="/play/">Back to the table</a></p>
     <canvas id="paint" hidden></canvas>
   </main>
-  <script src="/js/stick.js?v=nav33"></script>
+  <script src="/js/play/engine.js?v=nav34"></script>
+  <script src="/js/play/progress.js?v=nav34"></script>
+  <script src="/js/stick.js?v=nav34"></script>
   <script>
     (function () {
       var S = window.WabStick;
       var form = document.getElementById("cardForm");
       var sel = document.getElementById("strategy");
+      function locked(id) { return !!(window.WabProgress && !WabProgress.strategyOpen(null, id)); }
+      function usable(id) {
+        if (!S.STRATS.some(function (s) { return s.id === id; })) return "flat-banker";
+        if (locked(id)) return "flat-banker";
+        return id || "flat-banker";
+      }
       sel.innerHTML = S.STRATS.map(function (s) {
-        return '<option value="' + s.id + '">' + s.name + "</option>";
+        return '<option value="' + s.id + '">' + s.name + (locked(s.id) ? " · Locked" : "") + "</option>";
       }).join("");
       var q = new URLSearchParams(location.search);
       var trip = S.loadTrip();
       if (trip) {
         form.bankroll.value = trip.bankroll;
         form.unit.value = trip.unit;
-        form.strategy.value = trip.strategy;
+        form.strategy.value = usable(trip.strategy);
         form.date.value = trip.date;
       }
-      if (q.get("strategy")) form.strategy.value = q.get("strategy");
+      if (q.get("strategy")) form.strategy.value = usable(q.get("strategy"));
       if (q.get("bankroll")) form.bankroll.value = q.get("bankroll");
       if (q.get("unit")) form.unit.value = q.get("unit");
       function model() {
         return {
           bankroll: Number(form.bankroll.value) || 1000,
           unit: Number(form.unit.value) || 25,
-          strategy: form.strategy.value || "flat-banker",
+          strategy: usable(form.strategy.value),
           date: form.date.value,
           goalPct: trip && trip.goalPct || 10,
           stopPct: trip && trip.stopPct || 50
@@ -109,7 +117,10 @@
           "<p>Once you are up the goal, leave if you fall " + S.money(t.trail) + " below your best.</p>" +
           "<ol>" + rules.map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ol>";
       }
-      form.onchange = draw;
+      form.onchange = function () {
+        if (locked(form.strategy.value)) { form.strategy.value = "flat-banker"; location.href = "/play/?paywall=1"; return; }
+        draw();
+      };
       form.oninput = draw;
       draw();
       document.getElementById("printBtn").onclick = function () { window.print(); };

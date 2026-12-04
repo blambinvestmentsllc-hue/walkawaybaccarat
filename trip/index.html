@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://walkawaybaccarat.com/trip/">
   <meta name="theme-color" content="#143322">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/styles.css?v=nav33">
+  <link rel="stylesheet" href="/css/styles.css?v=nav34">
   <style>
     body.page-trip{background:#143322; color:#f4f1e4}
     .trip-wrap{max-width:640px; margin:0 auto; padding:24px 16px 64px}
@@ -65,17 +65,26 @@
     <p><a href="/play/">Practice on the table</a> · <a href="/card/">Walk-away card</a> · <a href="/play/?daily=1">Daily shoe</a></p>
     <p class="note">Play money. 21+. <a href="tel:18004262537">1-800-GAMBLER</a></p>
   </main>
-  <script src="/js/stick.js?v=nav33"></script>
+  <script src="/js/play/engine.js?v=nav34"></script>
+  <script src="/js/play/progress.js?v=nav34"></script>
+  <script src="/js/stick.js?v=nav34"></script>
   <script>
     (function () {
       var S = window.WabStick;
       var form = document.getElementById("tripForm");
       var sel = document.getElementById("strategy");
+      function locked(id) { return !!(window.WabProgress && !WabProgress.strategyOpen(null, id)); }
+      function usable(id) {
+        if (!S.STRATS.some(function (s) { return s.id === id; })) return "flat-banker";
+        if (locked(id)) return "flat-banker";
+        return id;
+      }
       sel.innerHTML = S.STRATS.map(function (s) {
-        return '<option value="' + s.id + '">' + s.name + "</option>";
+        return '<option value="' + s.id + '">' + s.name + (locked(s.id) ? " · Locked" : "") + "</option>";
       }).join("");
       var saved = S.loadTrip();
       if (saved) {
+        saved = Object.assign({}, saved, { strategy: usable(saved.strategy) });
         form.date.value = saved.date;
         form.bankroll.value = saved.bankroll;
         form.unit.value = saved.unit;
@@ -90,12 +99,13 @@
       }
       form.onsubmit = function (ev) {
         ev.preventDefault();
+        if (locked(form.strategy.value)) { location.href = "/play/?paywall=1"; return; }
         var prev = S.loadTrip();
         var trip = {
           date: form.date.value,
           bankroll: Number(form.bankroll.value),
           unit: Number(form.unit.value),
-          strategy: form.strategy.value,
+          strategy: usable(form.strategy.value),
           goalPct: Number(form.goalPct.value) || 10,
           stopPct: Number(form.stopPct.value) || 50,
           perDay: Number(form.perDay.value) || 1,

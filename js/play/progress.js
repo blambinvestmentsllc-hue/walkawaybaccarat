@@ -271,8 +271,12 @@
     return n || 1000;
   }
 
-  function strategyOpen() {
-    return true;
+  function strategyOpen(p, id, store) {
+    if (id === "free" || id === "flat-banker" || id === "martingale") return true;
+    if (id === "walkaway") return false;
+    var known = { paroli: 1, fibonacci: 1, "1326": 1, dalembert: 1, oscar: 1, round: 1 };
+    if (!known[id]) return false;
+    return isPremium(store);
   }
 
   function systemCoachOpen(p, id, store) {

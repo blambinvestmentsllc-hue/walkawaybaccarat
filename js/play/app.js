@@ -1500,13 +1500,16 @@
   function openPicker() {
     var html = "<h2>How do you want to play?</h2><p class=\"fine\">Free play is the default. A book strategy is optional.</p><div class=\"systems\">";
     E.SYSTEMS.forEach(function (s) {
+      if (s.id === "walkaway") return;
       var chapter = s.book ? esc(s.book) + " · " : "";
-      html += '<button type="button" class="sys' + (s.id === systemId ? " on" : "") + '" data-pick="' + s.id + '"><b>' + esc(s.name) + "</b>" + '<small class="muted">' + chapter + esc(s.blurb) + "</small></button>";
+      var locked = !P.strategyOpen(p, s.id);
+      html += '<button type="button" class="sys' + (s.id === systemId ? " on" : "") + (locked ? " lock" : "") + '" data-pick="' + s.id + '"><b>' + esc(s.name) + (locked ? " · Locked" : "") + "</b>" + '<small class="muted">' + chapter + esc(s.blurb) + "</small></button>";
     });
     html += '</div><div class="row"><button class="ghost" type="button" data-act="close">Done</button></div>';
     openModal(html);
     modal.querySelectorAll("[data-pick]").forEach(function (b) {
       b.onclick = function () {
+        if (b.dataset.pick === "walkaway" || !P.strategyOpen(p, b.dataset.pick)) { closeModal(); openPaywall("coach"); return; }
         systemId = b.dataset.pick;
         if (session && session.hands === 0) {
           sys = E.initialState(systemId, ctx());
@@ -1824,7 +1827,7 @@
     noteLogin();
     if (!p.daily.verified) p.daily.verified = 0;
     systemId = p.lastSystem || "free";
-    if (!P.strategyOpen(p, systemId)) systemId = "free";
+    if (systemId === "walkaway" || !P.strategyOpen(p, systemId)) systemId = "flat-banker";
     syncAudio();
     bind();
     if (p.live && p.live.shoe && p.live.session) resume(p.live);

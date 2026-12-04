@@ -7,14 +7,13 @@
   var TRIP_KEY = "wab-trip-v1";
   var DAILY_KEY = "wab-daily-v1";
   var STRATS = [
-    { id: "flat-banker", name: "Flat bet" },
     { id: "martingale", name: "Martingale" },
+    { id: "flat-banker", name: "Flat bet" },
     { id: "paroli", name: "Paroli" },
     { id: "fibonacci", name: "Fibonacci" },
     { id: "1326", name: "1-3-2-6" },
     { id: "dalembert", name: "D'Alembert" },
-    { id: "oscar", name: "Oscar's Grind" },
-    { id: "walkaway", name: "Walk-away" }
+    { id: "oscar", name: "Oscar's Grind" }
   ];
 
   function chicagoDate(date) {

@@ -236,14 +236,16 @@ const prog = P.load(store);
 assert(prog.wallet === 500, "opening wallet");
 assert(!P.isPremium(store), "free until a checkout session");
 assert(P.casinoOpen(prog, "vegas", store) && !P.casinoOpen(prog, "macau", store), "only Vegas is free");
-assert(P.strategyOpen(prog, "free", store) && P.strategyOpen(prog, "martingale", store) && P.strategyOpen(prog, "walkaway", store), "strategies are never paywalled");
+assert(P.strategyOpen(prog, "free", store) && P.strategyOpen(prog, "martingale", store) && P.strategyOpen(prog, "flat-banker", store), "free tier is free play, martingale, and flat bet");
+assert(!P.strategyOpen(prog, "paroli", store) && !P.strategyOpen(prog, "fibonacci", store) && !P.strategyOpen(prog, "1326", store) && !P.strategyOpen(prog, "dalembert", store) && !P.strategyOpen(prog, "oscar", store) && !P.strategyOpen(prog, "walkaway", store), "the other systems are locked");
 prog.demoHands = 1000;
-assert(P.strategyOpen(prog, "martingale", store) && P.strategyOpen(prog, "dalembert", store), "strategies stay open after the demo");
+assert(P.strategyOpen(prog, "martingale", store) && !P.strategyOpen(prog, "dalembert", store), "finishing the demo does not unlock a system");
 prog.demoHands = 0;
 assert(P.freeHands() === 1000, "demo length is one constant, 1,000 hands");
 assert(P.grantPremium("nope", store) === false, "rejects a bad session id");
 assert(P.grantPremium("cs_test_abc123", store) === true, "cs_ session unlocks");
 assert(P.isPremium(store) && P.casinoOpen(prog, "montecarlo", store), "premium opens the tour");
+assert(P.strategyOpen(prog, "paroli", store) && P.strategyOpen(prog, "oscar", store) && !P.strategyOpen(prog, "walkaway", store), "membership opens every system except the removed walk-away strategy");
 store.removeItem(P.PREMIUM_KEY);
 
 const daily = P.claimDaily(prog, store);

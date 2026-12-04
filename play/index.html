@@ -21,7 +21,9 @@ html,body{min-height:100%; overflow-x:hidden; overflow-y:auto}
 .picker{position:relative; flex:1; min-width:0}
 .picker > button{width:100%; text-align:left; border:1.5px solid var(--gold); background:rgba(0,0,0,.25); color:var(--gold-hi); border-radius:999px; padding:6px 12px; font:600 16px var(--f-body); cursor:pointer; white-space:nowrap}
 .picker ul{position:absolute; z-index:20; left:0; right:0; top:calc(100% + 4px); margin:0; padding:6px; list-style:none; background:#173a20; border:2px solid var(--gold); border-radius:12px; max-height:340px; overflow:auto}
-.picker li{padding:8px 10px; border-radius:8px; color:var(--ink); font-weight:600}
+.picker li{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:8px; color:var(--ink); font-weight:600}
+.picker li .lock{display:inline-flex; width:18px; height:18px; flex:none; color:var(--gold)}
+.picker li.locked{color:rgba(239,226,184,.72)}
 .picker li{cursor:pointer}
 .picker li:hover,.picker li:focus{background:rgba(240,215,140,.15)}
 .trophybtn{flex:none; border:1.5px solid var(--gold); background:var(--gold); color:var(--gold-ink); border-radius:999px; padding:6px 8px; font:700 15px var(--f-body); cursor:pointer}
@@ -631,11 +633,11 @@ header{gap:2px; min-height:0}
 <div class="alertfx" id="alertfx" hidden role="alertdialog" aria-modal="true" aria-labelledby="alertT"><div class="alertbox"><h2 id="alertT"></h2><div class="nightsum" id="alertSum"></div><p id="alertP"></p><p id="alertR"></p><div class="btnrow" id="alertB"></div></div></div>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 
-<script src="/js/config.js?v=nav33"></script>
-<script src="/js/play/engine.js?v=nav33"></script>
-<script src="/js/play/progress.js?v=nav33"></script>
-<script src="/js/auth.js?v=nav33"></script>
-<script src="/js/stick.js?v=nav33"></script>
+<script src="/js/config.js?v=nav34"></script>
+<script src="/js/play/engine.js?v=nav34"></script>
+<script src="/js/play/progress.js?v=nav34"></script>
+<script src="/js/auth.js?v=nav34"></script>
+<script src="/js/stick.js?v=nav34"></script>
 <script>
 (function(){
   const dailyMode = /(?:\?|&)daily=1(?:&|$)/.test(location.search);
@@ -793,22 +795,35 @@ header{gap:2px; min-height:0}
   const CTX={unit:10,step:5,max:100};
   const TABS=[
     {id:'free', label:'Free play'},
-    {id:'flat-banker', label:'Flat bet'},
     {id:'martingale', label:'Martingale'},
+    {id:'flat-banker', label:'Flat bet'},
     {id:'paroli', label:'Paroli'},
     {id:'fibonacci', label:'Fibonacci'},
     {id:'1326', label:'1-3-2-6'},
     {id:'dalembert', label:"D'Alembert"},
-    {id:'oscar', label:"Oscar's Grind"},
-    {id:'walkaway', label:'Walk-away'}
+    {id:'oscar', label:"Oscar's Grind"}
   ];
+  const LOCK_SVG='<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  function strategyAllowed(id){
+    if(id==='free'||id==='martingale'||id==='flat-banker') return true;
+    if(window.WabProgress) return WabProgress.strategyOpen(prog, id);
+    return false;
+  }
+  function resolveSystem(id){
+    if(id==='walkaway') return 'flat-banker';
+    if(!TABS.some(function(t){ return t.id===id; })) return 'free';
+    if(!strategyAllowed(id)) return 'flat-banker';
+    return id;
+  }
   function bootProgress(){
     prog = window.WabProgress ? WabProgress.load() : {demoHands:0, demoWarned:false, mastery:{}};
     const q=new URLSearchParams(location.search);
     const asked=q.get('s')||'';
-    try{ systemId=localStorage.getItem('wab-system')||'free'; }catch(e){ systemId='free'; }
-    if(TABS.some(t=>t.id===asked)) systemId=asked;
-    if(!TABS.some(function(t){ return t.id===systemId; })) systemId='free';
+    let saved='free';
+    try{ saved=localStorage.getItem('wab-system')||'free'; }catch(e){}
+    const kept=resolveSystem(saved);
+    if(kept!==saved){ try{ localStorage.setItem('wab-system', kept); }catch(e){} }
+    systemId=asked?resolveSystem(asked):kept;
     sys = window.WabEngine ? WabEngine.initialState(systemId, CTX) : null;
     stratFlags = window.WabEngine ? WabEngine.freshFlags() : null;
     stratClean = true;
@@ -880,7 +895,8 @@ header{gap:2px; min-height:0}
     const cur=TABS.filter(function(t){ return t.id===systemId; })[0] || TABS[0];
     btn.textContent='Strategy: '+cur.label+' ▾';
     list.innerHTML=TABS.map(function(t){
-      return '<li role="option" data-id="'+t.id+'">'+t.label+'</li>';
+      const locked=!strategyAllowed(t.id);
+      return '<li role="option" data-id="'+t.id+'"'+(locked?' class="locked" data-locked="1" aria-label="'+t.label+', locked"':'')+'>'+t.label+(locked?LOCK_SVG:'')+'</li>';
     }).join('');
   }
   const MARKS={'flat-banker':'F', martingale:'M', paroli:'P', fibonacci:'F', '1326':'1', dalembert:'D', oscar:'O', walkaway:'W', round:'R'};
@@ -1034,6 +1050,11 @@ header{gap:2px; min-height:0}
   }
   function setSystem(id){
     if(!window.WabEngine || !window.WabProgress) { systemId='free'; return; }
+    if(id==='walkaway') id='flat-banker';
+    else if(!strategyAllowed(id)){
+      if(TABS.some(function(t){ return t.id===id; })) openPaywall();
+      return;
+    }
     systemId=id;
     sys=WabEngine.initialState(id, CTX);
     stratFlags=WabEngine.freshFlags();
@@ -1316,6 +1337,7 @@ header{gap:2px; min-height:0}
     audio();
     $('pickerList').hidden=true;
     $('pickerBtn').setAttribute('aria-expanded','false');
+    if(li.dataset.locked==='1' || !strategyAllowed(li.dataset.id)){ openPaywall(); return; }
     setSystem(li.dataset.id);
   };
   document.addEventListener('click', function(e){
