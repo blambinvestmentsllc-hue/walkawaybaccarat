@@ -1,6 +1,6 @@
 /* Walk Away Baccarat — service worker.
    Only the playable table is cached. The rest of the site stays on the network. */
-var CACHE = "wab-play-v42";
+var CACHE = "wab-play-v43";
 var ASSETS = [
   "/play/",
   "/play/index.html",

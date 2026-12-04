@@ -23,7 +23,7 @@
   apply("[data-cta='monthly']", payUrl(cfg.stripe.monthlyUrl, "monthly"));
   apply("[data-cta='lifetime']", payUrl(cfg.stripe.lifetimeUrl, "lifetime"));
   apply("[data-cta='walk71']", payUrl(cfg.stripe.walk71Url || cfg.stripe.monthlyUrl, "monthly", cfg.trialCode || "WALK71"));
-  apply("[data-cta='book']", cfg.book.url);
+  apply("[data-cta='book']", cfg.bookUrl || (cfg.book && cfg.book.url));
 
   var prices = document.querySelectorAll("[data-price='monthly']");
   for (var p = 0; p < prices.length; p++) prices[p].textContent = cfg.stripe.monthlyPrice;

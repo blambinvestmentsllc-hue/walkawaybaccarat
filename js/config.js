@@ -8,9 +8,9 @@ window.WAB_CONFIG = {
   contactEmail: "hello@walkawaybaccarat.com",
   /* Free demo length. The heads-up fires 50 hands before this, the paywall at the end. */
   freeHands: 1000,
-  /* Live sign-in Worker. No trailing slash. The demo still runs if this host is down. */
+  /* Live sign-in host. No trailing slash. The demo still runs if this host is down. */
   auth: {
-    api: "https://wab-auth.bradford-lamb.workers.dev"
+    api: "https://api.walkawaybaccarat.com"
   },
   /* Paste the Google web client id here. Leave it empty and the Google button stays hidden. */
   GOOGLE_CLIENT_ID: "",
@@ -23,12 +23,14 @@ window.WAB_CONFIG = {
     monthlyPrice: "$4.99/month",
     lifetimePrice: "$29.99 lifetime"
   },
+  /* Get the book stays on the on-page section until a product URL exists.
+     Change bookUrl (and book.url) together when the listing is live. */
+  bookUrl: "#book",
   book: {
     title: "Walk Away Baccarat",
     subtitle: "The Honest Strategy and Bankroll Playbook for Your Vegas or Macau Trip",
     release: "December 2026",
-    /* TODO: replace with the live Amazon product URL when the KDP listing is up. */
-    url: "https://www.amazon.com/s?k=Walk+Away+Baccarat"
+    url: "#book"
   },
   /* Homepage and /lab/ waitlist. /try/ has no form. */
   waitlist: {

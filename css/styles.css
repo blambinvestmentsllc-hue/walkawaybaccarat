@@ -346,6 +346,32 @@ p { margin: 0 0 0.9rem; }
 }
 .pair { display: grid; gap: 1.2rem; }
 .pair figure { margin: 0; }
+.page-try .kicker,
+.page-lab .kicker { color: #6b4e1e; }
+.page-try .field label,
+.page-lab .field label,
+.page-try .stats dt,
+.page-lab .stats dt,
+.page-try th,
+.page-try .hand-side span.who { color: #4a4036; }
+.page-try .site-footer .fine,
+.page-lab .site-footer .fine { color: #f4f1e4; }
+.page-try #leave-ahead [data-lesson] { min-height: 4.6rem; }
+.page-try #leave-ahead .pair figure { min-height: 22rem; }
+.page-try #leave-ahead .pair img {
+  display: block;
+  width: min(280px, 100%);
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+.page-try #leave-ahead .pair figcaption span { color: #3f3830; }
+@media (max-width: 799px) {
+  .page-try #leave-ahead { min-height: 54rem; }
+}
+@media (min-width: 800px) {
+  .page-try #leave-ahead { min-height: 32rem; }
+  .page-try #leave-ahead .pair figure { min-height: 22rem; }
+}
 .pair figcaption {
   font-family: var(--serif);
   font-size: 1.55rem;
