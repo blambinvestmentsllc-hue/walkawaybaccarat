@@ -565,6 +565,100 @@ summary { cursor: pointer; font-weight: 600; }
 }
 
 .book-grid { align-items: center; }
+.book-stage {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  min-width: 0;
+  padding: 0.2rem 0 0.4rem;
+}
+.book-stage .book-title {
+  margin: 1.05rem 0 0;
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  line-height: 1.15;
+}
+.book-stage .by {
+  margin: 0.15rem 0 0.85rem;
+  font-family: var(--serif);
+  font-style: italic;
+}
+.book3d {
+  display: block;
+  width: min(280px, 64vw);
+  max-width: 100%;
+  margin: 0 auto;
+  perspective: 900px;
+  text-decoration: none;
+}
+.book3d-scene {
+  display: block;
+  padding: 8px 22px 32px 8px;
+  filter: drop-shadow(18px 28px 16px rgba(0, 0, 0, 0.55));
+}
+.book3d-obj {
+  position: relative;
+  display: block;
+  transform: rotateY(-18deg);
+  transform-style: preserve-3d;
+  transition: transform 0.45s ease;
+}
+.book3d:hover .book3d-obj,
+.book3d:focus-visible .book3d-obj,
+.book3d:active .book3d-obj {
+  transform: rotateY(-4deg);
+}
+.book3d picture, .book3d img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.book3d img {
+  aspect-ratio: 625 / 1000;
+  border-radius: 2px 4px 4px 2px;
+}
+.book3d-spine {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 16px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.1) 70%, transparent);
+  pointer-events: none;
+  border-radius: 2px 0 0 2px;
+}
+.book3d-pages {
+  position: absolute;
+  top: 1.5%;
+  right: -11px;
+  width: 12px;
+  height: 97%;
+  background:
+    repeating-linear-gradient(90deg, #f4efe4 0 1px, #d9ccb6 1px 2px),
+    linear-gradient(90deg, #5c5144, #f7f1e6 18%, #cbbba3);
+  border-radius: 0 3px 3px 0;
+  box-shadow: 2px 0 3px rgba(0, 0, 0, 0.28), inset 1px 0 0 rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+.book3d-gloss {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 16%, transparent 34%);
+  pointer-events: none;
+  border-radius: 2px 4px 4px 2px;
+}
+.page-home .book-stage .book-title { color: var(--cream); }
+.page-home .book-stage .by { color: var(--gold-2); }
+@media (max-width: 799px) {
+  .book-stage { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book3d-obj,
+  .book3d:hover .book3d-obj,
+  .book3d:focus-visible .book3d-obj,
+  .book3d:active .book3d-obj {
+    transform: none;
+    transition: none;
+  }
+}
 .cover {
   background:
     radial-gradient(ellipse at 20% 0%, rgba(228, 207, 160, 0.18), transparent 50%),
