@@ -338,7 +338,7 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
 .shake{animation:screenshake .5s}
 @keyframes screenshake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,4px)}}
 @media (max-width:380px){ .betting{grid-template-columns:1fr 1fr 84px} .chip{width:54px; height:54px; font-size:17px} .box .nm{font-size:22px} }
-@media (prefers-reduced-motion:reduce){ .c,.mini,.zone.win .label,#pig.wobble,#pig.danger,.shake,.shake-lite,.sheet,.fxbanner,.floatwin,.streak.fizzle{animation:none} .dragonfx div,.boomtxt{animation-duration:.01s} .beast,.beast-title,.beast .critter,.beast .flash,.beast .shock,.beast .leaf{animation:none} .beast{animation:beastFade 1.6s ease forwards} .beast .critter,.beast .flash,.beast .shock,.beast .leaf,.c .back{display:none} }
+@media (prefers-reduced-motion:reduce){ .c,.mini,.zone.win .label,#pig.wobble,#pig.danger,.shake,.shake-lite,.sheet,.fxbanner,.floatwin,.streak.fizzle{animation:none} .dragonfx div,.boomtxt{animation-duration:.01s} .beast,.beast-title,.beast .critter,.beast .flash,.beast .shock,.beast .leaf{animation:none} .beast{animation:beastFade 1.6s ease forwards} .beast .critter,.beast .flash,.beast .shock,.beast .leaf{display:none} }
 </style>
 <style>
 @media (max-height:700px){
@@ -452,21 +452,6 @@ header{gap:2px; min-height:0}
 @keyframes dealAcross{
   from{opacity:0; transform:translate(150px,-120px) rotate(-28deg) scale(.6)}
   to{opacity:1; transform:translate(-50%, -50%) rotate(90deg)}
-}
-.c .back{display:none}
-.c.squeeze .back,.c.peel .back{display:block; position:absolute; inset:0; z-index:2; border-radius:inherit; transform-origin:14% 86%; background:
-  radial-gradient(circle at 50% 46%, transparent 26%, #e0c56a 27%, #e0c56a 31%, transparent 32%),
-  repeating-linear-gradient(135deg, #7a2030 0 5px, #4c1220 5px 10px);
-  box-shadow:inset 0 0 0 2px rgba(224,197,106,.55); animation:cornerPeel 1.35s cubic-bezier(.45,.05,.75,1) forwards}
-.c.peel .back{animation-duration:.48s}
-.c.squeeze.shown .back,.c.peel.shown .back,.c.shown .back{animation:none; opacity:0; visibility:hidden}
-.c.third.squeeze{animation:squeezeIn .32s cubic-bezier(.2,1.3,.4,1) both}
-.c.third.shown{animation:none; transform:translate(-50%,-50%) rotate(90deg)}
-@keyframes squeezeIn{from{opacity:0; transform:translate(30%,-70%) rotate(18deg) scale(.72)} to{opacity:1; transform:translate(-50%,-50%) rotate(90deg)}}
-@keyframes cornerPeel{
-  0%{transform:perspective(220px) rotateX(0) rotateY(0)}
-  58%{transform:perspective(220px) rotateX(-32deg) rotateY(16deg) translate(8%,-12%)}
-  100%{transform:perspective(420px) rotateY(-96deg); opacity:0}
 }
 #bankSt{position:relative}
 .bankline{display:flex; align-items:center; gap:3px; min-width:0}
@@ -677,11 +662,11 @@ header{gap:2px; min-height:0}
 <div class="alertfx" id="alertfx" hidden role="alertdialog" aria-modal="true" aria-labelledby="alertT"><div class="alertbox"><h2 id="alertT"></h2><div class="nightsum" id="alertSum"></div><p id="alertP"></p><p id="alertR"></p><div class="btnrow" id="alertB"></div></div></div>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 
-<script src="/js/config.js?v=nav37"></script>
-<script src="/js/play/engine.js?v=nav37"></script>
-<script src="/js/play/progress.js?v=nav37"></script>
-<script src="/js/auth.js?v=nav37"></script>
-<script src="/js/stick.js?v=nav37"></script>
+<script src="/js/config.js?v=nav38"></script>
+<script src="/js/play/engine.js?v=nav38"></script>
+<script src="/js/play/progress.js?v=nav38"></script>
+<script src="/js/auth.js?v=nav38"></script>
+<script src="/js/stick.js?v=nav38"></script>
 <script>
 (function(){
   const dailyMode = /(?:\?|&)daily=1(?:&|$)/.test(location.search);
@@ -735,28 +720,12 @@ header{gap:2px; min-height:0}
       for(let i=0;i<28;i++) tone(2400+Math.random()*2200,.1,{type:'triangle',gain:.06,when:1.2+i*.05}); },
     stingDragon:()=>{ tone(82,.42,{type:'sawtooth',gain:.22,slide:48}); noise(.28,{gain:.35,f:420,f2:1400,q:1.2}); tone(196,.18,{type:'square',gain:.08,when:.04}); tone(392,.22,{type:'triangle',gain:.12,when:.12}); },
     stingPanda:()=>{ [392,494,587,784].forEach((f,i)=>tone(f,.2,{type:'triangle',gain:.16,when:i*.05})); },
-    flip:()=>{ noise(.07,{gain:.42,f:1600,q:.7}); tone(540,.1,{type:'triangle',gain:.2}); tone(860,.08,{type:'square',gain:.06,when:.03}); },
     fizzle:()=>{ tone(460,.26,{type:'sawtooth',gain:.07,slide:90}); noise(.18,{gain:.12,f:700,f2:180}); },
     hot:()=>{ [392,523,659].forEach((f,i)=>tone(f,.16,{type:'square',gain:.09,when:i*.035})); },
     fire:()=>{ [523,659,784,1047].forEach((f,i)=>tone(f,.18,{type:'sawtooth',gain:.09,when:i*.04})); },
     unstop:()=>{ tone(78,.28,{type:'sawtooth',gain:.14,slide:46}); [784,988,1174,1568].forEach((f,i)=>tone(f,.2,{type:'square',gain:.07,when:.04+i*.035})); },
     bigWin:()=>{ noise(.35,{gain:.35,type:'lowpass',f:2400,f2:180,q:.6}); [523,659,784,1047,1319].forEach((f,i)=>tone(f,.28,{type:'triangle',gain:.16,when:i*.06})); for(let i=0;i<8;i++) SFX.chip(.2+i*.05); }
   };
-  let tensionNodes=null;
-  function playTension(dur){
-    const a=audio(); if(!a) return;
-    stopTension();
-    const t=a.currentTime, o=a.createOscillator(), g=a.createGain();
-    o.type='sawtooth';
-    o.frequency.setValueAtTime(110,t);
-    o.frequency.exponentialRampToValueAtTime(720,t+Math.max(.2,dur));
-    g.gain.setValueAtTime(.0001,t);
-    g.gain.exponentialRampToValueAtTime(.075,t+dur*.85);
-    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+.05);
-    tensionNodes=o;
-  }
-  function stopTension(){ if(!tensionNodes) return; try{ tensionNodes.stop(); }catch(e){} tensionNodes=null; }
   function buzz(pattern){ if(reduced || !soundOn || !navigator.vibrate) return; try{ navigator.vibrate(pattern); }catch(e){} }
   function shakeLite(){ if(reduced) return; const a=$('app'); a.classList.remove('shake-lite'); void a.offsetWidth; a.classList.add('shake-lite'); }
   const voiceBank={};
@@ -1411,9 +1380,9 @@ header{gap:2px; min-height:0}
     host.appendChild(d);
     setTimeout(function(){ d.remove(); }, 900);
   }
-  function cardEl(c,order,third,cover){ const d=document.createElement('div'); d.className='c'+(c.s==='♥'||c.s==='♦'?' red':'')+(third?' third':'')+(cover==='squeeze'?' squeeze':cover==='peel'?' peel':''); d.style.animationDelay=(order*.18)+'s';
+  function cardEl(c,order,third){ const d=document.createElement('div'); d.className='c'+(c.s==='♥'||c.s==='♦'?' red':'')+(third?' third':''); d.style.animationDelay=(order*.18)+'s';
     d.setAttribute('aria-label',c.r+' of '+{'♠':'spades','♥':'hearts','♦':'diamonds','♣':'clubs'}[c.s]);
-    d.innerHTML='<span class="r">'+c.r+'<i>'+c.s+'</i></span><span class="s">'+c.s+'</span>'+(cover?'<i class="back"></i>':''); return d; }
+    d.innerHTML='<span class="r">'+c.r+'<i>'+c.s+'</i></span><span class="s">'+c.s+'</span>'; return d; }
 
   /* ---------- input ---------- */
   document.querySelectorAll('#rail .chip').forEach(c=>c.onclick=()=>{ audio(); chip=+c.dataset.v; document.querySelectorAll('#rail .chip').forEach(x=>x.classList.toggle('sel',x===c)); SFX.tick(); });
@@ -1613,33 +1582,13 @@ header{gap:2px; min-height:0}
     clearCards();
     const order=[]; h.P.forEach((c,i)=>order.push(['p',c,i])); h.B.forEach((c,i)=>order.push(['b',c,i])); order.sort((x,y)=>(x[2]-y[2])||(x[0]==='p'?-1:1));
     S.cur.order=order;
-    const mains=order.filter(function(x){ return x[2]<2; });
-    const thirds=order.filter(function(x){ return x[2]===2; });
     const quick=fastPlay();
-    const natural=!thirds.length && (h.pt>=8 || h.bt>=8);
-    mains.forEach(function(entry,k){
-      const cover=!quick && natural && k===mains.length-1 ? 'peel' : null;
-      $(entry[0]==='p'?'pCards':'bCards').appendChild(cardEl(entry[1],k,false,cover));
+    order.forEach(function(entry,k){
+      $(entry[0]==='p'?'pCards':'bCards').appendChild(cardEl(entry[1],k,entry[2]===2));
       SFX.card(k*.18);
     });
-    if(quick){
-      thirds.forEach(function(entry,k){
-        $(entry[0]==='p'?'pCards':'bCards').appendChild(cardEl(entry[1],mains.length+k,true,null));
-        SFX.card((mains.length+k)*.12);
-      });
-    }
-    let revealed=false, squeezeTimer=null;
-    function showFace(el){ if(el) el.classList.add('shown'); }
-    function showScores(){
-      if(revealed) return;
-      revealed=true;
-      clearTimeout(squeezeTimer);
-      stopTension();
-      thirds.forEach(function(entry){
-        const box=$(entry[0]==='p'?'pCards':'bCards');
-        if(!box.querySelector('.c.third')) box.appendChild(cardEl(entry[1],0,true,null));
-      });
-      document.querySelectorAll('.c.squeeze,.c.peel').forEach(showFace);
+    const after=order.length*.18;
+    setTimeout(function(){
       $('pTot').textContent=h.pt; $('bTot').textContent=h.bt;
       if(h.res==='P') $('pZone').classList.add('win'); if(h.res==='B') $('bZone').classList.add('win');
       msg(h.dragon?'DRAGON 7! Banker wins with a three-card 7':h.panda?'PANDA 8! Player wins with a three-card 8':h.res==='T'?'Tie '+h.pt+' – '+h.bt:(h.res==='B'?'Banker':'Player')+' wins '+Math.max(h.pt,h.bt)+' to '+Math.min(h.pt,h.bt));
@@ -1756,22 +1705,9 @@ header{gap:2px; min-height:0}
         }
       };
       afterReveal();
-    }
-    function squeezeAt(index){
-      if(revealed) return;
-      if(index>=thirds.length){ showScores(); return; }
-      const entry=thirds[index];
-      const el=cardEl(entry[1],0,true,'squeeze');
-      $(entry[0]==='p'?'pCards':'bCards').appendChild(el);
-      playTension(1.25);
-      squeezeTimer=setTimeout(function(){ stopTension(); SFX.flip(); showFace(el); squeezeAt(index+1); }, 1350);
-    }
-    const lead=mains.length*.18*1000+(natural&&!quick?520:160);
-    skipSettle=function(){ showScores(); };
-    if(quick || !thirds.length) setTimeout(showScores, quick? mains.length*80+80 : lead);
-    else setTimeout(function(){ if(!revealed) squeezeAt(0); }, lead);
+    }, after*1000+120);
   };
-  function checkCount(){}
+    function checkCount(){}
   function nextHand(){ hidePanel(); S.phase='bet'; render(); }
   function dailyRecord(){
     const hands=S.stats.hands||0;
