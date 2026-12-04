@@ -14,7 +14,7 @@
       id: "vegas",
       name: "Vegas Strip",
       city: "Las Vegas",
-      blurb: "The first room. Open all night, and it stays free.",
+      blurb: "The demo room. A hundred hands, then the game begins.",
       felt: "classic",
       free: true,
       buyIn: 500,
@@ -94,10 +94,24 @@
 
   var SYSTEMS = [
     {
-      id: "flat-banker",
-      name: "Flat Banker",
-      short: "Flat B",
+      id: "free",
+      name: "Free play",
+      short: "Free",
+      book: "Play your way",
+      kind: "free",
       free: true,
+      side: null,
+      blurb: "Bet however you like. No system, no lecture.",
+      challenge: "",
+      quiz: []
+    },
+    {
+      id: "flat-banker",
+      name: "Flat bet",
+      short: "Flat",
+      book: "Flat Banker",
+      preview: true,
+      free: false,
       side: "banker",
       blurb: "The same unit, every hand, on Banker. The house favorite, played flat.",
       challenge: "The Long Sit — 20 verified flat hands in one session, then walk away at your goal.",
@@ -135,7 +149,8 @@
       id: "flat-player",
       name: "Flat Player",
       short: "Flat P",
-      free: true,
+      book: "Flat Player",
+      free: false,
       side: "player",
       blurb: "The same unit, every hand, on Player. No raises, no chase.",
       challenge: "Player's Nerve — 20 verified flat hands in one session, then walk away at your goal.",
@@ -173,6 +188,7 @@
       id: "martingale",
       name: "Martingale",
       short: "Martingale",
+      book: "Martingale",
       free: false,
       side: "banker",
       blurb: "Double after a loss. Back to one unit after a win. The table max is the wall.",
@@ -213,6 +229,7 @@
       id: "paroli",
       name: "Paroli",
       short: "Paroli",
+      book: "Paroli",
       free: false,
       side: "banker",
       blurb: "Press the win twice, then take it back to one unit. A loss resets.",
@@ -254,6 +271,7 @@
       id: "fibonacci",
       name: "Fibonacci",
       short: "Fibonacci",
+      book: "Fibonacci",
       free: false,
       side: "banker",
       blurb: "One step forward on a loss. Two steps back on a win. The spiral, not a double.",
@@ -295,6 +313,7 @@
       id: "1326",
       name: "1-3-2-6",
       short: "1-3-2-6",
+      book: "1-3-2-6",
       free: false,
       side: "banker",
       blurb: "A four-step ladder: 1, then 3, then 2, then 6. Any loss, or the top, sends you home to 1.",
@@ -336,6 +355,7 @@
       id: "dalembert",
       name: "D'Alembert",
       short: "D'Alembert",
+      book: "D'Alembert",
       free: false,
       side: "banker",
       blurb: "Add one unit after a loss. Take one unit off after a win. Never below the base.",
@@ -375,9 +395,10 @@
     },
     {
       id: "round",
-      name: "Round System",
+      name: "Round",
       short: "Round",
-      free: true,
+      book: "Brad's grind",
+      free: false,
       side: "banker",
       blurb: "Brad's grind. Win one unit on Banker, then start the round over. Losses repeat. The Dragon follows the count.",
       challenge: "Oscar's Night — finish three winning rounds, then walk away at your goal.",
@@ -409,6 +430,43 @@
             { t: "New round, $10", side: "banker", amount: 10 },
             { t: "Press to $20", side: "banker", amount: 20 },
             { t: "Parlay $40", side: "banker", amount: 40 }
+          ]
+        }
+      ]
+    },
+    {
+      id: "walkaway",
+      name: "Walk-away",
+      short: "Walk",
+      book: "Win goal, stop-loss, and time",
+      kind: "exit",
+      free: false,
+      side: null,
+      blurb: "Bet however you like. The discipline is leaving at the goal or the stop.",
+      challenge: "Leave on time — twenty hands, then walk away at the goal.",
+      quiz: [
+        {
+          prompt: "You are up to the win goal. What does the book say?",
+          choices: [
+            { t: "Walk away", side: null, amount: 0 },
+            { t: "Press the bet", side: "banker", amount: 20 },
+            { t: "Start a new progression", side: "banker", amount: 40 }
+          ]
+        },
+        {
+          prompt: "You hit the stop-loss. Next move?",
+          choices: [
+            { t: "The night is over", side: null, amount: 0 },
+            { t: "One more double", side: "banker", amount: 20 },
+            { t: "Switch sides", side: "player", amount: 10 }
+          ]
+        },
+        {
+          prompt: "Which bets does this strategy pick for you?",
+          choices: [
+            { t: "None. You pick. Then you leave on time.", side: null, amount: 0 },
+            { t: "Always Banker $10", side: "banker", amount: 10 },
+            { t: "Always the double", side: "banker", amount: 20 }
           ]
         }
       ]
@@ -655,6 +713,12 @@ function capAmount(wanted, ctx, bank) {
 
   function suggest(id, state, ctx, bank, shoe) {
     var def = systemDef(id);
+    if (def.kind === "free") {
+      return { side: null, amount: 0, freePlay: true, wanted: 0, capped: false, byTable: false, dragon: null, tie: null, panda: null, why: "Play it your way.", dragonWhy: "" };
+    }
+    if (def.kind === "exit") {
+      return { side: null, amount: 0, exit: true, wanted: 0, capped: false, byTable: false, dragon: null, tie: null, panda: null, why: "Any bet you like. Leave at the goal, or at the stop.", dragonWhy: "" };
+    }
     var wanted = ctx.unit;
     var why = "Flat " + (def.side === "player" ? "Player" : "Banker") + ". Same unit, " + money(ctx.unit) + ".";
     if (id === "martingale") {
@@ -791,7 +855,12 @@ function capAmount(wanted, ctx, bank) {
   }
 
   function betsMatch(suggestion, bets) {
-    if (!suggestion || !suggestion.amount) return false;
+    if (!suggestion) return false;
+    if (suggestion.exit) {
+      var staked = (bets.banker || 0) + (bets.player || 0) + (bets.tie || 0) + (bets.dragon || 0) + (bets.panda || 0);
+      return staked > 0;
+    }
+    if (suggestion.freePlay || !suggestion.amount) return false;
     if ((bets[suggestion.side] || 0) !== suggestion.amount) return false;
     var other = suggestion.side === "banker" ? "player" : "banker";
     if ((bets[other] || 0) !== 0) return false;
@@ -840,6 +909,7 @@ function capAmount(wanted, ctx, bank) {
     if (id === "1326") return flags.ladders >= 1;
     if (id === "dalembert") return !!flags.dalembertHome;
     if (id === "round") return flags.rounds >= 3 && ending === "goal";
+    if (id === "walkaway") return flags.verifiedHands >= 20 && ending === "goal";
     return false;
   }
 

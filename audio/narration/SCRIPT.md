@@ -22,7 +22,7 @@ Play money only. Twenty-one and over. These chips do not cash out, and that is t
 
 ### sit-vegas
 
-Vegas. The first room, and it is always open. Win a hundred, or stop at three hundred down.
+Vegas, for the demo. One hundred hands. Play them however you like.
 
 ### sit-atlantic
 
@@ -170,11 +170,19 @@ Daily challenge, done. That is how a habit sounds.
 
 ### premium
 
-The whole tour is open. Every room, every system, no cap on the bonus chips.
+The full game is open. Every room, every strategy, and the badges that go with them.
 
 ### paywall
 
-Vegas stays free. The rest of the tour is the paid room.
+The demo is a hundred hands. The full game keeps the shoe going.
+
+### demo-warn
+
+Twenty hands left in the demo. The table does not have to close.
+
+### demo-end
+
+That was the free demo. The full game is the rest of the night.
 
 ### martingale-heat
 
@@ -186,7 +194,7 @@ There is your night. Win or lose, you can see the shape of it.
 
 ### locked-casino
 
-That room is on the tour. Vegas will still have you, for as long as you like.
+That room is in the full game. The demo stays here in Vegas.
 
 ### quiz-pass
 
@@ -204,19 +212,19 @@ The free bonus cap is full for today. Winnings are still yours. Vegas does not c
 
 ### badge-flat-banker-bronze
 
-Bronze, Flat Banker. Five disciplined nights. That is how a professional starts.
+Bronze, Flat bet. Five disciplined nights. That is how a professional starts.
 
 ### badge-flat-banker-silver
 
-Silver, Flat Banker. Three times you stood up at the goal. I am impressed.
+Silver, Flat bet. Three times you stood up at the goal. I am impressed.
 
 ### badge-flat-banker-gold
 
-Gold, Flat Banker. You know the bet, and you have kept it for ten nights.
+Gold, Flat bet. You know the bet, and you have kept it for ten nights.
 
 ### badge-flat-banker-master
 
-Master, Flat Banker. Twenty clean hands, and you still walked at the goal. That is the long sit.
+Master, Flat bet. Twenty clean hands, and you still walked at the goal. That is the long sit.
 
 ### badge-flat-player-bronze
 
@@ -329,4 +337,20 @@ Gold, round system. You can finish a round without overshooting it, and you have
 ### badge-round-master
 
 Master, round system. Three winning rounds, and you walked at the goal. Oscar would stand up too.
+
+### badge-walkaway-bronze
+
+Bronze, on the walk-away. Five nights you left when the plan said leave.
+
+### badge-walkaway-silver
+
+Silver. Three times the goal was enough, and you stood up.
+
+### badge-walkaway-gold
+
+Gold. You know when the night is over, and you have ten sessions to show it.
+
+### badge-walkaway-master
+
+Master of the walk-away. Twenty hands, then you left at the goal. That is the book.
 

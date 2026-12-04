@@ -6,6 +6,9 @@ window.WAB_CONFIG = {
   siteUrl: "https://walkawaybaccarat.com",
   trialCode: "WALK71",
   contactEmail: "hello@walkawaybaccarat.com",
+  /* Free demo length. The heads-up fires at 80% of this, the paywall at the end. */
+  freeHands: 100,
+  previewStrategy: "flat-banker",
   stripe: {
     monthlyUrl: "https://buy.stripe.com/cNieV6aQda793Hfgh2bjW06",
     lifetimeUrl: "https://buy.stripe.com/fZudR2e2pcfhelT4ykbjW05",

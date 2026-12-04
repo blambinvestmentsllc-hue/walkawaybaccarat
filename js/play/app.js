@@ -292,21 +292,38 @@
     for (var i = 0; i < dots.length; i++) dots[i].classList.toggle("on", i < streak);
     $("popped").textContent = (p.pigPopped || 0) + " popped";
   }
+  function freeLimit() {
+    return P.freeHands();
+  }
+  function demoOver() {
+    return P.demoOver(p);
+  }
   function renderCoach() {
     var box = $("coach");
-    var open = P.systemCoachOpen(p, systemId);
-    if (!p.settings.coach) { box.hidden = true; return; }
-    if (!open) {
+    var def = E.systemDef(systemId);
+    if (def.kind === "free") {
       box.hidden = false;
-      box.innerHTML = '<div class="do">Coach for <b>' + esc(E.systemDef(systemId).name) + '</b> is on the tour.</div><p><button type="button" class="textbtn" id="coachLock">See what\'s included</button></p>';
-      var btn = $("coachLock");
-      if (btn) btn.onclick = function () { openPaywall("coach"); };
+      box.innerHTML = '<div class="do">Free play</div><p>Bet what you like. Pick a book strategy when you want a badge for following it.</p>';
       return;
     }
+    if (!P.strategyOpen(p, systemId)) {
+      box.hidden = false;
+      box.innerHTML = '<div class="do"><b>' + esc(def.name) + '</b> is in the full game.</div><p><button type="button" class="textbtn" id="coachLock">Unlock the full game</button></p>';
+      var locked = $("coachLock");
+      if (locked) locked.onclick = function () { openPaywall("coach"); };
+      return;
+    }
+    if (def.kind === "exit") {
+      box.hidden = false;
+      box.innerHTML = '<div class="do">Walk-away</div><p>Any bet you like. Leave at ' + E.money(rules().goal) + ', or stop at ' + E.money(rules().stop) + '.</p>';
+      return;
+    }
+    if (!p.settings.coach) { box.hidden = true; return; }
     var sug = suggestion();
     box.hidden = false;
     var dragon = sug.dragon ? ' <b class="dg">Dragon ' + E.money(sug.dragon) + "</b>" : "";
-    box.innerHTML = '<div class="do">Bet: <b>' + esc(sug.side === "player" ? "Player" : "Banker") + " " + E.money(sug.amount) + "</b>" + dragon + "</div><p>" + esc(sug.why) + "</p>" + (sug.dragonWhy ? "<p>" + esc(sug.dragonWhy) + "</p>" : "");
+    var sideName = sug.side === "player" ? "Player" : "Banker";
+    box.innerHTML = '<div class="do">Bet: <b>' + esc(sideName) + " " + E.money(sug.amount) + "</b>" + dragon + "</div><p>" + esc(sug.why) + "</p>" + (sug.dragonWhy ? "<p>" + esc(sug.dragonWhy) + "</p>" : "");
   }
   function renderHud() {
     var info = P.levelInfo(p.xp);
@@ -334,6 +351,16 @@
     var mark = session ? (profit() + R.stop) / span : R.stop / span;
     $("goalFill").style.width = (Math.max(0, Math.min(1, mark)) * 100) + "%";
     $("goalLabel").textContent = "Goal " + E.money(R.goal) + " · stop −" + E.money(R.stop).replace("−", "") + (session && session.goalHit ? " · goal hit" : "");
+    var demo = $("demoLine");
+    if (demo) {
+      if (P.isPremium()) demo.hidden = true;
+      else {
+        var left = Math.max(0, freeLimit() - (p.demoHands || 0));
+        demo.hidden = false;
+        demo.textContent = "Demo · " + left + " of " + freeLimit() + " hands left";
+        demo.classList.toggle("warn", (p.demoHands || 0) >= Math.floor(freeLimit() * 0.8));
+      }
+    }
     $("sysBtn").textContent = E.systemDef(systemId).name;
     var walk = $("walkBtn");
     var hot = session && session.goalHit && profit() > 0;
@@ -469,9 +496,21 @@
     return null;
   }
 
+  function noteDemoHand() {
+    if (P.isPremium()) return;
+    p.demoHands = (p.demoHands || 0) + 1;
+    var warnAt = Math.floor(freeLimit() * 0.8);
+    if (p.demoHands === warnAt && !p.demoWarned) {
+      p.demoWarned = true;
+      narrate("demo-warn");
+    }
+    if (p.demoHands === freeLimit()) narrate("demo-end");
+  }
+
   async function runHand(opt) {
     opt = opt || {};
     if (phase !== "bet" || !session || modalOpen()) return null;
+    if (demoOver()) { openPaywall("limit"); return null; }
     if (!sumBets()) {
       setHint("Tap a chip, then the box. Then Deal.");
       return null;
@@ -481,9 +520,11 @@
     renderHud();
     $("countbar").hidden = true;
     ensureShoe();
-    var open = P.systemCoachOpen(p, systemId);
+    var def = E.systemDef(systemId);
     var sug = suggestion();
-    var verified = !!(p.settings.coach && open && E.betsMatch(sug, bets));
+    var verified = false;
+    if (def.kind === "exit") verified = P.strategyOpen(p, systemId) && sumBets() > 0;
+    else if (def.kind !== "free") verified = !!(p.settings.coach && P.strategyOpen(p, systemId) && E.betsMatch(sug, bets));
     var beforeSys = JSON.parse(JSON.stringify(sys));
     var hand = E.playHand(shoe);
     var pay = E.payout(hand, bets);
@@ -533,6 +574,7 @@
       if (session.winStreak > p.stats.streakBest) p.stats.streakBest = session.winStreak;
     }
     session.hands += 1;
+    noteDemoHand();
     road.push({ res: hand.res, dragon: hand.dragon, panda: hand.panda });
     bank = bankAfter;
     if (profit() > session.peak) session.peak = profit();
@@ -608,6 +650,12 @@
     if (opt.auto && session.goalHit && profit() >= rules().goal) {
       await finish("goal");
       return "goal";
+    }
+    if (demoOver()) {
+      phase = "bet";
+      render();
+      openPaywall("limit");
+      return "demo";
     }
     if (p.settings.count && !opt.auto && !opt.skipCount) {
       phase = "count";
@@ -814,7 +862,11 @@
       '<div class="recap" id="recapCard"><p class="kicker">' + esc(trip.casinoName) + "</p><h2>" + esc(trip.systemName) + '</h2><p class="big ' + cls + '">' + esc(profitText(trip.profit)) + "</p><p>" + esc(end) + " · " + trip.hands + " hands" + (trip.bonus ? " · bonus " + E.money(trip.bonus) : "") + '</p><div class="medals" style="justify-content:center">' + medals + '</div><p class="fine">Play money. The walk-away is the win.</p></div><div class="row"><button class="deal" type="button" data-act="share">Share</button><button class="ghost" type="button" data-act="save">Save image</button><button class="walk" type="button" data-act="again">Play again</button>' + (trip.ending === "bust" ? '<button class="ghost" type="button" data-act="refill">Refill</button>' : "") + "</div>",
       true
     );
-    modal.querySelector("[data-act=again]").onclick = function () { closeModal(); sit(trip.casinoId || casino.id, true); };
+    modal.querySelector("[data-act=again]").onclick = function () {
+      closeModal();
+      if (demoOver()) openPaywall("limit");
+      else sit(trip.casinoId || casino.id, true);
+    };
     var refillBtn = modal.querySelector("[data-act=refill]");
     if (refillBtn) refillBtn.onclick = function () { closeModal(); refill(); };
     modal.querySelector("[data-act=share]").onclick = function () { shareRecap(trip); };
@@ -880,6 +932,7 @@
   }
 
   function refill() {
+    if (demoOver()) { openPaywall("limit"); return; }
     var want = P.isPremium() ? casino.buyIn : Math.min(200, casino.buyIn);
     var amount = P.grantBonus(p, want, "refill");
     if (!amount) amount = P.grantBonus(p, 50, "refill");
@@ -1040,13 +1093,21 @@
     modal.dataset.lock = "";
   }
 
+  function restoreHref() {
+    var cfg = window.WAB_CONFIG || {};
+    var email = cfg.contactEmail || "hello@walkawaybaccarat.com";
+    return "mailto:" + email + "?subject=" + encodeURIComponent("Restore Walk Away Baccarat");
+  }
   function openPaywall(why) {
-    narrate("paywall");
+    narrate(why === "limit" ? "demo-end" : "paywall");
     var cfg = window.WAB_CONFIG || {};
     var stripe = cfg.stripe || {};
     var code = cfg.trialCode || "WALK71";
+    var lead = why === "limit"
+      ? "That was the free demo. " + freeLimit() + " hands."
+      : "The demo is " + freeLimit() + " hands.";
     openModal(
-      '<p class="kicker">The tour</p><h2>Vegas stays free.</h2><p>The other rooms, every felt and chip set, and Coach plus Autoplay for Martingale, Paroli, Fibonacci, 1-3-2-6, and D\'Alembert. No daily cap on bonus chips.</p><div class="row"><a class="price" href="' + esc(stripe.monthlyUrl || "#") + '"><span>Monthly</span><strong>' + esc(stripe.monthlyPrice || "$4.99/month") + '</strong>Cancel anytime.</a><a class="price" href="' + esc(stripe.lifetimeUrl || "#") + '"><span>Lifetime</span><strong>' + esc(stripe.lifetimePrice || "$29.99 lifetime") + '</strong>One payment.</a></div><p class="fine">Code <strong>' + esc(code) + '</strong> makes the first month free. Enter it on the monthly checkout. Play money only. Nothing here cashes out. 21+.</p><div class="row"><button class="ghost" type="button" data-act="close">Keep playing Vegas</button></div>'
+      '<p class="kicker">The full game</p><h2>' + esc(lead) + '</h2><p>Free play is the table. A book strategy is optional, and the badges are for following it. The full game keeps the shoe going: every room, every strategy, the coach, autoplay, and the cosmetics.</p><div class="row"><a class="price" href="' + esc(stripe.monthlyUrl || "#") + '"><span>Monthly</span><strong>' + esc(stripe.monthlyPrice || "$4.99/month") + '</strong>Cancel anytime.</a><a class="price" href="' + esc(stripe.lifetimeUrl || "#") + '"><span>Lifetime</span><strong>' + esc(stripe.lifetimePrice || "$29.99 lifetime") + '</strong>One payment.</a></div><p class="fine">Code <strong>' + esc(code) + '</strong> is one free month. Enter it on the monthly checkout. Already paid? <a href="' + esc(restoreHref()) + '">Restore purchase</a> — email ' + esc(cfg.contactEmail || "hello@walkawaybaccarat.com") + ' from the address on your Stripe receipt.</p><p class="fine">Play money only. Nothing here cashes out. 21+. <a href="tel:18004262537">1-800-GAMBLER</a></p><div class="row"><button class="ghost" type="button" data-act="close">Not now</button></div>'
     );
   }
   function openStop() {
@@ -1111,7 +1172,7 @@
       html += '<button type="button" class="city' + (here ? " here" : "") + '" data-city="' + c.id + '"><span class="stamp">' + (open ? "Open" : "Tour") + "</span><span><b>" + esc(c.name) + "</b><small>" + esc(c.city) + " · " + esc(c.blurb) + "</small><small>Buy-in " + E.money(c.buyIn) + " · " + E.money(c.min) + "–" + E.money(c.max) + "</small></span><span>" + (here ? "Here" : open ? "Sit" : "Locked") + "</span></button>";
     });
     html += "</div>";
-    if (!P.isPremium()) html += '<div class="row"><button class="deal" type="button" id="tourPay">Unlock the tour</button></div>';
+    if (!P.isPremium()) html += '<div class="row"><button class="deal" type="button" id="tourPay">Unlock the full game</button></div>';
     $("view-tour").innerHTML = html;
     $("view-tour").querySelectorAll("[data-city]").forEach(function (b) {
       b.onclick = function () { sit(b.dataset.city); };
@@ -1121,17 +1182,21 @@
   }
 
   function renderBadges() {
-    var html = '<p class="kicker">Mastery</p><h2 class="screen">Eight systems. Four seals.</h2><p class="muted">Bronze is five disciplined sessions. Silver is three walk-away wins. Gold is the quiz plus ten sessions. Master is the system\'s own challenge. A session counts when every bet matches the coach and you leave at the goal or the stop, after at least five hands.</p>';
+    var html = '<p class="kicker">Mastery</p><h2 class="screen">Follow a strategy. Earn the seal.</h2><p class="muted">Free play is the default. Pick a book strategy when you want the badges: five disciplined sessions, three walk-aways, the quiz plus ten sessions, then the master challenge. The demo previews Flat bet.</p>';
     E.SYSTEMS.forEach(function (s) {
+      if (s.kind === "free") return;
       var m = p.mastery[s.id];
-      var open = P.systemCoachOpen(p, s.id);
-      html += '<button type="button" class="sys" data-sys="' + s.id + '"><b>' + esc(s.name) + "</b> " + (open ? "" : '<span class="lock">Coach locked</span>') + '<div class="medals">' + ["bronze", "silver", "gold", "master"].map(function (t) {
+      var open = P.strategyOpen(p, s.id);
+      html += '<button type="button" class="sys" data-sys="' + s.id + '"><b>' + esc(s.name) + "</b> " + (open ? "" : '<span class="lock">Full game</span>') + '<div class="medals">' + ["bronze", "silver", "gold", "master"].map(function (t) {
         return '<i class="medal ' + t + (m.tiers[t] ? " on" : "") + '">' + t.slice(0, 1).toUpperCase() + "</i>";
       }).join("") + '</div><small class="muted">' + m.sessions + " disciplined · " + m.walks + " walk-aways" + (m.quiz ? " · quiz passed" : "") + "</small></button>";
     });
     $("view-badges").innerHTML = html;
     $("view-badges").querySelectorAll("[data-sys]").forEach(function (b) {
-      b.onclick = function () { openSystem(b.dataset.sys); };
+      b.onclick = function () {
+        if (!P.strategyOpen(p, b.dataset.sys)) { openPaywall("badges"); return; }
+        openSystem(b.dataset.sys);
+      };
     });
   }
 
@@ -1143,6 +1208,7 @@
       '<p class="kicker">' + esc(s.name) + "</p><h2>" + esc(s.blurb) + "</h2><p>" + esc(s.challenge) + "</p><p class=\"fine\">" + m.sessions + "/5 bronze sessions · " + m.walks + "/3 silver walk-aways · " + m.sessions + "/10 gold sessions" + (m.quiz ? " · quiz passed" : " · quiz open") + (m.challenge ? " · challenge complete" : "") + '</p><div class="row"><button class="deal" type="button" id="useSys">Play this</button>' + (m.tiers.gold ? "" : '<button class="ghost" type="button" id="quizBtn">Gold quiz</button>') + (open ? "" : '<button class="ghost" type="button" id="lockBtn">Unlock coach</button>') + '<button class="ghost" type="button" data-act="close">Close</button></div>'
     );
     $("useSys").onclick = function () {
+      if (!P.strategyOpen(p, id)) { openPaywall("strategy"); return; }
       systemId = id;
       if (session) {
         sys = E.initialState(id, ctx());
@@ -1222,7 +1288,8 @@
     });
     html += '</div><h3>House rules</h3><p class="muted">Eight decks, cut card fourteen from the end. EZ Baccarat: Banker and Player pay 1:1, a Banker three-card 7 pushes, Dragon 7 pays 40:1, Panda 8 pays 25:1, Tie pays 8:1. The count is +2 for 8 or 9, −1 for 4 through 7. No system beats the house edge. Walking away changes the shape of the night. It does not move the edge.</p>';
     html += '<p class="muted">You must be <strong>21 or older</strong>. Play money only. No cash-out, no real-money casino. If it stops being fun, stop. <a href="tel:18004262537">1-800-GAMBLER</a> · <a href="/help/">Help</a> · <a href="/try/">Calculator</a> · <a href="/">Home</a></p>';
-    if (!P.isPremium()) html += '<div class="row"><button class="deal" type="button" id="youPay">Unlock the tour</button></div>';
+    html += '<p class="fine">Already paid? <a href="' + esc(restoreHref()) + '">Restore purchase</a>.</p>';
+    if (!P.isPremium()) html += '<div class="row"><button class="deal" type="button" id="youPay">Unlock the full game</button></div>';
     $("view-you").innerHTML = html;
     $("claimBtn").onclick = claimDaily;
     $("view-you").querySelectorAll(".toggle input").forEach(function (input) {
@@ -1238,8 +1305,9 @@
         var kind = b.dataset.kind;
         var id = b.dataset.id;
         if (!P.cosmeticOpen(p, kind, id)) {
+          if (!P.isPremium()) { openPaywall("cosmetic"); return; }
           var item = P.COSMETICS[kind].filter(function (x) { return x.id === id; })[0];
-          if (item && item.level && P.levelInfo(p.xp).level < item.level && !item.premium) {
+          if (item && item.level && P.levelInfo(p.xp).level < item.level) {
             toast("Reach level " + item.level + " for " + item.name);
           } else openPaywall("cosmetic");
           return;
@@ -1278,6 +1346,7 @@
   }
 
   async function autoLoop() {
+    if (!P.isPremium()) { openPaywall("auto"); return; }
     if (!P.systemCoachOpen(p, systemId)) { openPaywall("auto"); return; }
     if (!p.settings.coach) { toast("Turn the coach on. Autoplay follows it."); return; }
     autoOn = true;
@@ -1361,15 +1430,17 @@
   }
 
   function openPicker() {
-    var html = "<h2>System</h2><div class=\"systems\">";
+    var html = "<h2>How do you want to play?</h2><p class=\"fine\">Free play is the default. A book strategy is optional.</p><div class=\"systems\">";
     E.SYSTEMS.forEach(function (s) {
-      var open = P.systemCoachOpen(p, s.id);
-      html += '<button type="button" class="sys' + (s.id === systemId ? " on" : "") + '" data-pick="' + s.id + '"><b>' + esc(s.name) + "</b><small class=\"muted\">" + esc(s.blurb) + (open ? "" : " Coach and autoplay are on the tour.") + "</small></button>";
+      var open = P.strategyOpen(p, s.id);
+      var chapter = s.book ? esc(s.book) + " · " : "";
+      html += '<button type="button" class="sys' + (s.id === systemId ? " on" : "") + '" data-pick="' + s.id + '"><b>' + esc(s.name) + "</b>" + (open ? "" : ' <span class="lock">Full game</span>') + '<small class="muted">' + chapter + esc(s.blurb) + "</small></button>";
     });
     html += '</div><div class="row"><button class="ghost" type="button" data-act="close">Done</button></div>';
     openModal(html);
     modal.querySelectorAll("[data-pick]").forEach(function (b) {
       b.onclick = function () {
+        if (!P.strategyOpen(p, b.dataset.pick)) { openPaywall("strategy"); return; }
         systemId = b.dataset.pick;
         if (session && session.hands === 0) {
           sys = E.initialState(systemId, ctx());
@@ -1467,7 +1538,8 @@
   function boot() {
     p = P.load();
     if (!p.daily.verified) p.daily.verified = 0;
-    systemId = p.lastSystem || "flat-banker";
+    systemId = p.lastSystem || "free";
+    if (!P.strategyOpen(p, systemId)) systemId = "free";
     syncAudio();
     bind();
     if (p.live && p.live.shoe && p.live.session) resume(p.live);
@@ -1477,6 +1549,8 @@
       narrate("premium");
       if (window.history && history.replaceState) history.replaceState({}, "", "/play/");
     }
+    if (q.get("paywall") && !q.get("shot")) openPaywall("home");
+    else if (demoOver() && !q.get("shot")) openPaywall("limit");
     if (!p.daily.claimed && !q.get("shot")) {
       shownDaily = true;
       setTimeout(function () { toast("Daily chips are on the rail.", "Claim", claimDaily); }, 1200);

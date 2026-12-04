@@ -2,7 +2,7 @@ id,text
 welcome,"Welcome in. The shoe is shuffled, the rail is full, and the night is yours."
 welcome-back,Good to see you again. Same rules as always. Leave while you are ahead.
 age,"Play money only. Twenty-one and over. These chips do not cash out, and that is the point."
-sit-vegas,"Vegas. The first room, and it is always open. Win a hundred, or stop at three hundred down."
+sit-vegas,"Vegas, for the demo. One hundred hands. Play them however you like."
 sit-atlantic,"Atlantic City. A little louder, a little richer. The walk-away rule came with you."
 sit-singapore,"Marina Bay. Quiet room. Let the cards do the talking, and leave when the goal arrives."
 sit-macau,"Macau. Bigger units, same nerve. The goal is still the moment you stand up."
@@ -37,18 +37,20 @@ pig-pop,Five correct. The pig is done. Ka-boink.
 level-up,Level up. The room gets a little quieter when you walk in.
 daily-bonus,Your daily chips are on the rail. Come back tomorrow and they will be here again.
 daily-done,"Daily challenge, done. That is how a habit sounds."
-premium,"The whole tour is open. Every room, every system, no cap on the bonus chips."
-paywall,Vegas stays free. The rest of the tour is the paid room.
+premium,"The full game is open. Every room, every strategy, and the badges that go with them."
+paywall,The demo is a hundred hands. The full game keeps the shoe going.
+demo-warn,Twenty hands left in the demo. The table does not have to close.
+demo-end,That was the free demo. The full game is the rest of the night.
 martingale-heat,The double is getting tall. The table limit is the limit. Respect it.
 recap,"There is your night. Win or lose, you can see the shape of it."
-locked-casino,"That room is on the tour. Vegas will still have you, for as long as you like."
+locked-casino,That room is in the full game. The demo stays here in Vegas.
 quiz-pass,You know the next bet. Gold is paying attention.
 quiz-fail,"Close. Look at the ladder once more, then ask me again."
 cap,The free bonus cap is full for today. Winnings are still yours. Vegas does not close.
-badge-flat-banker-bronze,"Bronze, Flat Banker. Five disciplined nights. That is how a professional starts."
-badge-flat-banker-silver,"Silver, Flat Banker. Three times you stood up at the goal. I am impressed."
-badge-flat-banker-gold,"Gold, Flat Banker. You know the bet, and you have kept it for ten nights."
-badge-flat-banker-master,"Master, Flat Banker. Twenty clean hands, and you still walked at the goal. That is the long sit."
+badge-flat-banker-bronze,"Bronze, Flat bet. Five disciplined nights. That is how a professional starts."
+badge-flat-banker-silver,"Silver, Flat bet. Three times you stood up at the goal. I am impressed."
+badge-flat-banker-gold,"Gold, Flat bet. You know the bet, and you have kept it for ten nights."
+badge-flat-banker-master,"Master, Flat bet. Twenty clean hands, and you still walked at the goal. That is the long sit."
 badge-flat-player-bronze,"Bronze, Flat Player. Five nights on the same unit. No wobble."
 badge-flat-player-silver,"Silver, Flat Player. Three walk-aways. Player's side, banker's nerve."
 badge-flat-player-gold,"Gold, Flat Player. Ten disciplined sessions, and you passed the quiz. Well done."
@@ -77,3 +79,7 @@ badge-round-bronze,"Bronze, on the round system. Five nights of Brad's grind. A 
 badge-round-silver,"Silver, round system. Three times you closed the night at the goal. That is the brand."
 badge-round-gold,"Gold, round system. You can finish a round without overshooting it, and you have ten sessions behind you."
 badge-round-master,"Master, round system. Three winning rounds, and you walked at the goal. Oscar would stand up too."
+badge-walkaway-bronze,"Bronze, on the walk-away. Five nights you left when the plan said leave."
+badge-walkaway-silver,"Silver. Three times the goal was enough, and you stood up."
+badge-walkaway-gold,"Gold. You know when the night is over, and you have ten sessions to show it."
+badge-walkaway-master,"Master of the walk-away. Twenty hands, then you left at the goal. That is the book."

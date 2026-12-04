@@ -344,6 +344,8 @@ body[data-back="pearl"] .card .back {
 .goalbar { height: 6px; border-radius: 99px; background: rgba(0,0,0,.28); overflow: hidden; }
 .goalbar i { display: block; height: 100%; width: 0; background: var(--gold); }
 .goallabel { margin: 3px 0 0; font-size: 0.72rem; color: var(--dim); }
+.demoline { margin: 2px 12px 0; font-size: 0.75rem; letter-spacing: 0.04em; color: var(--dim); }
+.demoline.warn { color: var(--gold); }
 
 .road {
   display: flex;

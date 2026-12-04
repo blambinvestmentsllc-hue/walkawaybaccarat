@@ -88,7 +88,9 @@
       settings: { sfx: true, music: true, haptics: true, coach: true, count: true },
       seenWelcome: false,
       lastCasino: "vegas",
-      lastSystem: "flat-banker",
+      lastSystem: "free",
+      demoHands: 0,
+      demoWarned: false,
       history: [],
       live: null
     };
@@ -221,9 +223,32 @@
     return !!(c.free || isPremium(store));
   }
 
+  function previewStrategy() {
+    var cfg = typeof window !== "undefined" ? window.WAB_CONFIG : null;
+    return (cfg && cfg.previewStrategy) || "flat-banker";
+  }
+
+  function freeHands() {
+    var cfg = typeof window !== "undefined" ? window.WAB_CONFIG : null;
+    var n = cfg && cfg.freeHands;
+    return n || 100;
+  }
+
+  function strategyOpen(p, id, store) {
+    if (!id || id === "free") return true;
+    if (isPremium(store)) return true;
+    return id === previewStrategy();
+  }
+
   function systemCoachOpen(p, id, store) {
     var s = E.systemDef(id);
-    return !!(s.free || isPremium(store));
+    if (!s || s.kind === "free") return false;
+    return strategyOpen(p, id, store);
+  }
+
+  function demoOver(p, store) {
+    if (isPremium(store)) return false;
+    return (p.demoHands || 0) >= freeHands();
   }
 
   function cosmeticOpen(p, kind, id, store) {
@@ -232,14 +257,9 @@
     for (var i = 0; i < list.length; i++) if (list[i].id === id) item = list[i];
     if (!item) return false;
     if (item.free) return true;
-    var premium = isPremium(store);
-    if (item.premium && !premium) return false;
-    if (item.casino && !premium && !E.casino(item.casino).free) return false;
+    if (!isPremium(store)) return false;
     if (item.level && levelInfo(p.xp).level < item.level) return false;
-    if (item.premium && premium) return true;
-    if (item.casino && premium) return true;
-    if (item.level && levelInfo(p.xp).level >= item.level) return true;
-    return false;
+    return true;
   }
 
   function bonusRoom(p, store) {
@@ -391,7 +411,11 @@
     newAchievements: newAchievements,
     bump: bump,
     casinoOpen: casinoOpen,
+    strategyOpen: strategyOpen,
     systemCoachOpen: systemCoachOpen,
+    previewStrategy: previewStrategy,
+    freeHands: freeHands,
+    demoOver: demoOver,
     cosmeticOpen: cosmeticOpen,
     bonusRoom: bonusRoom,
     grantBonus: grantBonus,
