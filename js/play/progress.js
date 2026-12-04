@@ -85,7 +85,7 @@
       mastery: blankMastery(),
       daily: { date: todayKey(), claimed: false, granted: 0, challengeDone: false },
       cosmetics: { felt: "classic", back: "burgundy", chips: "classic" },
-      settings: { sfx: true, music: true, haptics: true, coach: true, count: true },
+      settings: { sfx: true, music: true, haptics: true, coach: true, count: false },
       seenWelcome: false,
       lastCasino: "vegas",
       lastSystem: "free",

@@ -16,6 +16,8 @@
   var bank = 0;
   var startBank = 0;
   var bets = null;
+  var lastBets = null;
+  var sidesOn = false;
   var chip = 10;
   var phase = "bet";
   var userCount = 0;
@@ -56,10 +58,55 @@
   function signedCount(n) { return n > 0 ? "+" + n : String(n); }
   function setHint(text) {
     var hint = $("hint");
-    var btn = $("sysBtn");
-    hint.textContent = text + " ";
-    if (btn) hint.appendChild(btn);
+    if (hint) hint.textContent = text || "";
+    if (text) toast(text);
   }
+  function stakeOf(b) {
+    if (!b) return 0;
+    return (b.banker || 0) + (b.player || 0) + (b.tie || 0) + (b.dragon || 0) + (b.panda || 0);
+  }
+  function updateDealBtn() {
+    var btn = $("dealBtn");
+    var x2 = $("rebet2Btn");
+    if (!btn) return;
+    var idle = phase === "bet" && sumBets() === 0 && lastBets && stakeOf(lastBets) > 0;
+    btn.disabled = phase !== "bet";
+    if (x2) x2.disabled = phase !== "bet";
+    btn.textContent = idle ? "Rebet" : "Deal";
+    btn.dataset.mode = idle ? "rebet" : "deal";
+    if (x2) x2.hidden = !idle;
+  }
+  function rebet(mult) {
+    if (phase !== "bet" || !lastBets) return;
+    var next = E.emptyBets();
+    var room = bank;
+    ["banker", "player", "tie", "dragon", "panda"].forEach(function (k) {
+      if ((k === "dragon" || k === "panda") && !sidesOn) return;
+      var give = Math.min(casino.max, (lastBets[k] || 0) * mult, room);
+      if (give < 0) give = 0;
+      next[k] = give;
+      room -= give;
+    });
+    if (!stakeOf(next)) { toast("Not enough on the rail."); return; }
+    bets = next;
+    A.sfx.chip();
+    renderBets();
+    renderHud();
+  }
+  function setSides(on) {
+    sidesOn = !!on;
+    var box = $("sidebets");
+    var btn = $("sidesBtn");
+    if (box) box.hidden = !sidesOn;
+    if (btn) btn.setAttribute("aria-pressed", sidesOn ? "true" : "false");
+    if (!sidesOn && bets) {
+      bets.dragon = 0;
+      bets.panda = 0;
+      renderBets();
+    }
+  }
+  function openDrawer() { var d = $("drawer"); if (d) d.hidden = false; }
+  function closeDrawer() { var d = $("drawer"); if (d) d.hidden = true; }
 
   function resizeFx() {
     var dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -357,7 +404,7 @@
       else {
         var left = Math.max(0, freeLimit() - (p.demoHands || 0));
         demo.hidden = false;
-        demo.textContent = "Demo · " + left + " of " + freeLimit() + " hands left";
+        demo.textContent = "Demo " + left + " left";
         demo.classList.toggle("warn", (p.demoHands || 0) >= Math.floor(freeLimit() * 0.8));
       }
     }
@@ -366,7 +413,7 @@
     var hot = session && session.goalHit && profit() > 0;
     walk.textContent = hot ? "Walk Away" : "Leave";
     walk.classList.toggle("hot", !!hot);
-    $("dealBtn").disabled = phase !== "bet";
+    updateDealBtn();
     $("clearBtn").disabled = phase !== "bet";
     $("autoBtn").textContent = autoOn ? "Stop" : "Auto";
     var ban = $("banner");
@@ -428,6 +475,7 @@
 
   function place(spot, origin) {
     if (phase !== "bet" || !session) return;
+    if ((spot === "dragon" || spot === "panda") && !sidesOn) return;
     var nextSpot = bets[spot] + chip;
     if (nextSpot > casino.max) {
       setHint("Table limit is " + E.money(casino.max) + ".");
@@ -462,6 +510,7 @@
       anim.onfinish = function () { fly.remove(); };
     }
     renderBets();
+    updateDealBtn();
   }
 
   function clearBets() {
@@ -469,6 +518,7 @@
     bets = E.emptyBets();
     A.sfx.tick();
     renderBets();
+    updateDealBtn();
   }
 
   function ensureShoe() {
@@ -555,7 +605,10 @@
     $("bHand").classList.toggle("win", hand.res === "B");
     var result = $("result");
     result.hidden = false;
-    result.textContent = hand.dragon ? "Dragon 7" : hand.panda ? "Panda 8" : hand.res === "T" ? "Tie " + hand.pt : (hand.res === "B" ? "Banker " : "Player ") + Math.max(hand.pt, hand.bt) + "–" + Math.min(hand.pt, hand.bt);
+    var who = hand.res === "T" ? "Tie" : hand.res === "B" ? "Banker" : "Player";
+    var extra = hand.dragon ? " Dragon 7" : hand.panda ? " Panda 8" : hand.natural ? " Natural" : "";
+    var tail = pay.net > 0 ? " ★ You win ★" : pay.net < 0 ? " ★ You lose ★" : " ★ Push ★";
+    result.textContent = who + extra + tail;
 
     var bankAfter = bank + pay.net;
     if (verified) {
@@ -627,6 +680,7 @@
       if (mid.length) await playBadges(mid);
     }
 
+    if (stakeOf(bets) > 0) lastBets = { banker: bets.banker, player: bets.player, tie: bets.tie, dragon: bets.dragon, panda: bets.panda };
     bets = E.emptyBets();
     saveLive();
     render();
@@ -987,7 +1041,7 @@
     if (!p.seenWelcome) {
       p.seenWelcome = true;
       narrate("welcome");
-      narrate("age");
+      /* Age and the helpline live in the drawer, not over the cards. */
       narrate("sit-" + c.id);
       P.save(p);
     } else narrate("sit-" + c.id);
@@ -1149,6 +1203,24 @@
     $("doQuit").onclick = function () { finish("quit"); };
   }
 
+  function openMenu() {
+    openModal(
+      '<p class="kicker">Walk Away</p><h2>Menu</h2><div class="systems">' +
+      '<button type="button" class="sys" data-go="table"><b>Table</b></button>' +
+      '<button type="button" class="sys" data-go="tour"><b>Tour</b></button>' +
+      '<button type="button" class="sys" data-go="badges"><b>Badges</b></button>' +
+      '<button type="button" class="sys" data-go="you"><b>You</b></button>' +
+      '</div><div class="row"><button class="ghost" type="button" data-act="close">Close</button></div>'
+    );
+    modal.querySelectorAll("[data-go]").forEach(function (b) {
+      b.onclick = function () { closeModal(); show(b.dataset.go); };
+    });
+  }
+  function openHelp() {
+    openModal(
+      '<h2>How a hand works</h2><p>Tap a chip, then TIE, PLAYER, or BANKER. Deal. Banker and Player pay 1 to 1. A Banker three-card 7 pushes. Tie pays 8 to 1. Side bets are optional.</p><p>Free play is the default. A book strategy is optional, and the badges are for following it. Leave at the goal.</p><p class="fine">Play money. No cash-out. 21+. <a href="tel:18004262537">1-800-GAMBLER</a></p><div class="row"><button class="deal" type="button" data-act="close">Back to the table</button></div>'
+    );
+  }
   function show(name) {
     tab = name;
     ["table", "tour", "badges", "you"].forEach(function (id) {
@@ -1158,6 +1230,8 @@
       b.classList.toggle("on", b.dataset.tab === name);
     });
     $("rail").hidden = name !== "table";
+    var dock = document.querySelector(".dock");
+    if (dock) dock.hidden = name !== "table";
     document.body.classList.toggle("table-on", name === "table");
     if (name === "tour") renderTour();
     if (name === "badges") renderBadges();
@@ -1378,15 +1452,24 @@
       A.sfx.tick();
       renderChips();
     };
-    document.querySelector(".spots").onclick = function (e) {
+    document.querySelector(".mid").onclick = function (e) {
       var s = e.target.closest("[data-spot]");
       if (!s) return;
       A.unlock();
       place(s.dataset.spot, document.querySelector(".chip.sel"));
     };
+    $("sidesBtn").onclick = function () { setSides(!sidesOn); };
     $("dealBtn").onclick = function () {
+      if ($("dealBtn").dataset.mode === "rebet") { rebet(1); return; }
       runHand({}).catch(function () { phase = "bet"; render(); });
     };
+    $("rebet2Btn").onclick = function () { rebet(2); };
+    $("gearBtn").onclick = openDrawer;
+    $("cashBtn").onclick = openDrawer;
+    $("drawerClose").onclick = closeDrawer;
+    $("drawer").addEventListener("click", function (e) { if (e.target === $("drawer")) closeDrawer(); });
+    $("moreBtn").onclick = openMenu;
+    $("helpBtn").onclick = openHelp;
     $("clearBtn").onclick = clearBets;
     $("autoBtn").onclick = function () {
       A.unlock();

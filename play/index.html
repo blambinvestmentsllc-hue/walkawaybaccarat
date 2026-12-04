@@ -4,71 +4,116 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Play — Walk Away Baccarat</title>
-  <meta name="description" content="A play-money baccarat table. Vegas is free. Leave at your goal and the night pays a bonus. No cash-out.">
+  <meta name="description" content="A play-money baccarat table. One hundred hands free, then the full game. No cash-out.">
   <link rel="canonical" href="https://walkawaybaccarat.com/play/">
-  <meta name="theme-color" content="#083526">
+  <meta name="theme-color" content="#0c6b3e">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Walk Away">
+  <meta name="apple-touch-icon" href="/play/icons/icon-192.png">
   <link rel="manifest" href="/play/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/play/icons/icon-192.png">
   <link rel="stylesheet" href="/css/play.css">
 </head>
 <body class="table-on" data-felt="classic" data-back="burgundy" data-chips="classic">
   <div id="app">
     <header class="top">
-      <button class="icon" id="tourBtn" type="button" aria-label="Casino tour">
-        <svg viewBox="0 0 24 24"><path d="M4 18V6l8-3 8 3v12l-8 3-8-3z"/><path d="M12 3v18"/></svg>
-      </button>
-      <div class="identity">
-        <p class="room" id="roomName">Vegas Strip</p>
-        <p class="lvl" id="levelLine">Level 1</p>
+      <div class="corner left">
+        <button class="icon" id="gearBtn" type="button" aria-label="Settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M5.8 5.8l1.6 1.6M16.6 16.6l1.6 1.6M18.2 5.8l-1.6 1.6M7.4 16.6l-1.6 1.6"/></svg>
+        </button>
+        <button class="icon" id="sfxBtn" type="button" aria-label="Sound" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="M4 10h4l5-4v12l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
+        </button>
+        <button class="icon" id="moreBtn" type="button" aria-label="Menu">
+          <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
+        </button>
       </div>
-      <div class="bankblock">
-        <p class="bank" id="bankFig">$500</p>
-        <p class="profit" id="profitFig">Even</p>
+      <p class="demoline" id="demoLine" hidden>Demo</p>
+      <div class="corner right">
+        <button class="icon" id="helpBtn" type="button" aria-label="Help">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.2 2.4c-.7.3-1.2.9-1.2 1.6V14"/><path d="M12 17h.01"/></svg>
+        </button>
+        <button class="icon buck" id="cashBtn" type="button" aria-label="Bankroll">$</button>
       </div>
-      <button class="icon" id="sfxBtn" type="button" aria-label="Sound effects" aria-pressed="true">
-        <svg viewBox="0 0 24 24"><path d="M4 10h4l5-4v12l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
-      </button>
-      <button class="icon" id="musicBtn" type="button" aria-label="Room music" aria-pressed="true">
-        <svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/></svg>
-      </button>
     </header>
+
     <div id="bubble" class="bubble" hidden></div>
     <div id="banner" class="banner" hidden></div>
 
     <section id="view-table" class="view">
       <div class="felt" id="felt">
         <div class="shoe" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="hand" id="pHand">
-          <h2>PLAYER</h2>
-          <div class="cards" id="pCards"></div>
-          <p class="tot" id="pTot"></p>
-        </div>
-        <div class="hand" id="bHand">
+        <div class="hand banker" id="bHand">
           <h2>BANKER</h2>
           <div class="cards" id="bCards"></div>
           <p class="tot" id="bTot"></p>
         </div>
+        <div class="mid">
+          <button class="spot tie" type="button" data-spot="tie"><span>TIE</span><em>8 : 1</em><i class="stack"></i></button>
+          <div class="mainbets">
+            <button class="spot player" type="button" data-spot="player"><span>PLAYER</span><em>1 : 1</em><i class="stack"></i></button>
+            <button class="spot banker" type="button" data-spot="banker"><span>BANKER</span><em>1 : 1</em><i class="stack"></i></button>
+          </div>
+          <div class="sidebets" id="sidebets" hidden>
+            <button class="spot dragon" type="button" data-spot="dragon"><span>DRAGON 7</span><em>40 : 1</em><i class="stack"></i></button>
+            <button class="spot panda" type="button" data-spot="panda"><span>PANDA 8</span><em>25 : 1</em><i class="stack"></i></button>
+          </div>
+          <button class="sides-toggle" id="sidesBtn" type="button" aria-pressed="false">Side bets</button>
+        </div>
+        <div class="hand player" id="pHand">
+          <h2>PLAYER</h2>
+          <div class="cards" id="pCards"></div>
+          <p class="tot" id="pTot"></p>
+        </div>
         <p class="result" id="result" hidden></p>
       </div>
+    </section>
+
+    <section id="view-tour" class="view viewpad" hidden></section>
+    <section id="view-badges" class="view viewpad" hidden></section>
+    <section id="view-you" class="view viewpad" hidden></section>
+
+    <div class="countbar" id="countbar" hidden>
+      <span>Your count</span>
+      <button class="ghost" id="countMinus" type="button" aria-label="Count down">−</button>
+      <output id="countGuess">0</output>
+      <button class="ghost" id="countPlus" type="button" aria-label="Count up">+</button>
+      <button class="deal" id="countCheck" type="button">Check</button>
+      <button class="ghost" id="countSkip" type="button">Skip</button>
+    </div>
+    <div class="dock">
+      <div class="rail" id="rail">
+        <div class="dockgrid">
+          <p class="balance" id="balancePill"><span>Balance</span><b id="bankFig">$500</b></p>
+          <div class="chips" id="chips"></div>
+          <div class="dealcol">
+            <button class="deal" id="dealBtn" type="button">Deal</button>
+            <button class="deal x2" id="rebet2Btn" type="button" hidden>Rebet x2</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="drawer" class="drawer" hidden>
+    <div class="sheet drawer-sheet">
+      <div class="drawer-head">
+        <h2>Table</h2>
+        <button class="ghost" id="drawerClose" type="button">Close</button>
+      </div>
+      <p class="fine" id="roomName">Vegas Strip</p>
+      <p class="fine" id="levelLine">Level 1</p>
+      <p class="profit" id="profitFig">Even</p>
       <div class="tiles">
         <div><small>Count</small><b id="countFig">0</b></div>
         <div><small>Decks</small><b id="decksFig">8</b></div>
-        <div class="roundtile"><small id="roundLab">Round <span id="roundsWon">0 won</span></small><b id="roundFig">$0</b><i id="roundFill"></i></div>
+        <div class="roundtile"><small id="roundLab">Hands</small><b id="roundFig">0</b><i id="roundFill"></i></div>
         <div class="pigbox">
           <small>Pig</small>
           <div class="pigrow">
             <svg id="pig" viewBox="0 0 64 48" aria-hidden="true">
               <ellipse cx="34" cy="28" rx="22" ry="14" fill="#f4b4c4"/>
               <ellipse cx="14" cy="26" rx="10" ry="8" fill="#f7c4d0"/>
-              <ellipse cx="12" cy="27" rx="5" ry="3.4" fill="#e48aa0"/>
-              <circle cx="10" cy="26" r="1" fill="#6a3040"/>
-              <circle cx="14" cy="26" r="1" fill="#6a3040"/>
               <circle cx="24" cy="24" r="1.4" fill="#3a2030"/>
-              <path d="M18 16c2-6 10-8 14-4" fill="none" stroke="#e48aa0" stroke-width="2"/>
-              <path d="M40 14c4-4 10-2 10 3" fill="none" stroke="#e48aa0" stroke-width="2"/>
             </svg>
             <span class="pips" id="pips"><i></i><i></i><i></i><i></i><i></i></span>
           </div>
@@ -78,55 +123,22 @@
       <div class="goalwrap">
         <div class="goalbar" aria-hidden="true"><i id="goalFill"></i></div>
         <p class="goallabel" id="goalLabel"></p>
-        <p class="demoline" id="demoLine" hidden>Demo</p>
       </div>
       <div class="road" id="road" aria-label="Big Road"></div>
       <div class="coach" id="coach" hidden></div>
-      <p class="hint" id="hint">Tap a chip, then the box. Then Deal. <button type="button" class="sysbtn" id="sysBtn">Free play</button></p>
-      <div class="spots">
-        <div class="sidebets">
-          <button class="spot tie" type="button" data-spot="tie"><span>TIE</span><em>pays 8:1</em><i class="stack"></i></button>
-          <button class="spot dragon" type="button" data-spot="dragon"><span>DRAGON 7</span><em>40:1</em><i class="stack"></i></button>
-          <button class="spot panda" type="button" data-spot="panda"><span>PANDA 8</span><em>25:1</em><i class="stack"></i></button>
-        </div>
-        <div class="mainbets">
-          <button class="spot player" type="button" data-spot="player"><span>PLAYER</span><em>pays 1:1</em><i class="stack"></i></button>
-          <button class="spot banker" type="button" data-spot="banker"><span>BANKER</span><em>1:1 · 3-card 7 push</em><i class="stack"></i></button>
-        </div>
-      </div>
-    </section>
-
-    <section id="view-tour" class="view viewpad" hidden></section>
-    <section id="view-badges" class="view viewpad" hidden></section>
-    <section id="view-you" class="view viewpad" hidden></section>
-  </div>
-
-  <div class="dock">
-    <div class="rail" id="rail">
-      <div class="chips" id="chips"></div>
-      <div class="actions">
-        <button class="deal" id="dealBtn" type="button">Deal</button>
+      <p class="hint" id="hint"></p>
+      <div class="row">
+        <button class="ghost" id="sysBtn" type="button">Free play</button>
         <button class="ghost" id="autoBtn" type="button">Auto</button>
         <button class="ghost" id="clearBtn" type="button">Clear</button>
         <button class="walk" id="walkBtn" type="button">Leave</button>
       </div>
-      <div class="countbar" id="countbar" hidden>
-        <span>Your count</span>
-        <button class="ghost" id="countMinus" type="button" aria-label="Count down">−</button>
-        <output id="countGuess">0</output>
-        <button class="ghost" id="countPlus" type="button" aria-label="Count up">+</button>
-        <button class="deal" id="countCheck" type="button">Check</button>
-        <button class="ghost" id="countSkip" type="button">Skip</button>
-      </div>
+      <label class="toggle"><span>Room music</span><button class="icon" id="musicBtn" type="button" aria-label="Room music" aria-pressed="true">♪</button></label>
+      <p class="legal">Play money. No cash-out. <strong>21+</strong>. If it stops being fun, stop. <a href="tel:18004262537">1-800-GAMBLER</a></p>
     </div>
-    <nav class="tabs" aria-label="Game">
-      <button type="button" data-tab="table" class="on">Table</button>
-      <button type="button" data-tab="tour">Tour</button>
-      <button type="button" data-tab="badges">Badges</button>
-      <button type="button" data-tab="you">You</button>
-    </nav>
-    <p class="legal">Play money. No cash-out. <strong>21+</strong>. If it stops being fun, stop. <a href="tel:18004262537">1-800-GAMBLER</a></p>
   </div>
+
+  <button class="icon" id="tourBtn" type="button" hidden>Tour</button>
 
   <div id="modal" class="modal" hidden></div>
   <div id="squeeze" class="squeeze" hidden></div>
