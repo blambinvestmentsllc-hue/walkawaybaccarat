@@ -1,10 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://walkawaybaccarat.com/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://walkawaybaccarat.com/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://walkawaybaccarat.com/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://walkawaybaccarat.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://walkawaybaccarat.com/"/>
+  </url>
+  <url>
+    <loc>https://walkawaybaccarat.com/es/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://walkawaybaccarat.com/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://walkawaybaccarat.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://walkawaybaccarat.com/"/>
+  </url>
   <url><loc>https://walkawaybaccarat.com/play/</loc></url>
   <url><loc>https://walkawaybaccarat.com/trip/</loc></url>
   <url><loc>https://walkawaybaccarat.com/card/</loc></url>
-  <url><loc>https://walkawaybaccarat.com/try/</loc></url>
+  <url>
+    <loc>https://walkawaybaccarat.com/try/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://walkawaybaccarat.com/try/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://walkawaybaccarat.com/es/try/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://walkawaybaccarat.com/try/"/>
+  </url>
+  <url>
+    <loc>https://walkawaybaccarat.com/es/try/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://walkawaybaccarat.com/try/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://walkawaybaccarat.com/es/try/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://walkawaybaccarat.com/try/"/>
+  </url>
   <url><loc>https://walkawaybaccarat.com/lab/</loc></url>
   <url><loc>https://walkawaybaccarat.com/plan/</loc></url>
   <url><loc>https://walkawaybaccarat.com/results/</loc></url>

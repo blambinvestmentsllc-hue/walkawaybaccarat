@@ -61,14 +61,30 @@
   var runCompareBatch = batchRunner();
   var runTimeBatch = batchRunner();
 
+  function tr(key, fallback, vars) {
+    var text = (window.WabI18n && window.WabI18n.t) ? window.WabI18n.t(key, fallback) : fallback;
+    if (vars && text) {
+      Object.keys(vars).forEach(function (name) {
+        text = String(text).split("{" + name + "}").join(String(vars[name]));
+      });
+    }
+    return text;
+  }
+  function loc() {
+    return (window.WabI18n && window.WabI18n.locale) ? window.WabI18n.locale() : "en-US";
+  }
+  function nameOf(id) {
+    return tr("name." + id, NAMES[id] || id);
+  }
+
   function moneyPlain(n) {
     var v = Math.round(Number(n));
-    return (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US");
+    return (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString(loc());
   }
   function signed(n) {
     var v = Number(n);
-    var body = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-    if (Math.abs(v) < 20) body = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    var body = Math.abs(v).toLocaleString(loc(), { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    if (Math.abs(v) < 20) body = Math.abs(v).toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     if (v < 0) return "−$" + body;
     if (v > 0) return "+$" + body;
     return "$0";
@@ -115,18 +131,18 @@
 
   function ruleSentence(p0, b0, p3, playerDrew, bankerDrew) {
     if (p0 >= 8 || b0 >= 8) {
-      return "Natural " + Math.max(p0, b0) + ". A total of 8 or 9 stands, and the other hand does not draw.";
+      return tr("rule.natural", "Natural {n}. A total of 8 or 9 stands, and the other hand does not draw.", { n: Math.max(p0, b0) });
     }
     if (playerDrew && bankerDrew) {
-      return "Player draws on " + p0 + ". The third card is " + p3 + ". Banker has " + b0 + " and draws under the tableau.";
+      return tr("rule.both", "Player draws on {p0}. The third card is {p3}. Banker has {b0} and draws under the tableau.", { p0: p0, p3: p3, b0: b0 });
     }
     if (playerDrew && !bankerDrew) {
-      return "Player draws on " + p0 + ". The third card is " + p3 + ". Banker has " + b0 + " and stands against that card.";
+      return tr("rule.playerOnly", "Player draws on {p0}. The third card is {p3}. Banker has {b0} and stands against that card.", { p0: p0, p3: p3, b0: b0 });
     }
     if (!playerDrew && bankerDrew) {
-      return "Player stands on " + p0 + ". Banker has " + b0 + " and draws, because a standing Player makes the Banker draw on 0–5.";
+      return tr("rule.bankerOnly", "Player stands on {p0}. Banker has {b0} and draws, because a standing Player makes the Banker draw on 0–5.", { p0: p0, b0: b0 });
     }
-    return "Player stands on " + p0 + ". Banker stands on " + b0 + ".";
+    return tr("rule.stand", "Player stands on {p0}. Banker stands on {b0}.", { p0: p0, b0: b0 });
   }
 
   function dealHand() {
@@ -179,7 +195,7 @@
     bEl.innerHTML = "";
     pTot.textContent = "";
     bTot.textContent = "";
-    rule.textContent = "Dealing…";
+    rule.textContent = tr("deal.wait", "Dealing…");
     winner.textContent = "";
 
     function show(index) {
@@ -193,7 +209,7 @@
         pTot.textContent = String(pt);
         bTot.textContent = String(bt);
         rule.textContent = ruleSentence(p0, b0, p3 ? p3.rank : "", playerDrew, bankerDrew);
-        winner.textContent = pt === bt ? "Tie. The stake would push." : pt > bt ? "Player wins the hand." : "Banker wins the hand. A Banker win pays 95% of the stake, rounded down to the cent.";
+        winner.textContent = pt === bt ? tr("deal.tie", "Tie. The stake would push.") : pt > bt ? tr("deal.player", "Player wins the hand.") : tr("deal.banker", "Banker wins the hand. A Banker win pays 95% of the stake, rounded down to the cent.");
         return;
       }
       var step = steps[index];
@@ -261,7 +277,9 @@
       if (f === "banker") bRun = Math.max(bRun, run);
       else pRun = Math.max(pRun, run);
     });
-    note.textContent = flags.length + " hands in this shoe. Banker " + counts.banker + ", Player " + counts.player + ", Tie " + counts.tie + ". Longest Banker run " + bRun + ". Longest Player run " + pRun + ". Neither run changes the next hand. Longest either-side run counted through ties: " + longest(flags) + ".";
+    note.textContent = tr("streak.note", "{hands} hands in this shoe. Banker {banker}, Player {player}, Tie {tie}. Longest Banker run {bRun}. Longest Player run {pRun}. Neither run changes the next hand. Longest either-side run counted through ties: {either}.", {
+      hands: flags.length, banker: counts.banker, player: counts.player, tie: counts.tie, bRun: bRun, pRun: pRun, either: longest(flags)
+    });
   }
 
   function settings() {
@@ -275,38 +293,43 @@
       var lesson = LESSONS[id];
       if (!lesson) return;
       var on = cfg.strategy === lesson.strategy && Number(cfg.winGoalPct) === lesson.win && Number(cfg.stopLossPct) === lesson.stop;
+      var copy = tr("lesson." + id, LESSON_COPY[id]);
       node.textContent = on
-        ? "Loaded in the calculator above: " + LESSON_COPY[id]
-        : "This chapter uses " + LESSON_COPY[id] + " Use the link again to reload it.";
+        ? tr("lesson.loaded", "Loaded in the calculator above: {copy}", { copy: copy })
+        : tr("lesson.reload", "This chapter uses {copy} Use the link again to reload it.", { copy: copy });
     });
   }
 
   function goalLine(cfg) {
-    if (cfg.winGoalPct <= 0) return "No win goal";
-    return moneyPlain(cfg.bankroll * (1 + cfg.winGoalPct / 100)) + " (+" + cfg.winGoalPct + "%)";
+    if (cfg.winGoalPct <= 0) return tr("goal.none", "No win goal");
+    return tr("goal.line", "{money} (+{pct}%)", { money: moneyPlain(cfg.bankroll * (1 + cfg.winGoalPct / 100)), pct: cfg.winGoalPct });
   }
   function stopLine(cfg) {
-    if (cfg.stopLossPct >= 100) return "Only when a bet will not fit";
-    return moneyPlain(cfg.bankroll * (1 - cfg.stopLossPct / 100)) + " (−" + cfg.stopLossPct + "%)";
+    if (cfg.stopLossPct >= 100) return tr("stop.nofit", "Only when a bet will not fit");
+    return tr("stop.line", "{money} (−{pct}%)", { money: moneyPlain(cfg.bankroll * (1 - cfg.stopLossPct / 100)), pct: cfg.stopLossPct });
   }
 
   function fillPlan(cfg) {
     var summary = document.getElementById("plan-summary");
     var meta = document.getElementById("plan-meta");
     if (!summary || !cfg) return;
-    summary.textContent = NAMES[cfg.strategy] + " on a " + moneyPlain(cfg.bankroll) + " bankroll, " + moneyPlain(cfg.unit) + " units. Win goal: " + goalLine(cfg) + ". Stop-loss: " + stopLine(cfg) + ". Time cap: " + cfg.maxHands + " hands.";
-    meta.textContent = "Table maximum " + moneyPlain(cfg.tableMax) + ". " + (cfg.bankroll / cfg.unit).toFixed(0) + " units deep. The average of many trips with these rules is still a loss. That is the house edge, paid more slowly.";
+    summary.textContent = tr("plan.summary", "{name} on a {bank} bankroll, {unit} units. Win goal: {goal}. Stop-loss: {stop}. Time cap: {hands} hands.", {
+      name: nameOf(cfg.strategy), bank: moneyPlain(cfg.bankroll), unit: moneyPlain(cfg.unit), goal: goalLine(cfg), stop: stopLine(cfg), hands: cfg.maxHands
+    });
+    meta.textContent = tr("plan.meta", "Table maximum {max}. {units} units deep. The average of many trips with these rules is still a loss. That is the house edge, paid more slowly.", {
+      max: moneyPlain(cfg.tableMax), units: (cfg.bankroll / cfg.unit).toFixed(0)
+    });
   }
 
   function fillCard(cfg, force) {
     if (!cfg || (cardEdited && !force)) return;
     var map = {
-      "card-strategy": NAMES[cfg.strategy] || cfg.strategy,
+      "card-strategy": nameOf(cfg.strategy),
       "card-bank": moneyPlain(cfg.bankroll),
       "card-unit": moneyPlain(cfg.unit),
       "card-win": goalLine(cfg),
       "card-stop": stopLine(cfg),
-      "card-hands": cfg.maxHands + " hands"
+      "card-hands": tr("card.hands", "{n} hands", { n: cfg.maxHands })
     };
     Object.keys(map).forEach(function (id) {
       var input = document.getElementById(id);
@@ -320,16 +343,16 @@
       return node ? node.value : "";
     }
     return [
-      "Walk-Away Card",
-      "The session is over when any line hits.",
-      "Strategy: " + val("card-strategy"),
-      "Bankroll: " + val("card-bank"),
-      "Unit: " + val("card-unit"),
-      "Win goal: " + val("card-win"),
-      "Stop-loss: " + val("card-stop"),
-      "Time cap: " + val("card-hands"),
-      "21+. Education and entertainment.",
-      "No system beats the house edge.",
+      tr("pdf.title", "Walk-Away Card"),
+      tr("pdf.rule", "The session is over when any line hits."),
+      tr("pdf.strategy", "Strategy: {v}", { v: val("card-strategy") }),
+      tr("pdf.bank", "Bankroll: {v}", { v: val("card-bank") }),
+      tr("pdf.unit", "Unit: {v}", { v: val("card-unit") }),
+      tr("pdf.win", "Win goal: {v}", { v: val("card-win") }),
+      tr("pdf.stop", "Stop-loss: {v}", { v: val("card-stop") }),
+      tr("pdf.time", "Time cap: {v}", { v: val("card-hands") }),
+      tr("pdf.age", "21+. Education and entertainment."),
+      tr("pdf.edge", "No system beats the house edge."),
       "1-800-GAMBLER"
     ];
   }
@@ -411,7 +434,7 @@
     var body = document.getElementById("compare-body");
     if (!cfg || !body) return;
     compareSeen = true;
-    status.textContent = "Dealing 6,000 trips of each strategy with your current rules…";
+    status.textContent = tr("compare.wait", "Dealing 6,000 trips of each strategy with your current rules…");
     body.innerHTML = "";
     var configs = ORDER.map(function (id, index) {
       return baseConfig(cfg, { strategy: id, seed: (cfg.seed || 1) + index + 17 });
@@ -420,7 +443,7 @@
       body.innerHTML = "";
       results.forEach(function (res, index) {
         body.appendChild(rowCells([
-          NAMES[ORDER[index]],
+          nameOf(ORDER[index]),
           pct(res.pLeaveAhead),
           signed(res.avgWin),
           signed(res.avgLoss),
@@ -432,8 +455,8 @@
       var negative = results.every(function (res) { return res.expected < 0; });
       settleHash();
       status.textContent = negative
-        ? "Every expected result in this draw is negative. Leaving ahead more often did not flip the sign."
-        : "One draw can wobble. Run it again before treating a positive blip as an edge. The published study has no positive row.";
+        ? tr("compare.neg", "Every expected result in this draw is negative. Leaving ahead more often did not flip the sign.")
+        : tr("compare.wobble", "One draw can wobble. Run it again before treating a positive blip as an edge. The published study has no positive row.");
     }, function (message) {
       status.textContent = message;
     });
@@ -448,7 +471,7 @@
     if (!cfg || !capBody) return;
     timeSeen = true;
     var caps = [40, 100, 200, 400];
-    status.textContent = "Dealing four caps with your win goal, then four with the goal removed…";
+    status.textContent = tr("time.wait", "Dealing four caps with your win goal, then four with the goal removed…");
     var configs = [];
     caps.forEach(function (hands, index) {
       configs.push(baseConfig(cfg, { maxHands: hands, trips: 5000, seed: 500 + index }));
@@ -457,7 +480,7 @@
       configs.push(baseConfig(cfg, { maxHands: hands, winGoalPct: 0, trips: 5000, seed: 900 + index }));
     });
     runTimeBatch(configs, function (results) {
-      caption.textContent = NAMES[cfg.strategy] + ", win goal " + cfg.winGoalPct + "%, stop " + cfg.stopLossPct + "%";
+      caption.textContent = tr("time.caption", "{name}, win goal {win}%, stop {stop}%", { name: nameOf(cfg.strategy), win: cfg.winGoalPct, stop: cfg.stopLossPct });
       capBody.innerHTML = "";
       openBody.innerHTML = "";
       results.slice(0, 4).forEach(function (res, index) {
@@ -478,7 +501,7 @@
           pct(res.riskOfRuin)
         ]));
       });
-      status.textContent = "Shorter caps usually lose less per trip because fewer hands were dealt, not because the edge moved. A tight win goal already ends many trips before the cap matters.";
+      status.textContent = tr("time.done", "Shorter caps usually lose less per trip because fewer hands were dealt, not because the edge moved. A tight win goal already ends many trips before the cap matters.");
       settleHash();
     }, function (message) {
       status.textContent = message;
@@ -495,7 +518,14 @@
       var msg = event.data || {};
       if (!msg.edge) return;
       var e = msg.edge;
-      live.textContent = "This draw, " + e.hands.toLocaleString("en-US") + " hands: Banker " + (e.pBanker * 100).toFixed(2) + "%, Player " + (e.pPlayer * 100).toFixed(2) + "%, Tie " + (e.pTie * 100).toFixed(2) + "%. House edge about " + (e.bankerHouseEdge * 100).toFixed(2) + "% on Banker and " + (e.playerHouseEdge * 100).toFixed(2) + "% on Player. A short sample wobbles around the published 1.06% and 1.24%.";
+      live.textContent = tr("edge.live", "This draw, {hands} hands: Banker {banker}%, Player {player}%, Tie {tie}%. House edge about {edgeB}% on Banker and {edgeP}% on Player. A short sample wobbles around the published 1.06% and 1.24%.", {
+        hands: e.hands.toLocaleString(loc()),
+        banker: (e.pBanker * 100).toFixed(2),
+        player: (e.pPlayer * 100).toFixed(2),
+        tie: (e.pTie * 100).toFixed(2),
+        edgeB: (e.bankerHouseEdge * 100).toFixed(2),
+        edgeP: (e.playerHouseEdge * 100).toFixed(2)
+      });
     };
     edgeWorker.postMessage({ cmd: "edge", job: 1, hands: 500000, seed: (Date.now() % 100000) + 3 });
   }
