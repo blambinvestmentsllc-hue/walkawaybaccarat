@@ -41,23 +41,24 @@
 
     <section id="view-table" class="view">
       <div class="felt" id="felt">
-        <div class="shoe" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="hand banker" id="bHand">
-          <h2>BANKER</h2>
+          <div class="hand-top">
+            <h2>BANKER</h2>
+            <div class="shoe" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
           <div class="cards" id="bCards"></div>
           <p class="tot" id="bTot"></p>
         </div>
         <div class="mid">
-          <button class="spot tie" type="button" data-spot="tie"><span>TIE</span><em>8 : 1</em><i class="stack"></i></button>
-          <div class="mainbets">
-            <button class="spot player" type="button" data-spot="player"><span>PLAYER</span><em>1 : 1</em><i class="stack"></i></button>
-            <button class="spot banker" type="button" data-spot="banker"><span>BANKER</span><em>1 : 1</em><i class="stack"></i></button>
-          </div>
-          <div class="sidebets" id="sidebets" hidden>
+          <div class="tie-row">
             <button class="spot dragon" type="button" data-spot="dragon"><span>DRAGON 7</span><em>40 : 1</em><i class="stack"></i></button>
+            <button class="spot tie" type="button" data-spot="tie"><span>TIE</span><em>8 : 1</em><i class="stack"></i></button>
             <button class="spot panda" type="button" data-spot="panda"><span>PANDA 8</span><em>25 : 1</em><i class="stack"></i></button>
           </div>
-          <button class="sides-toggle" id="sidesBtn" type="button" aria-pressed="false">Side bets</button>
+          <div class="mainbets">
+            <button class="spot player" type="button" data-spot="player"><span>PLAYER</span><em>1 : 1</em><i class="stack"></i></button>
+            <button class="spot banker" type="button" data-spot="banker"><span>BANKER</span><em>0.95 : 1</em><i class="stack"></i></button>
+          </div>
         </div>
         <div class="hand player" id="pHand">
           <h2>PLAYER</h2>

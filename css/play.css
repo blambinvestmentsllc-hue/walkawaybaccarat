@@ -144,12 +144,13 @@ body[data-felt="salon"] { --felt-1: #243864; --felt-2: #17243f; --felt-3: #0d152
   text-align: center;
 }
 .bubble {
-  padding: 6px 10px;
+  padding: 4px 28px;
   color: #fff;
   font-family: var(--serif);
   font-style: italic;
-  font-size: 0.95rem;
+  font-size: 0.86rem;
   text-shadow: 0 1px 4px rgba(0,0,0,.6);
+  animation: fadebubble 4.2s ease forwards;
 }
 .banner {
   padding: 6px 10px;
@@ -170,13 +171,16 @@ body[data-felt="salon"] { --felt-1: #243864; --felt-2: #17243f; --felt-3: #0d152
   align-items: stretch;
   background: transparent;
 }
+.hand-top {
+  position: relative;
+  min-height: 22px;
+}
 .shoe {
   position: absolute;
-  top: 2px;
-  left: 50%;
-  width: 42px;
-  height: 26px;
-  transform: translateX(-50%);
+  right: 2px;
+  top: 0;
+  width: 36px;
+  height: 22px;
   z-index: 2;
 }
 .shoe i {
@@ -203,8 +207,8 @@ body[data-felt="salon"] { --felt-1: #243864; --felt-2: #17243f; --felt-3: #0d152
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 6px;
-  min-height: clamp(70px, 16vh, 102px);
+  gap: 8px;
+  min-height: clamp(88px, 20vh, 132px);
   margin-top: 2px;
 }
 .tot {
@@ -215,22 +219,24 @@ body[data-felt="salon"] { --felt-1: #243864; --felt-2: #17243f; --felt-3: #0d152
 }
 .hand.win h2 { color: #d8ffc8; }
 
-.mid { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.mid { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
 .spot {
   position: relative;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 2px solid rgba(255,255,255,.35);
   background: rgba(0, 30, 16, 0.28);
   color: #fff;
-  padding: 6px 8px 8px;
-  min-height: 64px;
+  padding: 8px 8px 10px;
+  min-height: 78px;
 }
-.spot span { display: block; font-family: var(--serif); letter-spacing: 0.12em; font-size: 1rem; }
-.spot em { font-style: normal; color: rgba(255,255,255,.75); font-size: 0.75rem; }
-.spot.tie { width: min(168px, 46vw); }
-.mainbets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(340px, 92vw); }
-.sidebets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(340px, 92vw); }
-.sidebets .spot { min-height: 48px; }
+.spot span { display: block; font-family: var(--serif); letter-spacing: 0.08em; font-size: 1.05rem; }
+.spot em { font-style: normal; color: rgba(255,255,255,.75); font-size: 0.78rem; }
+.tie-row, .mainbets { display: grid; gap: 8px; width: min(400px, 96vw); }
+.tie-row { grid-template-columns: 0.9fr 1.15fr 0.9fr; }
+.mainbets { grid-template-columns: 1fr 1fr; }
+.tie-row .spot { min-height: 68px; }
+.tie-row .dragon span, .tie-row .panda span { font-size: 0.72rem; letter-spacing: 0.04em; }
+.mainbets .spot { min-height: 92px; }
 .spot.on {
   border-color: #7dff9a;
   box-shadow: 0 0 0 2px #7dff9a, inset 0 0 18px rgba(80, 255, 140, 0.16);
@@ -257,8 +263,8 @@ body[data-felt="salon"] { --felt-1: #243864; --felt-2: #17243f; --felt-3: #0d152
 .betamt { margin-left: 6px; font-size: 0.78rem; color: #fff; }
 
 .card {
-  width: clamp(48px, 11vh, 70px);
-  height: clamp(70px, 16vh, 102px);
+  width: clamp(58px, 15vw, 86px);
+  height: clamp(86px, 20vh, 128px);
   perspective: 600px;
   animation: deal 0.48s cubic-bezier(.18,.7,.2,1) both;
 }
@@ -449,17 +455,27 @@ button:disabled { opacity: 0.45; }
 .legal a { color: var(--gold); }
 
 @media (max-height: 700px) {
-  .cards { min-height: 72px; }
-  .card { width: clamp(44px, 13vw, 58px); height: clamp(64px, 18vw, 84px); }
-  .spot { min-height: 54px; padding: 4px 6px 6px; }
-  .spot span { font-size: 0.9rem; }
-  .hand h2 { font-size: 0.82rem; }
-  .chip { width: 42px; height: 42px; }
-  .deal { font-size: 0.95rem; }
-  .top { height: 40px; }
-  .icon { width: 30px; height: 30px; }
+  .cards { min-height: 78px; }
+  .card { width: 54px; height: 78px; }
+  .card .front b { font-size: 1.05rem; }
+  .spot { min-height: 52px; padding: 4px 4px 6px; }
+  .mainbets .spot { min-height: 64px; }
+  .tie-row .spot { min-height: 52px; }
+  .tie-row .dragon span, .tie-row .panda span { font-size: 0.62rem; }
+  .spot span { font-size: 0.88rem; }
+  .hand h2 { font-size: 0.78rem; }
+  .mid { gap: 4px; }
+  .chip { width: 40px; height: 40px; }
+  .deal { font-size: 0.92rem; }
+  .top { height: 38px; }
+  .icon { width: 28px; height: 28px; }
+  .bubble { font-size: 0.75rem; padding-top: 0; }
 }
 
+@keyframes fadebubble {
+  0%, 50% { opacity: 1; }
+  100% { opacity: 0; }
+}
 @keyframes deal {
   0% { transform: translate(0, -42vh) rotate(-8deg) scale(.72); opacity: 0; }
   100% { transform: none; opacity: 1; }

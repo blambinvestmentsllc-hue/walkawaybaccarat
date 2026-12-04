@@ -41,7 +41,9 @@ assert(pay.net === 80 - 5 - 5, "tie pays 8:1, mains push, sides lose");
 h = E.playHand(E.scriptedShoe(["6", "7", "K", "K"]));
 assert(h.res === "B" && !h.dragon && h.B.length === 2 && h.bt === 7, "banker two-card 7 is not a dragon");
 pay = E.payout(h, { banker: 10, player: 0, tie: 0, dragon: 0, panda: 0 });
-assert(pay.net === 10, "banker pays 1:1");
+assert(pay.net === 9.5, "banker pays 0.95:1");
+assert(E.bankerProfit(25) === 23.75, "a $25 banker win pays $23.75");
+assert(E.bankerProfit(5) === 4.75, "commission drops nothing on a $5 win");
 
 /* player stands, banker stands */
 h = E.playHand(E.scriptedShoe(["7", "6", "K", "K", "5"]));
@@ -52,11 +54,11 @@ h = E.playHand(E.scriptedShoe(["4", "3", "K", "K", "8", "9"]));
 assert(h.P.length === 3 && h.B.length === 2, "banker stands on 3 vs an 8");
 assert(E.total(h.P) === 2 && E.total(h.B) === 3 && h.res === "B", "banker 3 beats player 2");
 
-/* dragon: banker three-card 7 beats player 6, banker stake pushes, dragon pays 40 */
+/* dragon: banker three-card 7 still wins the main bet at 0.95:1, and the side pays 40:1 */
 h = E.playHand(E.scriptedShoe(["4", "K", "K", "K", "2", "7"]));
 assert(h.dragon && h.bt === 7 && h.B.length === 3 && h.res === "B", "dragon 7");
 pay = E.payout(h, { banker: 10, player: 0, tie: 0, dragon: 5, panda: 0 });
-assert(pay.net === 200, "dragon pays 40:1 and banker pushes");
+assert(pay.net === 9.5 + 200, "dragon pays 40:1 and banker still pays 0.95:1");
 
 /* panda: player three-card 8, player still paid 1:1, panda 25:1 */
 h = E.playHand(E.scriptedShoe(["3", "2", "K", "K", "5", "4"]));

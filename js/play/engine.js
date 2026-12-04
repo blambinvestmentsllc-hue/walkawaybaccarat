@@ -629,6 +629,12 @@
     return { banker: 0, player: 0, tie: 0, dragon: 0, panda: 0 };
   }
 
+  /* Same rule as the trip calculator: 5% commission, fractions of a cent dropped. */
+  function bankerProfit(stake) {
+    var cents = Math.round(Number(stake) * 100);
+    return Math.floor((cents * 95) / 100) / 100;
+  }
+
   function payout(hand, bets) {
     var net = 0;
     var notes = [];
@@ -647,7 +653,7 @@
       else add("Panda", -bets.panda);
     }
     if (bets.banker) {
-      if (hand.res === "B" && !hand.dragon) add("Banker", bets.banker);
+      if (hand.res === "B") add("Banker", bankerProfit(bets.banker));
       else if (hand.res === "P") add("Banker", -bets.banker);
       else add("Banker", 0);
     }
@@ -665,7 +671,7 @@
 
   function mainOutcome(hand, side) {
     if (side === "banker") {
-      if (hand.res === "B" && !hand.dragon) return "win";
+      if (hand.res === "B") return "win";
       if (hand.res === "P") return "lose";
       return "push";
     }
@@ -707,8 +713,11 @@ function capAmount(wanted, ctx, bank) {
 
   function money(n) {
     var sign = n < 0 ? "−" : "";
-    var v = Math.abs(Math.round(n * 100) / 100);
-    return sign + "$" + v.toLocaleString("en-US");
+    var v = Math.abs(Math.round(Number(n) * 100) / 100);
+    var text = Math.abs(v - Math.round(v)) < 0.001
+      ? Math.round(v).toLocaleString("en-US")
+      : v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return sign + "$" + text;
   }
 
   function suggest(id, state, ctx, bank, shoe) {
@@ -969,6 +978,7 @@ function capAmount(wanted, ctx, bank) {
     playHand: playHand,
     emptyBets: emptyBets,
     payout: payout,
+    bankerProfit: bankerProfit,
     mainOutcome: mainOutcome,
     initialState: initialState,
     suggest: suggest,

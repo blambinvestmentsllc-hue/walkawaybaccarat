@@ -17,7 +17,6 @@
   var startBank = 0;
   var bets = null;
   var lastBets = null;
-  var sidesOn = false;
   var chip = 10;
   var phase = "bet";
   var userCount = 0;
@@ -81,7 +80,6 @@
     var next = E.emptyBets();
     var room = bank;
     ["banker", "player", "tie", "dragon", "panda"].forEach(function (k) {
-      if ((k === "dragon" || k === "panda") && !sidesOn) return;
       var give = Math.min(casino.max, (lastBets[k] || 0) * mult, room);
       if (give < 0) give = 0;
       next[k] = give;
@@ -92,18 +90,6 @@
     A.sfx.chip();
     renderBets();
     renderHud();
-  }
-  function setSides(on) {
-    sidesOn = !!on;
-    var box = $("sidebets");
-    var btn = $("sidesBtn");
-    if (box) box.hidden = !sidesOn;
-    if (btn) btn.setAttribute("aria-pressed", sidesOn ? "true" : "false");
-    if (!sidesOn && bets) {
-      bets.dragon = 0;
-      bets.panda = 0;
-      renderBets();
-    }
   }
   function openDrawer() { var d = $("drawer"); if (d) d.hidden = false; }
   function closeDrawer() { var d = $("drawer"); if (d) d.hidden = true; }
@@ -475,7 +461,6 @@
 
   function place(spot, origin) {
     if (phase !== "bet" || !session) return;
-    if ((spot === "dragon" || spot === "panda") && !sidesOn) return;
     var nextSpot = bets[spot] + chip;
     if (nextSpot > casino.max) {
       setHint("Table limit is " + E.money(casino.max) + ".");
@@ -1218,7 +1203,7 @@
   }
   function openHelp() {
     openModal(
-      '<h2>How a hand works</h2><p>Tap a chip, then TIE, PLAYER, or BANKER. Deal. Banker and Player pay 1 to 1. A Banker three-card 7 pushes. Tie pays 8 to 1. Side bets are optional.</p><p>Free play is the default. A book strategy is optional, and the badges are for following it. Leave at the goal.</p><p class="fine">Play money. No cash-out. 21+. <a href="tel:18004262537">1-800-GAMBLER</a></p><div class="row"><button class="deal" type="button" data-act="close">Back to the table</button></div>'
+      '<h2>How a hand works</h2><p>Tap a chip, then a box. Deal. Player pays 1 to 1. Banker pays 0.95 to 1, the 5% commission. Tie pays 8 to 1. Dragon 7 pays 40 to 1. Panda 8 pays 25 to 1.</p><p>Free play is the default. A book strategy is optional, and the badges are for following it. Leave at the goal.</p><p class="fine">Play money. No cash-out. 21+. <a href="tel:18004262537">1-800-GAMBLER</a></p><div class="row"><button class="deal" type="button" data-act="close">Back to the table</button></div>'
     );
   }
   function show(name) {
@@ -1360,7 +1345,7 @@
       var on = p.achievements[a.id] ? " on" : "";
       html += '<div class="ach' + on + '"><b>' + esc(a.name) + "</b><small class=\"muted\">" + esc(a.text) + "</small></div>";
     });
-    html += '</div><h3>House rules</h3><p class="muted">Eight decks, cut card fourteen from the end. EZ Baccarat: Banker and Player pay 1:1, a Banker three-card 7 pushes, Dragon 7 pays 40:1, Panda 8 pays 25:1, Tie pays 8:1. The count is +2 for 8 or 9, −1 for 4 through 7. No system beats the house edge. Walking away changes the shape of the night. It does not move the edge.</p>';
+    html += '</div><h3>House rules</h3><p class="muted">Eight decks, cut card fourteen from the end. Player pays 1:1. Banker pays 0.95:1 — 5% commission, fractions of a cent dropped, including a three-card 7. Dragon 7 pays 40:1. Panda 8 pays 25:1. Tie pays 8:1. The count is +2 for 8 or 9, −1 for 4 through 7. No system beats the house edge. Walking away changes the shape of the night. It does not move the edge.</p>';
     html += '<p class="muted">You must be <strong>21 or older</strong>. Play money only. No cash-out, no real-money casino. If it stops being fun, stop. <a href="tel:18004262537">1-800-GAMBLER</a> · <a href="/help/">Help</a> · <a href="/try/">Calculator</a> · <a href="/">Home</a></p>';
     html += '<p class="fine">Already paid? <a href="' + esc(restoreHref()) + '">Restore purchase</a>.</p>';
     if (!P.isPremium()) html += '<div class="row"><button class="deal" type="button" id="youPay">Unlock the full game</button></div>';
@@ -1458,7 +1443,6 @@
       A.unlock();
       place(s.dataset.spot, document.querySelector(".chip.sel"));
     };
-    $("sidesBtn").onclick = function () { setSides(!sidesOn); };
     $("dealBtn").onclick = function () {
       if ($("dealBtn").dataset.mode === "rebet") { rebet(1); return; }
       runHand({}).catch(function () { phase = "bet"; render(); });
