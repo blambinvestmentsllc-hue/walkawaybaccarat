@@ -192,7 +192,7 @@
       free: false,
       side: "banker",
       blurb: "Double after a loss. Back to one unit after a win. The table max is the wall.",
-      challenge: "The Long Red — survive a 6-loss streak without busting, by taking the table limit when the double would pass it.",
+      challenge: "The Long Red — survive a 6-loss streak without busting, going back to the unit when the double would pass the table max.",
       quiz: [
         {
           prompt: "You bet $10 and lost. The next bet is?",
@@ -218,9 +218,9 @@
           prompt: "The double wants $160. The table max is $100. You should?",
           setup: { stake: 160 },
           choices: [
+            { t: "Back to $10", side: "banker", amount: 10 },
             { t: "Bet the max, $100", side: "banker", amount: 100 },
-            { t: "Bet $160 anyway", side: "banker", amount: 160 },
-            { t: "Jump to $320", side: "banker", amount: 320 }
+            { t: "Bet $160 anyway", side: "banker", amount: 160 }
           ]
         }
       ]
@@ -711,7 +711,10 @@
   }
 
   function mainOutcome(hand, side) {
+    if (!hand) return "push";
+    if (hand.res === "T") return "push";
     if (side === "banker") {
+      if (hand.dragon) return "push";
       if (hand.res === "B") return "win";
       if (hand.res === "P") return "lose";
       return "push";
@@ -773,10 +776,15 @@ function capAmount(wanted, ctx, bank) {
     var wanted = ctx.unit;
     var why = "Flat " + (def.side === "player" ? "Player" : "Banker") + ". Same unit, " + money(ctx.unit) + ".";
     if (id === "martingale") {
-      wanted = state.stake;
-      why = state.streak
-        ? "Loss streak of " + state.streak + ". The double is " + money(state.stake) + "."
-        : "Martingale starts at " + money(ctx.unit) + ".";
+      if (state.stake > ctx.max) {
+        wanted = ctx.unit;
+        why = "The double would pass the " + money(ctx.max) + " table max, so the next bet is " + money(ctx.unit) + ".";
+      } else {
+        wanted = state.stake;
+        why = state.streak
+          ? "Loss streak of " + state.streak + ". The double is " + money(state.stake) + "."
+          : "Martingale starts at " + money(ctx.unit) + ".";
+      }
     } else if (id === "paroli") {
       wanted = state.stake;
       why = state.level === 0
@@ -853,9 +861,11 @@ function capAmount(wanted, ctx, bank) {
         next.respected = false;
       } else if (outcome === "lose") {
         next.streak += 1;
-        var doubled = stake * 2;
-        if (doubled > ctx.max) next.respected = true;
-        next.stake = doubled;
+        var doubled = (stake || next.stake) * 2;
+        if (doubled > ctx.max) {
+          next.respected = true;
+          next.stake = unit;
+        } else next.stake = doubled;
       }
     } else if (id === "paroli") {
       if (outcome === "win") {

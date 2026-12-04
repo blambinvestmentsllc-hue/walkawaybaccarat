@@ -107,7 +107,7 @@ for (let i = 0; i < 6; i++) {
 }
 assert(flags.martingaleSurvived, "six losses inside the limit, still solvent");
 assert(E.challengeMet("martingale", flags, "play"), "martingale master challenge");
-assert(bank === 500 - (10 + 20 + 40 + 80 + 100 + 100), "capped martingale loss total");
+assert(bank === 500 - (10 + 20 + 40 + 80 + 10 + 20), "a double past the max goes back to the unit");
 
 st = E.initialState("martingale", ctx);
 st = E.applyResult("martingale", st, ctx, "lose", 10);
@@ -116,6 +116,28 @@ assert(sug.amount === 20, "double after a loss");
 st = E.applyResult("martingale", st, ctx, "win", 20);
 sug = E.suggest("martingale", st, ctx, 500, null);
 assert(sug.amount === 10 && st.streak === 0, "a win returns to the unit");
+
+/* L, L, W, L → the stake before each hand, then the stake after the last loss */
+st = E.initialState("martingale", ctx);
+const martSeq = [];
+["lose", "lose", "win", "lose"].forEach(function (outcome) {
+  sug = E.suggest("martingale", st, ctx, 500, null);
+  martSeq.push(sug.amount);
+  st = E.applyResult("martingale", st, ctx, outcome, sug.wanted || sug.amount);
+});
+sug = E.suggest("martingale", st, ctx, 500, null);
+assert(martSeq.join(",") === "10,20,40,10" && sug.amount === 20, "martingale L,L,W,L is 10,20,40,10,20");
+st = E.applyResult("martingale", { stake: 80, streak: 3, respected: false }, ctx, "lose", 80);
+assert(E.suggest("martingale", st, ctx, 500, null).amount === 10, "doubling $80 past the $100 max returns to $10");
+st = E.applyResult("martingale", { stake: 40, streak: 2, respected: false }, ctx, "push", 40);
+assert(E.suggest("martingale", st, ctx, 500, null).amount === 40, "a tie leaves the martingale stake");
+st = E.applyResult("martingale", { stake: 40, streak: 2, respected: false }, ctx, "win", 40);
+assert(E.suggest("martingale", st, ctx, 500, null).amount === 10, "an off-plan win still resets from the planned stake");
+const pushed = E.initialState("paroli", ctx);
+assert(E.suggest("paroli", E.applyResult("paroli", pushed, ctx, "push", 10), ctx, 500, null).amount === 10, "paroli tie stays");
+assert(E.suggest("1326", E.applyResult("1326", E.initialState("1326", ctx), ctx, "push", 10), ctx, 500, null).amount === 10, "1-3-2-6 tie stays");
+assert(E.suggest("fibonacci", E.applyResult("fibonacci", { index: 2 }, ctx, "push", 20), ctx, 500, null).amount === 20, "fibonacci tie stays");
+assert(E.suggest("dalembert", E.applyResult("dalembert", { level: 3, high: false, home: false }, ctx, "push", 30), ctx, 500, null).amount === 30, "dalembert tie stays");
 
 /* paroli: three wins complete a cycle */
 st = E.initialState("paroli", ctx);
