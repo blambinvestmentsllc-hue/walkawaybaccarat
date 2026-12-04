@@ -124,32 +124,7 @@ p { margin: 0 0 0.9rem; }
   display: grid;
   gap: 0.7rem;
 }
-.site-menu nav { display: flex; flex-wrap: wrap; gap: 0.45rem 0.9rem; }
-.strategy-tabs {
-  display: flex;
-  gap: 0.4rem;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  padding: 0.15rem 0 0.15rem;
-}
-.strategy-tabs::-webkit-scrollbar { display: none; }
-.home-tabs {
-  width: 100%;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0.15rem 1.2rem 0.55rem;
-}
-.strategy-tabs a {
-  flex: none;
-  border: 1.5px solid var(--gold-2);
-  color: var(--cream);
-  text-decoration: none;
-  border-radius: 999px;
-  padding: 0.38rem 0.75rem;
-  font-size: 0.92rem;
-  white-space: nowrap;
-}
+.site-menu nav:not(.strategy-tabs) { display: flex; flex-wrap: wrap; gap: 0.45rem 0.9rem; }
 @media (max-width: 720px) {
   .site-header.has-slide .desk-nav { display: none; }
   .site-header.has-slide .menu-btn { display: inline-flex; align-items: center; }
@@ -178,9 +153,9 @@ p { margin: 0 0 0.9rem; }
 .wordmark span { font-style: normal; font-weight: 600; color: var(--gold-2); }
 @media (max-width: 720px) {
   .site-header .bar { flex-wrap: wrap; row-gap: 0.15rem; }
-  .site-header nav { width: 100%; justify-content: flex-start; }
+  .site-header nav:not(.strategy-tabs) { width: 100%; justify-content: flex-start; }
 }
-.site-header nav {
+.site-header nav:not(.strategy-tabs) {
   display: flex;
   flex-wrap: nowrap;
   justify-content: flex-end;
@@ -188,15 +163,89 @@ p { margin: 0 0 0.9rem; }
   overflow-x: auto;
   min-width: 0;
 }
-.site-header nav a {
+.site-header nav:not(.strategy-tabs) a {
   color: var(--cream);
   text-decoration: none;
   font-size: 0.95rem;
   padding: 0.35rem 0;
 }
-.site-header nav a:hover,
-.site-header nav a[aria-current="page"] { color: var(--gold-2); }
-.site-header .strategy-tabs { justify-content: flex-start; }
+.site-header nav:not(.strategy-tabs) a:hover,
+.site-header nav:not(.strategy-tabs) a[aria-current="page"] { color: var(--gold-2); }
+
+/* Pills: side padding has to win over the header link rule, or mobile Safari draws the border on the letters. */
+.strategy-tabs,
+.home-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 4px 36px 12px 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 32px), transparent 100%);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.strategy-tabs::-webkit-scrollbar,
+.home-tabs::-webkit-scrollbar { display: none; }
+.strategy-tabs a,
+.strategy-tabs button,
+.home-tabs a,
+.home-tabs button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 40px;
+  height: auto;
+  margin: 0;
+  padding: 8px 16px;
+  border: 1.5px solid var(--gold-2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cream);
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.strategy-tabs a:hover,
+.strategy-tabs a:focus-visible,
+.strategy-tabs a.active,
+.strategy-tabs a[aria-current="true"],
+.strategy-tabs a[aria-current="page"],
+.strategy-tabs button:hover,
+.strategy-tabs button:focus-visible,
+.strategy-tabs button[aria-current="true"],
+.home-tabs a:hover,
+.home-tabs a:focus-visible,
+.home-tabs a.active,
+.home-tabs a[aria-current="true"],
+.home-tabs a[aria-current="page"],
+.home-tabs button:hover,
+.home-tabs button:focus-visible,
+.home-tabs button[aria-current="true"] {
+  background: var(--gold-2);
+  color: var(--ink);
+  border-color: var(--gold-2);
+}
 
 .hero {
   background:
