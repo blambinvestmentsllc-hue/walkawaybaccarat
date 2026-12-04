@@ -351,6 +351,11 @@ const tryHtml = fs.readFileSync(path.join(__dirname, "..", "try", "index.html"),
 assert(tryHtml.includes("Play the full game"), "try page points at the game");
 assert(tryHtml.includes('href="/play/"'), "try page links to /play/");
 const home = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const trophyPage = fs.readFileSync(path.join(__dirname, "..", "t", "flat-banker-bronze", "index.html"), "utf8");
+assert(trophyPage.includes('property="og:image"') && trophyPage.includes("flat-banker-bronze.jpg"), "trophy page has its own preview image");
+assert(trophyPage.includes('href="/play/"'), "trophy page invites the free table");
+assert(!/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/.test(trophyPage), "trophy page carries no email");
+assert(fs.existsSync(path.join(__dirname, "..", "assets", "og", "trophies", "oscar-master.jpg")), "each trophy has a preview image");
 assert(home.includes(">Play the free demo<"), "homepage hero offers the demo");
 assert(home.includes("Unlock the full game"), "homepage offers the full game");
 const configHands = fs.readFileSync(path.join(__dirname, "..", "js", "config.js"), "utf8");

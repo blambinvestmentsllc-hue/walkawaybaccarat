@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trophies · Walk Away Baccarat</title>
+  <meta name="description" content="Trophies from the Walk Away Baccarat table.">
+  <link rel="canonical" href="https://walkawaybaccarat.com/t/">
+  <meta property="og:title" content="Trophies · Walk Away Baccarat">
+  <meta property="og:description" content="A trophy from the Walk Away Baccarat table.">
+  <meta property="og:image" content="https://walkawaybaccarat.com/assets/og/trophies/flat-banker-gold.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://walkawaybaccarat.com/assets/og/trophies/flat-banker-gold.jpg">
+  <style>
+    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #0c2416; color: #f6edd4; font: 18px/1.45 Georgia, serif; text-align: center; padding: 24px; }
+    a { color: #e0c56a; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Trophies</h1>
+    <p>A shared trophy opens its own card. The table is free to try.</p>
+    <p><a href="/play/">Play the free table</a></p>
+  </main>
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var id = q.get("id") || "";
+      if (!/^[a-z0-9-]+$/.test(id)) return;
+      var n = q.get("n") || "";
+      var name = String(n).trim().slice(0, 24);
+      location.replace("/t/" + id + "/" + (name ? "?n=" + encodeURIComponent(name) : ""));
+    })();
+  </script>
+</body>
+</html>
