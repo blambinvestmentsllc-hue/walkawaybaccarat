@@ -378,46 +378,61 @@ header{gap:2px; min-height:0}
 .blurb.open{display:block !important; -webkit-line-clamp:unset; overflow:visible !important; max-height:none}
 .blurmore{border:0; background:none; color:var(--gold-hi); font:700 14px var(--f-body); padding:0 2px; cursor:pointer; text-align:left}
 .planline{margin:0; font-size:14px; line-height:1.25}
-.hands{flex:1 1 auto; min-height:0; gap:6px}
-.zone{min-height:0; gap:2px; padding:4px 2px; border-radius:12px; align-content:center}
-.zone .label{font-size:18px}
-.cards{min-height:0; gap:3px}
-.c{width:34px; height:48px; padding:2px 3px; border-radius:5px}
-.c .r{font-size:15px}
-.c .s{font-size:18px}
-.c.third{margin:0 6px}
-.tot{position:absolute; right:4px; top:54%; transform:translateY(-50%); font-size:14px; min-width:0; padding:1px 6px; z-index:2}
-.status{grid-template-columns:.72fr .72fr .9fr 1.1fr auto; gap:4px; align-items:center}
-.st{padding:3px 5px; border-radius:8px}
-.st small{font-size:11px; letter-spacing:.04em}
-.st b,#bank{font-size:16px}
+.hands{flex:1 1 auto; min-height:0; gap:4px}
+.zone{min-height:0; gap:0; padding:1px 3px 2px; border-radius:12px; align-content:center; overflow:visible}
+.zone .label{font-size:16px}
+.cards{position:relative; width:100%; min-height:0; gap:2px; overflow:visible; align-items:center}
+.c{
+  width:calc(50% - 2px); height:auto; aspect-ratio:5 / 7; max-width:96px;
+  padding:3px 4px 2px; border-radius:7px; flex:0 0 auto;
+}
+.c .r{font-size:22px; line-height:1; display:flex; align-items:center; gap:1px}
+.c .r i{font-style:normal; font-size:16px; display:inline; line-height:1}
+.c .s{font-size:32px; align-self:start; justify-self:center}
+.c.third{
+  position:absolute; left:50%; top:72%; z-index:3; margin:0 !important;
+  width:40%; max-width:78px; rotate:0deg;
+  transform:translate(-50%, -50%) rotate(90deg);
+  animation-name:dealAcross;
+  box-shadow:0 8px 14px rgba(0,0,0,.48), 0 2px 0 rgba(0,0,0,.28);
+}
+@keyframes dealAcross{
+  from{opacity:0; transform:translate(150px,-120px) rotate(-28deg) scale(.6)}
+  to{opacity:1; transform:translate(-50%, -50%) rotate(90deg)}
+}
+.tot{position:absolute; right:0; top:-2px; transform:none; font-size:14px; min-width:0; padding:0 6px; z-index:5}
+.status{grid-template-columns:.7fr .65fr .8fr 1fr auto; gap:3px; align-items:center}
+.st{padding:1px 3px; border-radius:8px}
+.st small{font-size:10px; letter-spacing:.03em}
+.st b,#bank{font-size:15px}
 .walkrow{display:contents}
-.walkpill{padding:5px 10px; font-size:14px}
-.msg{min-height:0; margin:0; font-size:15px; line-height:1.15}
+.walkpill{padding:4px 8px; font-size:13px}
+.msg{min-height:0; margin:0; font-size:14px; line-height:1.1}
 .toprow{min-height:0}
-.betting{gap:6px; grid-template-columns:1fr 1fr 78px}
-.box{min-height:0; padding:4px 4px}
-.box .nm{font-size:18px}
-.box .py{font-size:12px; line-height:1.15}
-.bets{min-height:16px}
-.box.dragon,.box.panda{width:52px; height:52px}
-.box.dragon .nm,.box.panda .nm{font-size:9px}
-.box.dragon .py,.box.panda .py{font-size:11px}
-.act{font-size:16px; padding:8px 4px}
-.rail{gap:10px; padding:2px 0 0}
-.chip{width:46px; height:46px; font-size:17px}
-.chip::after{inset:8px}
-.chip.sel{transform:translateY(-3px)}
+.betting{gap:4px; grid-template-columns:1fr 1fr 68px}
+.box{min-height:0; padding:2px 3px}
+.box .nm{font-size:16px}
+.box .py{font-size:11px; line-height:1.1}
+.bets{min-height:10px}
+.box.dragon,.box.panda{width:44px; height:44px}
+.box.dragon .nm,.box.panda .nm{font-size:8px}
+.box.dragon .py,.box.panda .py{font-size:10px}
+.act{font-size:15px; padding:5px 2px}
+.rail{gap:8px; padding:1px 0 0}
+.chip{width:40px; height:40px; font-size:15px}
+.chip::after{inset:7px}
+.chip.sel{transform:translateY(-2px)}
 .legal{font-size:12px; line-height:1.2; margin:0; padding:0; white-space:nowrap; text-align:center}
 @media (max-height:560px){
   .table{gap:2px}
-  .c{width:28px; height:40px}
-  .c .r{font-size:13px}
-  .c .s{font-size:16px}
-  .zone .label{font-size:16px}
-  .box .nm{font-size:16px}
-  .chip{width:40px; height:40px; font-size:15px}
-  .act{font-size:15px; padding:6px 2px}
+  .c,.c.third{max-width:84px}
+  .c .r{font-size:20px}
+  .c .r i{font-size:15px}
+  .c .s{font-size:28px}
+  .zone .label{font-size:15px}
+  .box .nm{font-size:15px}
+  .chip{width:36px; height:36px; font-size:14px}
+  .act{font-size:14px; padding:4px 2px}
   .title h1{font-size:16px}
   .medal{width:22px; height:22px}
 }
@@ -479,13 +494,11 @@ header{gap:2px; min-height:0}
   <div class="hands">
     <section class="zone" id="pZone" aria-label="Player hand">
       <div class="label">PLAYER</div>
-      <div class="cards" id="pCards"></div>
-      <div class="tot" id="pTot"></div>
+      <div class="cards" id="pCards"><div class="tot" id="pTot"></div></div>
     </section>
     <section class="zone" id="bZone" aria-label="Banker hand">
       <div class="label">BANKER</div>
-      <div class="cards" id="bCards"></div>
-      <div class="tot" id="bTot"></div>
+      <div class="cards" id="bCards"><div class="tot" id="bTot"></div></div>
     </section>
   </div>
 
@@ -528,10 +541,10 @@ header{gap:2px; min-height:0}
 <div class="alertfx" id="alertfx" hidden role="alertdialog" aria-modal="true" aria-labelledby="alertT"><div class="alertbox"><h2 id="alertT"></h2><div class="nightsum" id="alertSum"></div><p id="alertP"></p><p id="alertR"></p><div class="btnrow" id="alertB"></div></div></div>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 
-<script src="/js/config.js?v=nav24"></script>
-<script src="/js/play/engine.js?v=nav24"></script>
-<script src="/js/play/progress.js?v=nav24"></script>
-<script src="/js/auth.js?v=nav24"></script>
+<script src="/js/config.js?v=nav25"></script>
+<script src="/js/play/engine.js?v=nav25"></script>
+<script src="/js/play/progress.js?v=nav25"></script>
+<script src="/js/auth.js?v=nav25"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -974,7 +987,7 @@ header{gap:2px; min-height:0}
   /* ---------- rendering ---------- */
   function renderCoach(){ const c=$('coach'); if(c) c.hidden=true; }
     function msg(t,err){ const m=$('msg'); m.textContent=t; m.className='msg'+(err?' err':''); }
-  function clearCards(){ ['pCards','bCards'].forEach(id=>$(id).innerHTML=''); $('pTot').textContent=''; $('bTot').textContent=''; $('pZone').classList.remove('win'); $('bZone').classList.remove('win'); }
+  function clearCards(){ ['pCards','bCards'].forEach(id=>$(id).querySelectorAll('.c').forEach(n=>n.remove())); $('pTot').textContent=''; $('bTot').textContent=''; $('pZone').classList.remove('win'); $('bZone').classList.remove('win'); }
   function chipsHTML(amt){ const out=[]; let a=amt; for(const c of [100,25,10,5]) while(a>=c){ out.push(c); a-=c; }
     return out.map((c,i)=>'<span class="chip mini" data-v="'+c+'" style="animation-delay:'+(i*.04)+'s"><span>'+c+'</span></span>').join('')+(amt?'<span class="betamt">'+money(amt)+'</span>':''); }
   function renderBets(){ for(const k of ['banker','player','tie','dragon','panda']){ $('bet-'+k).innerHTML=chipsHTML(S.bets[k]); document.querySelector('.box[data-bet="'+k+'"]').classList.toggle('sel',S.bets[k]>0); } }
@@ -999,7 +1012,7 @@ header{gap:2px; min-height:0}
   }
   function cardEl(c,order,third,showTag){ const d=document.createElement('div'); d.className='c'+(c.s==='♥'||c.s==='♦'?' red':'')+(third?' third':''); d.style.animationDelay=(order*.18)+'s';
     d.setAttribute('aria-label',c.r+' of '+{'♠':'spades','♥':'hearts','♦':'diamonds','♣':'clubs'}[c.s]); const tg=tag(c.v);
-    d.innerHTML='<span class="r">'+c.r+'</span><span class="s">'+c.s+'</span>'; return d; }
+    d.innerHTML='<span class="r">'+c.r+'<i>'+c.s+'</i></span><span class="s">'+c.s+'</span>'; return d; }
 
   /* ---------- input ---------- */
   document.querySelectorAll('#rail .chip').forEach(c=>c.onclick=()=>{ audio(); chip=+c.dataset.v; document.querySelectorAll('#rail .chip').forEach(x=>x.classList.toggle('sel',x===c)); SFX.tick(); });
