@@ -161,6 +161,26 @@ const dFlags = E.freshFlags();
 E.noteVerified("dalembert", {}, st, dFlags, 400, false);
 assert(E.challengeMet("dalembert", dFlags, "play"), "dalembert challenge");
 
+/* Oscar's Grind: repeat a loss, raise a win, cap at the cycle, ignore a tie */
+st = E.initialState("oscar", ctx);
+assert(E.suggest("oscar", st, ctx, 500, null).amount === 10, "oscar opens at 1 unit");
+st = E.applyResult("oscar", st, ctx, "lose", 10);
+assert(st.cyc === -10 && E.suggest("oscar", st, ctx, 500, null).amount === 10, "oscar repeats after a loss");
+st = E.applyResult("oscar", st, ctx, "win", 10);
+assert(st.cyc === 0 && E.suggest("oscar", st, ctx, 500, null).amount === 10, "oscar will not bet more than the cycle needs");
+st = E.applyResult("oscar", st, ctx, "push", 10);
+assert(st.cyc === 0 && E.suggest("oscar", st, ctx, 500, null).amount === 10, "oscar tie changes nothing");
+st = E.applyResult("oscar", st, ctx, "win", 10);
+assert(st.cycles === 1 && st.cyc === 0 && E.suggest("oscar", st, ctx, 500, null).amount === 10, "oscar resets at +1 unit");
+st = E.initialState("oscar", ctx);
+st = E.applyResult("oscar", st, ctx, "lose", 10);
+st = E.applyResult("oscar", st, ctx, "lose", 10);
+st = E.applyResult("oscar", st, ctx, "win", 10);
+assert(st.cyc === -10 && E.suggest("oscar", st, ctx, 500, null).amount === 20, "oscar raises one unit after a win");
+const oFlags = E.freshFlags();
+oFlags.oscarCycles = 3;
+assert(E.challengeMet("oscar", oFlags, "goal"), "oscar master is three cycles and the goal");
+
 /* quizzes agree with the engine */
 E.SYSTEMS.forEach((system) => {
   system.quiz.forEach((q, i) => {

@@ -322,6 +322,22 @@ Gold, D'Alembert. Ten clean nights, and you know the next unit cold.
 
 Master, D'Alembert. Up four units, then all the way back to one. You brought it home.
 
+### badge-oscar-bronze
+
+Bronze, Oscar's Grind. Five nights. One unit for the cycle, then you reset.
+
+### badge-oscar-silver
+
+Silver, Oscar's Grind. Three walk-aways. You closed the night, not only the cycle.
+
+### badge-oscar-gold
+
+Gold, Oscar's Grind. Ten nights, and you know when a raise would overshoot the cycle.
+
+### badge-oscar-master
+
+Master, Oscar's Grind. Three cycles won, then you left at the goal.
+
 ### badge-round-bronze
 
 Bronze, on the round system. Five nights of Brad's grind. A unit won, then reset.

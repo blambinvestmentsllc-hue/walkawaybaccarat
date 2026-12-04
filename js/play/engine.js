@@ -394,6 +394,47 @@
       ]
     },
     {
+      id: "oscar",
+      name: "Oscar's Grind",
+      short: "Oscar",
+      book: "Oscar's Grind",
+      free: false,
+      side: "banker",
+      blurb: "One unit of profit ends the cycle. A loss repeats. A win raises one unit, and never past what the cycle still needs.",
+      challenge: "Three cycles — win three cycles of one unit in one night, then walk away at the goal.",
+      quiz: [
+        {
+          prompt: "New cycle. The unit is $10. What do you bet?",
+          setup: { cyc: 0, bet: 10, cycles: 0, why: "new" },
+          choices: [
+            { t: "Banker $10", side: "banker", amount: 10 },
+            { t: "Banker $20", side: "banker", amount: 20 },
+            { t: "Player $10", side: "player", amount: 10 }
+          ]
+        },
+        {
+          prompt: "You lost $10. The cycle is −$10. Next bet?",
+          setup: { cyc: 0, bet: 10, cycles: 0, why: "new" },
+          after: { outcome: "lose", stake: 10 },
+          choices: [
+            { t: "Repeat Banker $10", side: "banker", amount: 10 },
+            { t: "Raise to $20", side: "banker", amount: 20 },
+            { t: "Banker $30", side: "banker", amount: 30 }
+          ]
+        },
+        {
+          prompt: "The cycle was even and the $10 Banker bet just won, so the cycle is +$10. Next bet?",
+          setup: { cyc: 0, bet: 10, cycles: 0, why: "new" },
+          after: { outcome: "win", stake: 10 },
+          choices: [
+            { t: "New cycle, Banker $10", side: "banker", amount: 10 },
+            { t: "Press to $20", side: "banker", amount: 20 },
+            { t: "Press to $30", side: "banker", amount: 30 }
+          ]
+        }
+      ]
+    },
+    {
       id: "round",
       name: "Round",
       short: "Round",
@@ -707,6 +748,7 @@ function capAmount(wanted, ctx, bank) {
     if (id === "fibonacci") return { index: 0 };
     if (id === "1326") return { index: 0, ladders: 0 };
     if (id === "dalembert") return { level: 1, high: false, home: false };
+    if (id === "oscar") return { cyc: 0, bet: ctx.unit, cycles: 0, why: "new" };
     if (id === "round") return { cyc: 0, bet: ctx.unit, rounds: 0, why: "new" };
     return {};
   }
@@ -749,6 +791,14 @@ function capAmount(wanted, ctx, bank) {
     } else if (id === "dalembert") {
       wanted = state.level * ctx.unit;
       why = "D'Alembert at " + state.level + (state.level === 1 ? " unit." : " units.") + " Bet " + money(wanted) + ".";
+    } else if (id === "oscar") {
+      wanted = state.bet;
+      if (state.why === "loss") why = "A loss repeats the bet. Banker " + money(state.bet) + ". The cycle is " + money(state.cyc) + ".";
+      else if (state.why === "push") why = "A tie changes nothing. Keep Banker " + money(state.bet) + ".";
+      else if (state.why === "raise") why = "A win raises one unit. Banker " + money(state.bet) + ". The cycle is " + money(state.cyc) + ".";
+      else if (state.why === "finish") why = "Banker " + money(state.bet) + ", only what this cycle needs to finish at +1 unit.";
+      else if (state.why === "done") why = "That cycle won one unit. The next starts at " + money(ctx.unit) + ".";
+      else why = "Oscar's Grind. New cycle. Bet " + money(ctx.unit) + " on Banker.";
     } else if (id === "round") {
       wanted = state.bet;
       if (state.why === "new") why = "New round, so start at " + money(ctx.unit) + ".";
@@ -836,6 +886,29 @@ function capAmount(wanted, ctx, bank) {
       else if (outcome === "win") next.level = Math.max(1, next.level - 1);
       if (next.level >= 5) next.high = true;
       if (next.high && next.level === 1) next.home = true;
+    } else if (id === "oscar") {
+      var oscarBet = stake || next.bet;
+      if (outcome === "win") next.cyc += oscarBet;
+      else if (outcome === "lose") next.cyc -= oscarBet;
+      if (next.cyc >= unit) {
+        next.cycles += 1;
+        next.cyc = 0;
+        next.bet = unit;
+        next.why = "done";
+      } else if (outcome === "win") {
+        var oscarNext = oscarBet + unit;
+        if (next.cyc + oscarNext > unit) {
+          oscarNext = Math.max(unit, Math.ceil((unit - next.cyc) / step) * step);
+          next.why = "finish";
+        } else next.why = "raise";
+        next.bet = Math.min(oscarNext, ctx.max);
+      } else if (outcome === "lose") {
+        next.bet = Math.min(oscarBet, ctx.max);
+        next.why = "loss";
+      } else {
+        next.bet = Math.min(oscarBet, ctx.max);
+        next.why = "push";
+      }
     } else if (id === "round") {
       var bet = stake || next.bet;
       if (outcome === "win") next.cyc += bet;
@@ -887,6 +960,7 @@ function capAmount(wanted, ctx, bank) {
       paroliCycles: 0,
       ladders: 0,
       dalembertHome: false,
+      oscarCycles: 0,
       rounds: 0,
       martingaleSurvived: false,
       martingaleStreak: 0
@@ -900,6 +974,7 @@ function capAmount(wanted, ctx, bank) {
     if (id === "paroli") flags.paroliCycles = after.cycles || 0;
     if (id === "1326") flags.ladders = after.ladders || 0;
     if (id === "dalembert" && after.home) flags.dalembertHome = true;
+    if (id === "oscar") flags.oscarCycles = after.cycles || 0;
     if (id === "round") flags.rounds = after.rounds || 0;
     if (id === "martingale") {
       if (after.streak >= 6 && bankAfter > 0 && (before.respected || after.respected)) {
@@ -917,6 +992,7 @@ function capAmount(wanted, ctx, bank) {
     if (id === "fibonacci") return flags.fibHands >= 15 && (ending === "goal" || ending === "stop");
     if (id === "1326") return flags.ladders >= 1;
     if (id === "dalembert") return !!flags.dalembertHome;
+    if (id === "oscar") return flags.oscarCycles >= 3 && ending === "goal";
     if (id === "round") return flags.rounds >= 3 && ending === "goal";
     if (id === "walkaway") return flags.verifiedHands >= 20 && ending === "goal";
     return false;
