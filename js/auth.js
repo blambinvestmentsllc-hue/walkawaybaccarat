@@ -179,10 +179,17 @@
   }
 
   async function confirmCheckout(sessionId) {
-    if (!api()) return { ok: false, fallback: true };
+    if (!api()) return { ok: false, fallback: true, pending: true };
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 12000) : 0;
     try {
-      var data = await call("/billing/session?session_id=" + encodeURIComponent(sessionId), { method: "GET" });
-      if (data.status === 503) return { ok: false, fallback: true };
+      var data = await call("/billing/session?session_id=" + encodeURIComponent(sessionId), {
+        method: "GET",
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      clearTimeout(timer);
+      if (data.status === 402 || data.status === 400) return { ok: false, definitive: true };
+      if (!data.status || data.status >= 500) return { ok: false, fallback: true, pending: true };
       if (data.status === 200 && data.premium) {
         rememberEmail(data.email || email());
         writeEntitlement({
@@ -194,8 +201,16 @@
         });
         return { ok: true, email: data.email, plan: data.plan, premium: true };
       }
-    } catch (e) { /* network: leave the local checkout flag alone */ }
-    return { ok: false, fallback: true };
+      if (data.status === 200) {
+        var paidState = data.payment_status || "";
+        if (!paidState || paidState === "unpaid" || data.pending) return { ok: false, pending: true, fallback: true };
+        return { ok: false, definitive: true };
+      }
+      return { ok: false, fallback: true, pending: true };
+    } catch (e) {
+      clearTimeout(timer);
+      return { ok: false, fallback: true, pending: true };
+    }
   }
 
   function onSave(progress) {

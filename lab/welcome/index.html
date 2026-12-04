@@ -12,7 +12,7 @@
   <meta property="og:image" content="https://walkawaybaccarat.com/assets/og.png">
   <meta name="theme-color" content="#0e2419">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/styles.css?v=nav39">
+  <link rel="stylesheet" href="/css/styles.css?v=nav40">
 </head>
 <body class="page-welcome">
   <header class="site-header">
@@ -37,8 +37,10 @@
       <p class="fine">21+. For education and entertainment. No system beats the house edge. Help: <a href="tel:18004262537">1-800-GAMBLER</a>.</p>
     </article>
   </main>
-  <script src="/js/config.js?v=nav39"></script>
-  <script src="/js/auth.js?v=nav39"></script>
+  <script src="/js/config.js?v=nav40"></script>
+  <script src="/js/play/engine.js?v=nav40"></script>
+  <script src="/js/play/progress.js?v=nav40"></script>
+  <script src="/js/auth.js?v=nav40"></script>
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
@@ -55,11 +57,14 @@
       if (clean.indexOf("cs_") === 0) {
         var status = document.getElementById("checkout-status");
         try {
-          localStorage.setItem("wab-premium", JSON.stringify({
-            sessionId: clean,
-            at: Date.now(),
-            source: "stripe-checkout"
-          }));
+          var existing = JSON.parse(localStorage.getItem("wab-premium") || "null");
+          if (!(existing && existing.confirmed)) {
+            localStorage.setItem("wab-premium", JSON.stringify({
+              sessionId: clean,
+              at: Date.now(),
+              source: "stripe-checkout"
+            }));
+          }
         } catch (e) {}
         if (status) status.textContent = "You're in. The full table is open on this device.";
         var left = false;
@@ -68,10 +73,17 @@
           left = true;
           window.location.replace("/play/?unlocked=1");
         }
-        window.setTimeout(go, 600);
-        if (window.WabAuth) {
-          WabAuth.confirmCheckout(clean).then(go).catch(go);
+        function answered(result) {
+          var decision = window.WabProgress ? WabProgress.settleLocalCheckout(result) : "keep";
+          if (decision === "clear") {
+            left = true;
+            if (status) status.innerHTML = 'We couldn\'t confirm that payment. <a href="/account/">Restore access</a>';
+            return;
+          }
+          go();
         }
+        window.setTimeout(go, 600);
+        if (window.WabAuth) WabAuth.confirmCheckout(clean).then(answered).catch(function () { answered({ pending: true, fallback: true }); });
       }
     })();
   </script>

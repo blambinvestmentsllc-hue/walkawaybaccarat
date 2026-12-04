@@ -256,6 +256,27 @@ assert(P.isPremium(store), "a confirmed membership unlocks without the local fla
 store.removeItem("wab-entitlement");
 delete global.WAB_CONFIG;
 store.removeItem(P.PREMIUM_KEY);
+const t0 = Date.now();
+store.setItem(P.PREMIUM_KEY, JSON.stringify({ sessionId: "cs_test_abc123", at: t0 - 1000, source: "stripe-checkout" }));
+assert(P.settleLocalCheckout({ pending: true }, store, t0) === "keep", "an unpaid session still processing stays unlocked");
+assert(P.settleLocalCheckout({ fallback: true }, store, t0) === "keep", "a network error stays unlocked inside the grace");
+assert(P.isPremium(store), "the grace flag still counts as premium");
+assert(P.settleLocalCheckout({ definitive: true }, store, t0) === "clear", "a definitive miss clears the checkout flag");
+assert(!P.isPremium(store), "clearing the flag re-locks");
+store.setItem(P.PREMIUM_KEY, JSON.stringify({ sessionId: "cs_test_abc123", at: t0 - 1000, source: "stripe-checkout", confirmed: true }));
+assert(P.settleLocalCheckout({ definitive: true }, store, t0) === "keep", "a confirmed checkout is not re-locked");
+assert(P.isPremium(store), "confirmed checkout stays premium");
+global.WAB_CONFIG = { auth: { api: "https://wab-auth.example" }, freeHands: 1000 };
+store.setItem("wab-entitlement", JSON.stringify({ checked: true, active: true, exp: t0 + 600000 }));
+store.setItem(P.PREMIUM_KEY, JSON.stringify({ sessionId: "cs_test_fake99", at: t0, source: "stripe-checkout" }));
+assert(P.settleLocalCheckout({ definitive: true }, store, t0) === "keep", "a confirmed member is not re-locked");
+assert(P.isPremium(store), "membership still unlocks after a bad session id");
+store.removeItem("wab-entitlement");
+delete global.WAB_CONFIG;
+store.setItem(P.PREMIUM_KEY, JSON.stringify({ sessionId: "cs_test_abc123", at: t0 - P.CHECKOUT_GRACE - 1000, source: "stripe-checkout" }));
+assert(!P.isPremium(store), "an unconfirmed checkout older than a day is not premium");
+assert(P.settleLocalCheckout({ pending: true }, store, t0) === "clear", "grace ends after a day even if billing is still pending");
+store.removeItem(P.PREMIUM_KEY);
 
 const daily = P.claimDaily(prog, store);
 assert(daily.ok && daily.amount === 100, "free daily is 100");

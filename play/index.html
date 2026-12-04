@@ -662,11 +662,11 @@ header{gap:2px; min-height:0}
 <div class="alertfx" id="alertfx" hidden role="alertdialog" aria-modal="true" aria-labelledby="alertT"><div class="alertbox"><h2 id="alertT"></h2><div class="nightsum" id="alertSum"></div><p id="alertP"></p><p id="alertR"></p><div class="btnrow" id="alertB"></div></div></div>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 
-<script src="/js/config.js?v=nav39"></script>
-<script src="/js/play/engine.js?v=nav39"></script>
-<script src="/js/play/progress.js?v=nav39"></script>
-<script src="/js/auth.js?v=nav39"></script>
-<script src="/js/stick.js?v=nav39"></script>
+<script src="/js/config.js?v=nav40"></script>
+<script src="/js/play/engine.js?v=nav40"></script>
+<script src="/js/play/progress.js?v=nav40"></script>
+<script src="/js/auth.js?v=nav40"></script>
+<script src="/js/stick.js?v=nav40"></script>
 <script>
 (function(){
   const dailyMode = /(?:\?|&)daily=1(?:&|$)/.test(location.search);
@@ -886,7 +886,7 @@ header{gap:2px; min-height:0}
 
 
   /* Play-money demo, paywall, and an optional book strategy. Nothing here tells you what to bet. */
-  let prog=null, systemId='free', sys=null, stratFlags=null, stratClean=true, stratHands=0, planHits=0, planTotal=0, planMisses=0, lastOn=true, lastOff=null;
+  let prog=null, systemId='free', sys=null, stratFlags=null, stratClean=true, stratHands=0, planHits=0, planTotal=0, planMisses=0, lastOn=true, lastOff=null, payMiss=false;
   const CTX={unit:10,step:5,max:100};
   const TABS=[
     {id:'free', label:'Free play'},
@@ -1341,6 +1341,12 @@ header{gap:2px; min-height:0}
     const np=$('nightP'); np.textContent=(n>0?'+':'')+money(n);
     const bn=$('banner'); bn.innerHTML='';
     const add=(c,t)=>{const d=document.createElement('div'); d.className='banner '+c; d.textContent=t; bn.appendChild(d);};
+    if(payMiss && !premium()){
+      const note=document.createElement('div');
+      note.className='banner stop';
+      note.innerHTML='We couldn\'t confirm that payment. <a href="/account/">Restore access</a>';
+      bn.appendChild(note);
+    }
     if(S.walked) add('walk','You fell $50 below your best of '+money(S.peak)+'. Time to walk with '+money(S.night)+'.');
     else if(S.stopped) add('stop','Past your −$300 stop. Tap $ to start a fresh night with $500.');
     else if(S.trailing) add('walk','Up $100. Leave if you fall to '+money(S.peak-50)+'.');
@@ -1827,6 +1833,19 @@ header{gap:2px; min-height:0}
     })();
   }
   if(params.get('paywall')) openPaywall();
+  retryCheckout();
+  }
+  function retryCheckout(){
+    if(!window.WabProgress || !window.WabAuth) return;
+    const flag=WabProgress.readPremium();
+    if(!flag || flag.confirmed) return;
+    const apply=function(result){
+      const decision=WabProgress.settleLocalCheckout(result);
+      if(decision==='clear') payMiss=true;
+      if(decision==='confirm') payMiss=false;
+      if(decision==='clear' || decision==='confirm'){ renderPicker(); render(); }
+    };
+    WabAuth.confirmCheckout(flag.sessionId).then(apply).catch(function(){ apply({ pending:true, fallback:true }); });
   }
   if(window.WabAuth) WabAuth.ready.then(boot);
   else boot();

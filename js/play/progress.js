@@ -9,6 +9,7 @@
   var KEY = "wab-play-v1";
   var pendingGrant = [];
   var PREMIUM_KEY = "wab-premium";
+  var CHECKOUT_GRACE = 24 * 60 * 60 * 1000;
   var DAILY_CAP = 1000;
 
   var ACHIEVEMENTS = [
@@ -172,13 +173,24 @@
     return !!(cfg && cfg.auth && cfg.auth.api);
   }
 
+  function readPremium(store) {
+    return withStore(store, function () {
+      try {
+        var raw = ls().getItem(PREMIUM_KEY);
+        if (!raw) return null;
+        var o = JSON.parse(raw);
+        if (!o || typeof o.sessionId !== "string" || !/^cs_[A-Za-z0-9_]{6,}$/.test(o.sessionId)) return null;
+        return o;
+      } catch (e) { return null; }
+    });
+  }
+
   function legacyPremium() {
-    try {
-      var raw = ls().getItem(PREMIUM_KEY);
-      if (!raw) return false;
-      var o = JSON.parse(raw);
-      return !!(o && typeof o.sessionId === "string" && /^cs_[A-Za-z0-9_]{6,}$/.test(o.sessionId));
-    } catch (e) { return false; }
+    var o = readPremium();
+    if (!o) return false;
+    if (o.confirmed) return true;
+    if (!o.at || Date.now() - Number(o.at) > CHECKOUT_GRACE) return false;
+    return true;
   }
 
   function serverPremium() {
@@ -203,12 +215,45 @@
   function grantPremium(sessionId, store) {
     if (!/^cs_[A-Za-z0-9_]{6,}$/.test(sessionId || "")) return false;
     return withStore(store, function () {
+      var prev = readPremium();
+      var same = prev && prev.sessionId === sessionId && prev.confirmed;
       ls().setItem(PREMIUM_KEY, JSON.stringify({
         sessionId: sessionId,
-        at: Date.now(),
-        source: "stripe-checkout"
+        at: same ? prev.at : Date.now(),
+        source: "stripe-checkout",
+        confirmed: !!same
       }));
       return true;
+    });
+  }
+
+  /* keep: still unlocked. confirm: billing proved the payment. clear: take the local flag away. */
+  function settleLocalCheckout(result, store, now) {
+    var clock = now || Date.now();
+    return withStore(store, function () {
+      var o = readPremium();
+      if (!o) return "none";
+      var answer = result || {};
+      if (o.confirmed || serverPremium() === true) {
+        if (answer.premium && !o.confirmed) {
+          o.confirmed = true;
+          ls().setItem(PREMIUM_KEY, JSON.stringify(o));
+        } else if (answer.definitive && !o.confirmed && serverPremium() === true) {
+          ls().removeItem(PREMIUM_KEY);
+        }
+        return "keep";
+      }
+      if (answer.premium) {
+        o.confirmed = true;
+        ls().setItem(PREMIUM_KEY, JSON.stringify(o));
+        return "confirm";
+      }
+      var expired = !o.at || clock - Number(o.at) > CHECKOUT_GRACE;
+      if (answer.definitive || expired) {
+        ls().removeItem(PREMIUM_KEY);
+        return "clear";
+      }
+      return "keep";
     });
   }
 
@@ -446,6 +491,9 @@
     save: save,
     isPremium: isPremium,
     grantPremium: grantPremium,
+    readPremium: readPremium,
+    settleLocalCheckout: settleLocalCheckout,
+    CHECKOUT_GRACE: CHECKOUT_GRACE,
     rollDaily: rollDaily,
     levelInfo: levelInfo,
     addXp: addXp,

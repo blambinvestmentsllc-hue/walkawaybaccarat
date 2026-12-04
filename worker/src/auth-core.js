@@ -450,12 +450,28 @@ async function billingSession(request, env, kv, url) {
   });
   if (!res.ok) return json(env, request, 402, { error: "stripe" });
   var session = await res.json();
+  var paymentStatus = session.payment_status || "";
   var record = recordFromSession(session);
-  if (!record) return json(env, request, 200, { ok: true, premium: false });
+  if (!record) {
+    return json(env, request, 200, {
+      ok: true,
+      premium: false,
+      payment_status: paymentStatus,
+      pending: paymentStatus === "unpaid" || paymentStatus === "",
+      checkout_status: session.status || ""
+    });
+  }
   var current = await readPaid(kv, record.email);
   record = protectLifetime(current, record);
   await writePaid(kv, record);
-  return json(env, request, 200, { ok: true, premium: isActive(record), email: record.email, plan: record.plan });
+  return json(env, request, 200, {
+    ok: true,
+    premium: isActive(record),
+    email: record.email,
+    plan: record.plan,
+    payment_status: paymentStatus,
+    pending: false
+  });
 }
 
 async function webhook(request, env, kv) {
