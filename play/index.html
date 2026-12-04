@@ -299,6 +299,12 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
 .beast-title{position:relative; z-index:3; margin:0; font:700 clamp(52px,15vw,92px)/.85 var(--f-display); letter-spacing:.04em; text-align:center; background:linear-gradient(180deg,#fff8d8 0%,#f0d78a 28%,#c9a24a 46%,#fff6d0 58%,#8d5a16 100%); -webkit-background-clip:text; background-clip:text; color:transparent; animation:titleSlam .38s cubic-bezier(.12,1.8,.28,1) .62s both}
 .beast.dragon .beast-title{filter:drop-shadow(0 5px 0 #4a0c08) drop-shadow(0 0 22px rgba(255,70,20,.95))}
 .beast.panda .beast-title{filter:drop-shadow(0 5px 0 #0c2814) drop-shadow(0 0 20px rgba(70,220,110,.9))}
+.beast.walk{background:rgba(6,16,8,.8); animation-duration:4.2s}
+.beast.walk .beast-title{animation-delay:0s; font-size:clamp(34px,9.2vw,60px); max-width:92vw; white-space:normal; filter:drop-shadow(0 5px 0 #143018) drop-shadow(0 0 18px rgba(255,210,80,.85))}
+.beast.walk .beast-title.line2{animation-delay:2.5s}
+.beast.walk .flash{background:radial-gradient(circle at 50% 42%, rgba(255,236,170,.92), rgba(36,120,48,.45) 38%, transparent 70%); animation:impactFlash .42s ease-out both}
+.beast.walk .flash.late{animation-delay:2.5s}
+.fxbanner.loss{background:rgba(24,6,6,.94); border-color:#a84840; color:#ffb0a4; text-shadow:0 2px 0 #3a0c0c; letter-spacing:.08em}
 .beast-pay{position:relative; z-index:3; margin:8px 0 0; font:700 20px var(--f-display); letter-spacing:.2em; color:#efe2b8; text-shadow:0 2px 0 #1a1008}
 .beast .critter{position:absolute; z-index:1; pointer-events:none; mix-blend-mode:screen; -webkit-mask-image:radial-gradient(closest-side,#000 58%, transparent 80%); mask-image:radial-gradient(closest-side,#000 58%, transparent 80%)}
 .beast.dragon .critter{width:min(148vw,860px); top:8%; left:0; animation:dragonSurge 2s cubic-bezier(.16,.72,.2,1) both}
@@ -671,11 +677,11 @@ header{gap:2px; min-height:0}
 <div class="alertfx" id="alertfx" hidden role="alertdialog" aria-modal="true" aria-labelledby="alertT"><div class="alertbox"><h2 id="alertT"></h2><div class="nightsum" id="alertSum"></div><p id="alertP"></p><p id="alertR"></p><div class="btnrow" id="alertB"></div></div></div>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 
-<script src="/js/config.js?v=nav36"></script>
-<script src="/js/play/engine.js?v=nav36"></script>
-<script src="/js/play/progress.js?v=nav36"></script>
-<script src="/js/auth.js?v=nav36"></script>
-<script src="/js/stick.js?v=nav36"></script>
+<script src="/js/config.js?v=nav37"></script>
+<script src="/js/play/engine.js?v=nav37"></script>
+<script src="/js/play/progress.js?v=nav37"></script>
+<script src="/js/auth.js?v=nav37"></script>
+<script src="/js/stick.js?v=nav37"></script>
 <script>
 (function(){
   const dailyMode = /(?:\?|&)daily=1(?:&|$)/.test(location.search);
@@ -762,23 +768,24 @@ header{gap:2px; min-height:0}
     try{ beastVoice.currentTime=0; }catch(e){}
     beastVoice=null;
   }
-  function voiceClip(file){
+  function voiceClip(file, delay){
     stopBeastVoice();
     if(!soundOn) return;
+    const wait=delay==null?(reduced?0:620):delay;
     try{
       const clip=voiceBank[file] || new Audio('/assets/audio/'+file);
       voiceBank[file]=clip;
       clip.currentTime=0;
-      clip.volume=reduced?1:0;
+      clip.volume=wait?0:1;
       beastVoice=clip;
       const played=clip.play();
       if(played&&played.catch) played.catch(function(){});
-      if(reduced) return;
+      if(!wait) return;
       beastVoiceTimer=setTimeout(function(){
         beastVoiceTimer=null;
         if(beastVoice!==clip || !document.querySelector('.beast')) return;
         try{ clip.currentTime=0; clip.volume=1; }catch(e){}
-      }, 620);
+      }, wait);
     }catch(e){}
   }
   function setSound(){ $('soundBtn').setAttribute('aria-label',soundOn?'Sound on':'Sound off'); $('w1').toggleAttribute('hidden',!soundOn); $('w2').toggleAttribute('hidden',!soundOn); $('mute').toggleAttribute('hidden',soundOn); }
@@ -838,6 +845,64 @@ header{gap:2px; min-height:0}
       else setTimeout(function(){ if(document.body.contains(o)) burst(innerWidth/2, innerHeight*.4, 28, 'jade'); }, 560);
     }
     beastTimer=setTimeout(function(){ dismissBeast(false); }, reduced?1500:2600);
+  }
+  let lossNodes=null, lossTimer=null;
+  function stopBankrupt(){
+    clearTimeout(lossTimer); lossTimer=null;
+    if(!lossNodes) return;
+    lossNodes.forEach(function(n){ try{ n.stop(); }catch(e){} });
+    lossNodes=null;
+  }
+  function playBankrupt(){
+    stopBankrupt();
+    const a=audio(); if(!a) return;
+    const t=a.currentTime;
+    const o=a.createOscillator(), g=a.createGain(), f=a.createBiquadFilter();
+    const lfo=a.createOscillator(), lg=a.createGain();
+    const o2=a.createOscillator(), g2=a.createGain();
+    o.type='sawtooth';
+    o.frequency.setValueAtTime(420, t);
+    o.frequency.exponentialRampToValueAtTime(78, t+1.4);
+    f.type='lowpass';
+    f.frequency.setValueAtTime(1600, t);
+    f.frequency.exponentialRampToValueAtTime(180, t+1.45);
+    lfo.type='sine';
+    lfo.frequency.setValueAtTime(7, t);
+    lfo.frequency.linearRampToValueAtTime(1.6, t+1.4);
+    lg.gain.value=520;
+    lfo.connect(lg); lg.connect(f.frequency);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.linearRampToValueAtTime(.2, t+.04);
+    g.gain.setValueAtTime(.16, t+1.05);
+    g.gain.exponentialRampToValueAtTime(.0001, t+1.5);
+    o.connect(f); f.connect(g); g.connect(master);
+    o2.type='square';
+    o2.frequency.setValueAtTime(210, t);
+    o2.frequency.exponentialRampToValueAtTime(48, t+1.45);
+    g2.gain.setValueAtTime(.0001, t);
+    g2.gain.linearRampToValueAtTime(.055, t+.06);
+    g2.gain.exponentialRampToValueAtTime(.0001, t+1.5);
+    o2.connect(g2); g2.connect(master);
+    o.start(t); o2.start(t); lfo.start(t);
+    o.stop(t+1.55); o2.stop(t+1.55); lfo.stop(t+1.55);
+    lossNodes=[o, o2, lfo];
+  }
+  function showWalkSlam(onDone){
+    dismissBeast(true);
+    beastDone=onDone||null;
+    const o=document.createElement('div');
+    o.className='beast walk'+(reduced?' plain':'');
+    o.setAttribute('role','status');
+    o.innerHTML='<div class="flash"></div><div class="flash late"></div><p class="beast-title">YOU WALKED AWAY</p><p class="beast-title line2">PLAYER WINS!</p>';
+    o.addEventListener('click', function(ev){ ev.stopPropagation(); dismissBeast(true); });
+    document.body.appendChild(o);
+    voiceClip('walkaway.mp3', 0);
+    if(!reduced){
+      shakeScreen();
+      burst(innerWidth/2, innerHeight*.38, 24, 'coin');
+      setTimeout(function(){ if(!document.body.contains(o)) return; shakeScreen(); burst(innerWidth/2, innerHeight*.42, 36, 'coin'); }, 2520);
+    }
+    beastTimer=setTimeout(function(){ dismissBeast(false); }, reduced?1600:4200);
   }
   function dragonParty(amount){ showBeast('dragon', amount); }
   function pandaParty(amount){ showBeast('panda', amount); }
@@ -1355,7 +1420,7 @@ header{gap:2px; min-height:0}
   document.querySelectorAll('.box').forEach(bx=>{ const place=()=>{ if(S.phase!=='bet') return; audio(); const tot=S.bets.banker+S.bets.player+S.bets.tie+S.bets.dragon+S.bets.panda; if(tot+chip>START+S.night){ msg('Not enough left in your bankroll for that chip.',true); SFX.wrong(); return; } S.bets[bx.dataset.bet]+=chip; SFX.chip(); renderBets(); msg(''); };
     bx.onclick=place; bx.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); place(); } }; });
   $('clearBtn').onclick=()=>{ for(const k in S.bets) S.bets[k]=0; SFX.tick(); renderBets(); };
-  $('walkBtn').onclick=()=>{ if(!S || S.phase!=='bet') return; audio(); openWalk('cash'); };
+  $('walkBtn').onclick=()=>{ if(!S || S.phase!=='bet') return; audio(); showWalkSlam(function(){ openWalk('cash'); }); };
   const setCount=d=>{ if(S.phase!=='count') return; audio(); userCount+=d; SFX.tick(); const o=$('sCount'); if(o) o.textContent=sign(userCount)||'0'; };
   addEventListener('keydown',e=>{ if(S.phase!=='count') return; if(e.target.closest('input,select')) return;
     if(e.key==='Enter'){ e.preventDefault(); checkCount(); return; }
@@ -1401,7 +1466,7 @@ header{gap:2px; min-height:0}
     if(mode==='cash' || mode==='broke') $('alertB').innerHTML='<button class="pill primary" data-act="walknight">Start a new night</button>'+cardLink;
     else $('alertB').innerHTML='<button class="pill primary" data-act="walknight">Walk away</button><button class="pill" data-act="dismiss">Keep playing</button>'+cardLink;
     box.hidden=false;
-    if(up) SFX.cheer(); else SFX.sad();
+    if(mode!=='stop' && mode!=='cash' && mode!=='walk'){ if(up) SFX.cheer(); else SFX.sad(); }
     const f=box.querySelector('button'); if(f) f.focus();
   }
   function showAlert(kind){ openWalk(kind); }
@@ -1657,7 +1722,25 @@ header{gap:2px; min-height:0}
           bankEl.classList.remove('flash-win','flash-lose');
           if(dailyMode && (S.stats.hands>=40 || S.walked || S.stopped || S.broke)) endDaily();
           if(demoOver()) setTimeout(openPaywall, 700);
-          if(S.alert){ const k=S.alert; S.alert=null; setTimeout(()=>showAlert(k), 400); }
+          const crossed=S.night>=100 && !S.goalSung;
+          if(crossed) S.goalSung=true;
+          if(S.alert==='stop'){
+            S.alert=null;
+            playBankrupt();
+            showFx('STOP LOSS HIT','loss');
+            let opened=false;
+            const openStop=function(){ if(opened) return; opened=true; stopBankrupt(); const el=$('fxbanner'); if(el) el.hidden=true; skipSettle=null; showAlert('stop'); };
+            lossTimer=setTimeout(openStop, 1600);
+            skipSettle=openStop;
+          }else if(crossed){
+            const follow=S.alert;
+            S.alert=null;
+            showWalkSlam(function(){ if(follow) showAlert(follow); });
+          }else if(S.alert==='walk'){
+            const k=S.alert; S.alert=null;
+            if(!S.goalSung) showWalkSlam(function(){ showAlert(k); });
+            else setTimeout(function(){ showAlert(k); }, 400);
+          }else if(S.alert){ const k=S.alert; S.alert=null; setTimeout(()=>showAlert(k), 400); }
         }
         skipSettle=done;
         if(countMs) requestAnimationFrame(frame);
@@ -1742,7 +1825,7 @@ header{gap:2px; min-height:0}
   paintTripChip();
   requestAnimationFrame(function(){
     ['/assets/img/fx/dragon7.webp','/assets/img/fx/panda8.webp'].forEach(function(src){ const img=new Image(); img.src=src; });
-    ['dragon7.mp3','panda8.mp3'].forEach(function(file){
+    ['dragon7.mp3','panda8.mp3','walkaway.mp3'].forEach(function(file){
       const clip=new Audio('/assets/audio/'+file);
       clip.preload='auto';
       voiceBank[file]=clip;
@@ -1776,6 +1859,8 @@ header{gap:2px; min-height:0}
   if(shot==='menu'){ $('pickerList').hidden=false; $('pickerBtn').setAttribute('aria-expanded','true'); }
   if(shot==='dragon') showBeast('dragon', 400);
   if(shot==='panda') showBeast('panda', 250);
+  if(shot==='walk') setTimeout(function(){ showWalkSlam(); }, 40);
+  if(shot==='stop') setTimeout(function(){ playBankrupt(); showFx('STOP LOSS HIT','loss'); }, 40);
   function armShoe(list){
     const cards=list.map(function(x){ return {r:x[0], s:x[1], v:val(x[0])}; });
     while(cards.length<24) cards.push({r:'9', s:'♣', v:9});
