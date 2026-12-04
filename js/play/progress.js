@@ -236,12 +236,14 @@
   function freeHands() {
     var cfg = typeof window !== "undefined" ? window.WAB_CONFIG : null;
     var n = cfg && cfg.freeHands;
-    return n || 100;
+    return n || 500;
   }
 
   function strategyOpen(p, id, store) {
     if (!id || id === "free") return true;
     if (isPremium(store)) return true;
+    var played = p && p.demoHands ? p.demoHands : 0;
+    if (played < freeHands()) return true;
     return id === previewStrategy();
   }
 
