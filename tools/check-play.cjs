@@ -245,7 +245,16 @@ assert(P.freeHands() === 1000, "demo length is one constant, 1,000 hands");
 assert(P.grantPremium("nope", store) === false, "rejects a bad session id");
 assert(P.grantPremium("cs_test_abc123", store) === true, "cs_ session unlocks");
 assert(P.isPremium(store) && P.casinoOpen(prog, "montecarlo", store), "premium opens the tour");
-assert(P.strategyOpen(prog, "paroli", store) && P.strategyOpen(prog, "oscar", store) && !P.strategyOpen(prog, "walkaway", store), "membership opens every system except the removed walk-away strategy");
+global.WAB_CONFIG = { auth: { api: "https://wab-auth.example" }, freeHands: 1000 };
+store.setItem("wab-entitlement", JSON.stringify({ checked: true, active: false, exp: Date.now() + 600000 }));
+assert(P.isPremium(store), "a failed billing check does not re-lock a checkout");
+assert(P.strategyOpen(prog, "paroli", store) && P.strategyOpen(prog, "oscar", store), "checkout unlocks the paid strategies");
+store.removeItem(P.PREMIUM_KEY);
+assert(!P.isPremium(store), "a negative server check stays locked without a checkout");
+store.setItem("wab-entitlement", JSON.stringify({ checked: true, active: true, exp: Date.now() + 600000 }));
+assert(P.isPremium(store), "a confirmed membership unlocks without the local flag");
+store.removeItem("wab-entitlement");
+delete global.WAB_CONFIG;
 store.removeItem(P.PREMIUM_KEY);
 
 const daily = P.claimDaily(prog, store);

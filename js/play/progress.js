@@ -1,6 +1,7 @@
 /* Career, mastery, daily chips, and local save for Walk Away Baccarat.
-   Play money only. A configured auth server is the paid check. Until that
-   URL is set, a checkout session stored on this device still unlocks play. */
+   Play money only. A completed checkout stored on this device unlocks
+   immediately. A confirmed membership does too. A failed billing check
+   never takes that unlock away. */
 (function (global) {
   "use strict";
 
@@ -193,10 +194,9 @@
 
   function isPremium(store) {
     return withStore(store, function () {
-      if (!authConfigured()) return legacyPremium();
-      var server = serverPremium();
-      if (server === null) return legacyPremium();
-      return server;
+      if (legacyPremium()) return true;
+      if (!authConfigured()) return false;
+      return serverPremium() === true;
     });
   }
 

@@ -121,7 +121,6 @@
       var data = await call("/auth/me", { method: "GET" });
       if (data.status === 401) {
         setToken("");
-        writeEntitlement({ checked: true, active: false, exp: Date.now() + 60000 });
       } else if (data.status === 200) {
         rememberEmail(data.email || "");
         writeEntitlement({
@@ -193,13 +192,9 @@
           plan: data.plan || "",
           exp: Date.now() + 12 * 60 * 60 * 1000
         });
-        return { ok: true, email: data.email, plan: data.plan };
+        return { ok: true, email: data.email, plan: data.plan, premium: true };
       }
-      if (data.status === 200) {
-        writeEntitlement({ checked: true, active: false, exp: Date.now() + 10 * 60 * 1000 });
-        return { ok: true, premium: false };
-      }
-    } catch (e) { /* network */ }
+    } catch (e) { /* network: leave the local checkout flag alone */ }
     return { ok: false, fallback: true };
   }
 

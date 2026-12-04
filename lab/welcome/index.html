@@ -12,7 +12,7 @@
   <meta property="og:image" content="https://walkawaybaccarat.com/assets/og.png">
   <meta name="theme-color" content="#0e2419">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/styles.css?v=nav38">
+  <link rel="stylesheet" href="/css/styles.css?v=nav39">
 </head>
 <body class="page-welcome">
   <header class="site-header">
@@ -37,8 +37,8 @@
       <p class="fine">21+. For education and entertainment. No system beats the house edge. Help: <a href="tel:18004262537">1-800-GAMBLER</a>.</p>
     </article>
   </main>
-  <script src="/js/config.js?v=nav38"></script>
-  <script src="/js/auth.js?v=nav38"></script>
+  <script src="/js/config.js?v=nav39"></script>
+  <script src="/js/auth.js?v=nav39"></script>
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
@@ -54,31 +54,23 @@
       if (missing) missing.hidden = true;
       if (clean.indexOf("cs_") === 0) {
         var status = document.getElementById("checkout-status");
-        function keepLocal() {
-          try {
-            localStorage.setItem("wab-premium", JSON.stringify({
-              sessionId: clean,
-              at: Date.now(),
-              source: "stripe-checkout"
-            }));
-          } catch (e) {}
-        }
+        try {
+          localStorage.setItem("wab-premium", JSON.stringify({
+            sessionId: clean,
+            at: Date.now(),
+            source: "stripe-checkout"
+          }));
+        } catch (e) {}
+        if (status) status.textContent = "You're in. The full table is open on this device.";
+        var left = false;
         function go() {
-          window.setTimeout(function () { window.location.replace("/play/?unlocked=1"); }, 900);
+          if (left) return;
+          left = true;
+          window.location.replace("/play/?unlocked=1");
         }
+        window.setTimeout(go, 600);
         if (window.WabAuth) {
-          WabAuth.confirmCheckout(clean).then(function (result) {
-            if (result && result.ok && result.email) {
-              if (status) status.textContent = "Payment confirmed for " + result.email + ". Sign in with that address to keep the table on your other devices.";
-              go();
-              return;
-            }
-            if (!result || result.fallback) keepLocal();
-            go();
-          }).catch(function () { keepLocal(); go(); });
-        } else {
-          keepLocal();
-          go();
+          WabAuth.confirmCheckout(clean).then(go).catch(go);
         }
       }
     })();
