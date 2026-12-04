@@ -7,7 +7,7 @@ window.WAB_CONFIG = {
   trialCode: "WALK71",
   contactEmail: "hello@walkawaybaccarat.com",
   /* Free demo length. The heads-up fires 50 hands before this, the paywall at the end. */
-  freeHands: 500,
+  freeHands: 1000,
   /* Empty until the Worker is deployed. The demo and the on-device unlock keep working. */
   auth: {
     api: ""

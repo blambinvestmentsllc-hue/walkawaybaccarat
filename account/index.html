@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sign in — Walk Away Baccarat</title>
-  <meta name="description" content="Sign in with a one-time email link. The 500-hand demo does not need an account.">
+  <meta name="description" content="Sign in with a one-time email link. The 1,000-hand demo does not need an account.">
   <meta name="robots" content="noindex">
   <link rel="canonical" href="https://walkawaybaccarat.com/account/">
   <meta name="theme-color" content="#070b09">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/styles.css?v=nav21">
+  <link rel="stylesheet" href="/css/styles.css?v=nav22">
   <style>
     .account-card { max-width: 36rem; }
     .account-card form { display: grid; gap: 0.7rem; margin: 1rem 0; }
@@ -44,7 +44,7 @@
     <article class="wrap welcome-card account-card">
       <p class="kicker">Account</p>
       <h1 id="title">Sign in</h1>
-      <p id="lead">The 500-hand demo does not need an account. A link signs you in, works once, and expires in 15 minutes. Use the email from your Stripe receipt.</p>
+      <p id="lead">The 1,000-hand demo does not need an account. A link signs you in, works once, and expires in 15 minutes. Use the email from your Stripe receipt.</p>
       <form id="form">
         <label>Email
           <input type="email" name="email" required autocomplete="email" placeholder="you@example.com">
@@ -57,10 +57,10 @@
       <p class="fine">21+. Play money. No cash-out. No system beats the house edge.</p>
     </article>
   </main>
-  <script src="/js/config.js?v=nav21"></script>
-  <script src="/js/play/engine.js?v=nav21"></script>
-  <script src="/js/play/progress.js?v=nav21"></script>
-  <script src="/js/auth.js?v=nav21"></script>
+  <script src="/js/config.js?v=nav22"></script>
+  <script src="/js/play/engine.js?v=nav22"></script>
+  <script src="/js/play/progress.js?v=nav22"></script>
+  <script src="/js/auth.js?v=nav22"></script>
   <script>
   (function () {
     var form = document.getElementById("form");
@@ -114,7 +114,7 @@
       say("Sending the link…");
       WabAuth.start(form.email.value).then(function (result) {
         if (result.ok) say("Check that inbox. The link works once and expires in 15 minutes.");
-        else if (result.error === "offline") say("Sign-in is not connected yet. The 500-hand demo still works, and a checkout on this device still unlocks the table.");
+        else if (result.error === "offline") say("Sign-in is not connected yet. The 1,000-hand demo still works, and a checkout on this device still unlocks the table.");
         else if (result.error === "rate") say("Too many links just now. Wait a little, then try the same email.");
         else if (result.error === "email") say("Enter a full email address.");
         else say("That email did not send. Check the address and try again.");

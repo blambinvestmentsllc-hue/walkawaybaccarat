@@ -1,6 +1,6 @@
 # Sign-in worker
 
-This Worker sends the magic link, checks Stripe, and stores paid status plus saved play. The static site keeps working with no Worker: the 500-hand demo needs no account, and a checkout session stored on the device still unlocks the table until `auth.api` in `js/config.js` is set.
+This Worker sends the magic link, checks Stripe, and stores paid status plus saved play. The static site keeps working with no Worker: the 1,000-hand demo needs no account, and a checkout session stored on the device still unlocks the table until `auth.api` in `js/config.js` is set.
 
 Secrets are Worker secrets. Do not put them in this folder or in git.
 

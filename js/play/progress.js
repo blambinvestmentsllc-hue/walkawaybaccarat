@@ -258,7 +258,7 @@
   function freeHands() {
     var cfg = typeof window !== "undefined" ? window.WAB_CONFIG : null;
     var n = cfg && cfg.freeHands;
-    return n || 500;
+    return n || 1000;
   }
 
   function strategyOpen() {

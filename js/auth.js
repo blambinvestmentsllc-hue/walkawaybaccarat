@@ -1,5 +1,5 @@
 /* Sign-in for Walk Away Baccarat.
-   The 500-hand demo does not call this. When auth.api is empty, checkout on
+   The 1,000-hand demo does not call this. When auth.api is empty, checkout on
    this device still unlocks through the existing local flag. */
 (function (global) {
   "use strict";
