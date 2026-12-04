@@ -105,7 +105,15 @@
     badge: function () {
       [523, 784, 1047, 1568].forEach(function (f, i) { tone(f, 0.45, { type: "triangle", gain: 0.14, when: i * 0.12 }); });
     },
-    click: function () { tone(660, 0.04, { type: "square", gain: 0.04 }); }
+    click: function () { tone(660, 0.04, { type: "square", gain: 0.04 }); },
+    clack: function () { noise(0.04, { gain: 0.22, f: 1800, q: 2 }); tone(2400, 0.06, { type: "triangle", gain: 0.14 }); tone(3100, 0.04, { type: "triangle", gain: 0.08, when: 0.03 }); },
+    flip: function () { noise(0.05, { gain: 0.2, f: 2400, q: 1 }); tone(880, 0.05, { type: "square", gain: 0.04 }); },
+    pigfill: function () { tone(520, 0.08, { type: "triangle", gain: 0.08, slide: 740 }); },
+    wheel: function () { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.16, { type: "triangle", gain: 0.12, when: i * 0.09 }); }); },
+    level: function () { [392, 523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.34, { type: "triangle", gain: 0.15, when: i * 0.1 }); }); },
+    nice: function () { sfx.win(); },
+    mega: function () { [392, 523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.32, { type: "sawtooth", gain: 0.07, when: i * 0.07 }); tone(f, 0.32, { type: "triangle", gain: 0.12, when: i * 0.07 }); }); },
+    epic: function () { sfx.mega(); sfx.dragon(); for (var i = 0; i < 12; i++) sfx.chip(0.2 + i * 0.06); }
   };
 
   function startMusic() {

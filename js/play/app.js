@@ -29,6 +29,7 @@
   var nq = [];
   var nTimer = null;
   var shownDaily = false;
+  var lastWinSpot = "";
   var parts = [];
   var raf = 0;
   var fx = document.getElementById("fx");
@@ -290,6 +291,7 @@
       var spot = document.querySelector('[data-spot="' + k + '"]');
       if (!spot) return;
       spot.classList.toggle("on", bets[k] > 0);
+      spot.classList.toggle("flame", lastWinSpot === k && session && session.winStreak >= 2);
       var stack = spot.querySelector(".stack");
       if (stack) stack.innerHTML = stackHtml(bets[k]);
     });
@@ -395,6 +397,7 @@
       }
     }
     $("sysBtn").textContent = E.systemDef(systemId).name;
+    renderMeters();
     var walk = $("walkBtn");
     var hot = session && session.goalHit && profit() > 0;
     walk.textContent = hot ? "Walk Away" : "Leave";
@@ -474,8 +477,9 @@
       return;
     }
     bets[spot] = nextSpot;
-    A.sfx.chip();
-    A.buzz(8);
+    A.sfx.clack();
+    A.buzz([10, 16, 10]);
+    feedPig(chip);
     var spotEl = document.querySelector('[data-spot="' + spot + '"]');
     if (origin && spotEl && !reduced) {
       var a = origin.getBoundingClientRect();
@@ -573,6 +577,8 @@
     await wait((hideLast ? hand.deal.length - 1 : hand.deal.length) * (opt.fast ? 50 : 130) + (opt.fast ? 160 : 380));
     if (phase === "dead") return null;
     document.querySelectorAll("#felt .card").forEach(function (c) { c.classList.add("up"); });
+    A.sfx.flip();
+    A.buzz(12);
     await wait(opt.fast ? 120 : 280);
     if (hideLast) {
       var lastDeal = hand.deal[hand.deal.length - 1];
@@ -607,8 +613,8 @@
     var mainSide = bets.banker > bets.player ? "banker" : bets.player > 0 ? "player" : (bets.banker ? "banker" : null);
     if (mainSide) {
       var oc = E.mainOutcome(hand, mainSide);
-      if (oc === "win") { session.winStreak += 1; session.loseStreak = 0; }
-      else if (oc === "lose") { session.loseStreak += 1; session.winStreak = 0; }
+      if (oc === "win") { session.winStreak += 1; session.loseStreak = 0; lastWinSpot = mainSide; }
+      else if (oc === "lose") { session.loseStreak += 1; session.winStreak = 0; lastWinSpot = ""; }
       if (session.winStreak > p.stats.streakBest) p.stats.streakBest = session.winStreak;
     }
     session.hands += 1;
@@ -632,28 +638,19 @@
     if (hand.natural && pay.net > 0) ach = ach.concat(P.bump(p, "naturals"));
     noteAch(ach);
 
-    var big = (bets.dragon && hand.dragon) || (bets.panda && hand.panda) || pay.net >= casino.unit * 8;
-    if (big) {
-      var title = hand.dragon && bets.dragon ? "DRAGON 7" : hand.panda && bets.panda ? "PANDA 8" : "BIG WIN";
-      floater(title);
-      shake();
-      chipRain();
-      burst(window.innerWidth / 2, window.innerHeight * 0.36, 80, hand.dragon ? "dragon" : "win");
-      if (hand.dragon && bets.dragon) A.sfx.dragon();
-      else A.sfx.big();
-      A.buzz([18, 30, 18, 40]);
-    } else if (pay.net > 0) {
-      A.sfx.win();
-      var rect = $("bankFig").getBoundingClientRect();
-      burst(rect.left + rect.width / 2, rect.top, 18, "win");
-      A.buzz(12);
-    } else if (pay.net < 0) A.sfx.lose();
+    var lucky = maybeLucky(hand);
+    var bonus = streakBonus(pay.net);
+    if (bonus) {
+      bank += bonus;
+      bankAfter += bonus;
+    }
+    celebrate(hand, pay.net, bonus, lucky);
 
     var line = outcomeLine(hand, pay.net);
     if (line) narrate(line);
     if (session.winStreak === 3 || session.winStreak === 5 || session.winStreak === 8) narrate("streak-" + session.winStreak);
     if (systemId === "martingale" && session.loseStreak >= 4) narrate("martingale-heat");
-    if (grew.levelUp) narrate("level-up");
+    if (grew.levelUp) showLevelUp(grew);
 
     if (hand.natural && pay.net > 0) completeDaily("natural");
     if ((hand.dragon && bets.dragon) || (hand.panda && bets.panda)) completeDaily("side");
@@ -1203,7 +1200,7 @@
   }
   function openHelp() {
     openModal(
-      '<h2>How a hand works</h2><p>Tap a chip, then a box. Deal. Player pays 1 to 1. Banker pays 0.95 to 1, the 5% commission. Tie pays 8 to 1. Dragon 7 pays 40 to 1. Panda 8 pays 25 to 1.</p><p>Free play is the default. A book strategy is optional, and the badges are for following it. Leave at the goal.</p><p class="fine">Play money. No cash-out. 21+. <a href="tel:18004262537">1-800-GAMBLER</a></p><div class="row"><button class="deal" type="button" data-act="close">Back to the table</button></div>'
+      '<h2>How a hand works</h2><p>Tap a chip, then a box. Deal. Player pays 1 to 1. Banker pays 0.95 to 1, the 5% commission. Tie pays 8 to 1. Dragon 7 pays 40 to 1. Panda 8 pays 25 to 1.</p><p>The pig, the wheel, lucky cards, and streak chips are extra play money. They do not change the baccarat odds.</p><p>Free play is the default. A book strategy is optional, and the badges are for following it. Leave at the goal.</p><p class="fine">Play money. No cash-out. 21+. <a href="tel:18004262537">1-800-GAMBLER</a></p><div class="row"><button class="deal" type="button" data-act="close">Back to the table</button></div>'
     );
   }
   function show(name) {
@@ -1454,6 +1451,11 @@
     $("drawer").addEventListener("click", function (e) { if (e.target === $("drawer")) closeDrawer(); });
     $("moreBtn").onclick = openMenu;
     $("helpBtn").onclick = openHelp;
+    $("wheelBtn").onclick = function () { A.unlock(); openWheel(); };
+    $("pigMeter").onclick = function () {
+      if ((p.pigPot || 0) >= pigTarget()) openPigBonus();
+      else toast("The pig fills with every bet.");
+    };
     $("clearBtn").onclick = clearBets;
     $("autoBtn").onclick = function () {
       A.unlock();
@@ -1558,6 +1560,14 @@
     show("table");
     bets = E.emptyBets();
     bets.banker = casino.unit;
+    if (name === "table") {
+      p.pigPot = Math.round(pigTarget() * 0.62);
+      p.xp = 36;
+      session.winStreak = 3;
+      lastWinSpot = "banker";
+      renderMeters();
+      paintHand(fixedHand(["9", "8", "K", "7", "2"]), { face: true, totals: true });
+    }
     renderBets();
     if (name === "deal") {
       var hand = fixedHand(["9", "8", "K", "7", "2"]);
@@ -1585,25 +1595,236 @@
       squeezeEl.innerHTML = squeezeMarkup(card, 0.46) + "<p>Squeeze it. Slowly.</p>";
       return;
     }
+    if (name === "pig") { openPigBonus(); return; }
+    if (name === "level") { showLevelUp({ level: 4, to: 4 }); return; }
+    if (name === "wheel") { openWheel(); return; }
     if (name === "win") {
       var dragon = fixedHand(["4", "K", "K", "K", "2", "7"]);
       paintHand(dragon, { face: true, totals: true });
       $("bHand").classList.add("win");
-      $("result").hidden = false;
-      $("result").textContent = "Dragon 7";
       bets.dragon = 5;
+      session.winStreak = 4;
+      lastWinSpot = "banker";
       renderBets();
-      floater("DRAGON 7");
-      chipRain();
-      burst(window.innerWidth / 2, window.innerHeight * 0.34, 90, "dragon");
-      shake();
+      celebrate(dragon, 209.5, 15, 0);
       $("bubble").hidden = false;
       $("bubble").textContent = L.text("dragon");
     }
   }
 
+  function pigTarget() {
+    return Math.max(40, (casino ? casino.unit : 10) * 8);
+  }
+  function renderMeters() {
+    var pot = p.pigPot || 0;
+    var fill = Math.max(0, Math.min(1, pot / pigTarget()));
+    var bar = $("pigFill");
+    if (bar) bar.style.width = (fill * 100) + "%";
+    var info = P.levelInfo(p.xp);
+    var xp = $("xpFill");
+    if (xp) xp.style.width = (info.next ? (info.into / info.next) * 100 : 100) + "%";
+    var lab = $("xpLabel");
+    if (lab) lab.textContent = String(info.level);
+    var wheel = $("wheelBtn");
+    if (wheel) wheel.classList.toggle("ready", canSpin());
+  }
+  function feedPig(amount) {
+    if (!amount || !p) return;
+    p.pigPot = (p.pigPot || 0) + amount;
+    A.sfx.pigfill();
+    renderMeters();
+    if (p.pigPot >= pigTarget()) {
+      p.pigPot = 0;
+      p.pigPopped = (p.pigPopped || 0) + 1;
+      renderMeters();
+      openPigBonus();
+    }
+    P.save(p);
+  }
+  function winTier(net, hand) {
+    if (!(net > 0)) return "";
+    var unit = casino ? casino.unit : 10;
+    if ((hand && hand.dragon && bets.dragon) || net >= unit * 40) return "epic";
+    if ((hand && hand.panda && bets.panda) || net >= unit * 15) return "mega";
+    if (net >= unit * 5) return "big";
+    return "nice";
+  }
+  function tierWord(tier) {
+    return { nice: "Nice win", big: "Big win", mega: "Mega win", epic: "Epic win" }[tier] || "";
+  }
+  function countUp(el, to, ms) {
+    if (!el) return;
+    var start = performance.now();
+    function frame(now) {
+      var t = Math.min(1, (now - start) / ms);
+      el.textContent = "+" + E.money(to * (0.2 + 0.8 * t));
+      if (t < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  function celebrate(hand, net, bonus, lucky) {
+    var tier = winTier(net, hand);
+    var result = $("result");
+    result.hidden = false;
+    result.className = "result" + (tier ? " tier-" + tier : "");
+    var who = hand.res === "B" ? "Banker" : hand.res === "P" ? "Player" : "Tie";
+    var extra = hand.dragon ? " Dragon 7" : hand.panda ? " Panda 8" : hand.natural ? " Natural" : "";
+    var tail = net > 0 ? " ★ You win ★" : net < 0 ? " ★ You lose ★" : " ★ Push ★";
+    var word = tierWord(tier);
+    result.innerHTML = "<b>" + esc(who + extra + tail) + "</b>" +
+      (word ? "<span class='tier'>" + esc(word) + "</span>" : "") +
+      (net > 0 ? "<span class='count' id='winCount'></span>" : "") +
+      (bonus ? "<span class='tier'>Streak bonus " + esc(E.money(bonus)) + "</span>" : "") +
+      (lucky ? "<span class='tier'>Lucky card " + esc(E.money(lucky)) + "</span>" : "");
+    if (net > 0) countUp($("winCount"), net, tier === "epic" || tier === "mega" ? 1200 : 700);
+    var n = tier === "epic" ? 110 : tier === "mega" ? 80 : tier === "big" ? 48 : tier === "nice" ? 22 : 0;
+    if (n) {
+      burst(window.innerWidth / 2, window.innerHeight * 0.34, n, hand && hand.dragon ? "dragon" : "win");
+      if (tier === "big" || tier === "mega" || tier === "epic") {
+        chipRain();
+        shake();
+      }
+      if (tier === "epic") A.sfx.epic();
+      else if (tier === "mega") A.sfx.mega();
+      else if (tier === "big") A.sfx.big();
+      else A.sfx.nice();
+      A.buzz(tier === "epic" || tier === "mega" ? [20, 30, 20, 40, 20] : 16);
+    } else if (net < 0) A.sfx.lose();
+  }
+  function streakBonus(net) {
+    if (!(net > 0) || !session || session.winStreak < 2) return 0;
+    var cap = P.isPremium() ? 5 : 2;
+    var steps = Math.min(session.winStreak, cap) - 1;
+    var extra = Math.round((casino.unit * steps) / 2);
+    return extra > 0 ? extra : 0;
+  }
+  function maybeLucky(hand) {
+    if (!hand || !hand.deal || Math.random() > 0.1) return 0;
+    var cards = document.querySelectorAll("#felt .card");
+    if (cards.length) cards[cards.length - 1].classList.add("gold");
+    var gift = casino.unit;
+    bank += gift;
+    A.sfx.dragon();
+    A.buzz([12, 24, 12]);
+    return gift;
+  }
+  var PIG_PRIZES = [20, 50, 100];
+  function openPigBonus() {
+    var box = $("juice");
+    if (!box) return;
+    $("pigMeter").classList.add("pop");
+    A.sfx.pop();
+    A.buzz([30, 40, 30, 50]);
+    shake();
+    box.hidden = false;
+    box.innerHTML = '<div><h2>The pig popped</h2><p>Pick one. Play-money chips, on the house.</p><div class="pigs">' +
+      [0, 1, 2].map(function (i) { return '<button type="button" data-pig="' + i + '">Pig</button>'; }).join("") +
+      '</div></div>';
+    box.onclick = function (e) {
+      var b = e.target.closest("[data-pig]");
+      if (!b || b.disabled) return;
+      var prize = PIG_PRIZES[+b.dataset.pig % PIG_PRIZES.length];
+      if (session) { bank += prize; startBank += prize; }
+      else p.wallet += prize;
+      A.sfx.epic();
+      chipRain();
+      box.innerHTML = '<div><h2>+' + esc(E.money(prize)) + '</h2><p>Play money. The hand odds did not change.</p><button class="deal" type="button" id="juiceClose">Back to the table</button></div>';
+      $("juiceClose").onclick = closeJuice;
+      render();
+      P.save(p);
+    };
+  }
+  function closeJuice() {
+    var box = $("juice");
+    if (box) { box.hidden = true; box.innerHTML = ""; }
+  }
+  var WHEEL = [10, 25, 50, 5, 100, 15, 40, 250];
+  function canSpin() {
+    if (!p) return false;
+    if (P.isPremium()) return p.wheelDate !== P.todayKey();
+    return !p.demoWheelUsed;
+  }
+  function openWheel() {
+    var box = $("juice");
+    if (!box) return;
+    if (!canSpin()) {
+      if (!P.isPremium()) openPaywall("wheel");
+      else toast("The wheel is back tomorrow.");
+      return;
+    }
+    box.hidden = false;
+    var streak = p.loginStreak || 1;
+    box.innerHTML = '<div><h2>Daily wheel</h2><p>' + (P.isPremium() ? ("Login streak · day " + streak) : "One free spin in the demo") + '</p><div class="pointer"></div><div class="wheel" id="wheelDisc"></div><button class="deal" type="button" id="spinBtn">Spin</button></div>';
+    $("spinBtn").onclick = function () {
+      if (!canSpin()) return;
+      var idx = Math.floor(Math.random() * WHEEL.length);
+      var prize = WHEEL[idx];
+      var disc = $("wheelDisc");
+      if (disc) disc.style.transform = "rotate(" + (1440 + idx * 45) + "deg)";
+      A.sfx.wheel();
+      A.buzz([8, 20, 8, 20, 8, 30]);
+      if (P.isPremium()) p.wheelDate = P.todayKey();
+      else p.demoWheelUsed = true;
+      setTimeout(function () {
+        if (session) { bank += prize; startBank += prize; }
+        else p.wallet += prize;
+        var extra = 0;
+        if (P.isPremium() && streak > 1) {
+          extra = Math.min(100, streak * 10);
+          if (session) { bank += extra; startBank += extra; }
+          else p.wallet += extra;
+        }
+        box.innerHTML = '<div><h2>+' + esc(E.money(prize + extra)) + '</h2><p>' +
+          (P.isPremium() ? "Come back tomorrow." : "The daily wheel and the login streak unlock with the full game.") +
+          '</p><button class="deal" type="button" id="juiceClose">Back to the table</button></div>';
+        $("juiceClose").onclick = closeJuice;
+        render();
+        P.save(p);
+      }, reduced ? 20 : 2500);
+    };
+  }
+  var UNLOCKS = [
+    { level: 2, kind: "chips", id: "sunset", name: "Sunset chips" },
+    { level: 3, kind: "back", id: "goldcrest", name: "Gold crest cards" },
+    { level: 4, kind: "felt", id: "boardwalk", name: "Boardwalk felt" },
+    { level: 5, kind: "chips", id: "ivory", name: "Ivory chips" },
+    { level: 6, kind: "back", id: "jade", name: "Jade cards" },
+    { level: 8, kind: "felt", id: "marina", name: "Marina felt" }
+  ];
+  function showLevelUp(grew) {
+    narrate("level-up");
+    A.sfx.level();
+    A.buzz([20, 30, 20, 40]);
+    var lvl = grew.to || grew.level;
+    var reward = null;
+    UNLOCKS.forEach(function (u) { if (u.level === lvl) reward = u; });
+    var box = $("juice");
+    if (!box) return;
+    var paid = P.isPremium();
+    if (reward && paid) p.cosmetics[reward.kind] = reward.id;
+    box.hidden = false;
+    box.innerHTML = '<div><h2>Level ' + lvl + '</h2><p>' +
+      (reward ? esc(reward.name) + (paid ? " is on the table." : " unlocks with the full game.") : "The felt gets louder from here.") +
+      '</p><button class="deal" type="button" id="juiceClose">' + (reward && !paid ? "See the full game" : "Keep playing") + '</button></div>';
+    $("juiceClose").onclick = function () {
+      closeJuice();
+      if (reward && !paid) openPaywall("level");
+    };
+    P.save(p);
+  }
+  function noteLogin() {
+    var today = P.todayKey();
+    if (p.lastLogin === today) return;
+    var y = new Date();
+    y.setDate(y.getDate() - 1);
+    p.loginStreak = p.lastLogin === P.todayKey(y) ? (p.loginStreak || 1) + 1 : 1;
+    p.lastLogin = today;
+    P.save(p);
+  }
+
   function boot() {
     p = P.load();
+    noteLogin();
     if (!p.daily.verified) p.daily.verified = 0;
     systemId = p.lastSystem || "free";
     if (!P.strategyOpen(p, systemId)) systemId = "free";

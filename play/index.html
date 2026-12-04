@@ -35,6 +35,17 @@
         <button class="icon buck" id="cashBtn" type="button" aria-label="Bankroll">$</button>
       </div>
     </header>
+    <div class="meters" id="meters">
+      <button class="pigmeter" id="pigMeter" type="button" aria-label="Piggy bank">
+        <i id="pigFill"></i>
+        <span class="pigface" aria-hidden="true"></span>
+      </button>
+      <div class="xpwrap">
+        <div class="xpbar" id="xpBar"><i id="xpFill"></i></div>
+        <b id="xpLabel">1</b>
+      </div>
+      <button class="wheelbtn" id="wheelBtn" type="button" aria-label="Daily wheel"></button>
+    </div>
 
     <div id="bubble" class="bubble" hidden></div>
     <div id="banner" class="banner" hidden></div>
@@ -144,6 +155,7 @@
   <div id="modal" class="modal" hidden></div>
   <div id="squeeze" class="squeeze" hidden></div>
   <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="juice" class="juice" hidden></div>
   <div id="toast" class="toast" hidden></div>
 
   <script src="/js/config.js"></script>

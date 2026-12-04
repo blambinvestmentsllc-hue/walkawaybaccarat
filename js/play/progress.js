@@ -91,6 +91,11 @@
       lastSystem: "free",
       demoHands: 0,
       demoWarned: false,
+      pigPot: 0,
+      demoWheelUsed: false,
+      loginStreak: 1,
+      lastLogin: "",
+      wheelDate: "",
       history: [],
       live: null
     };
