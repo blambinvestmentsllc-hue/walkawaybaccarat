@@ -284,7 +284,7 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
 .alertfx.walk .alertbox{border-color:var(--good)} .alertfx.walk h2{color:var(--good)}
 /* fx */
 #fx{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:50}
-.beast{position:fixed; inset:0; z-index:80; display:grid; place-items:center; align-content:center; overflow:hidden; cursor:pointer; animation:beastHold 2.2s ease forwards}
+.beast{position:fixed; inset:0; z-index:80; display:grid; place-items:center; align-content:center; overflow:hidden; cursor:pointer; animation:beastHold 2.6s ease forwards}
 .beast.dragon{background:rgba(18,4,2,.72)}
 .beast.panda{background:rgba(4,16,8,.66)}
 .beast .flash{position:absolute; inset:0; pointer-events:none; opacity:0}
@@ -305,7 +305,7 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
 @keyframes impactFlash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
 @keyframes shockwave{0%{transform:scale(.4); opacity:.95}100%{transform:scale(16); opacity:0}}
 @keyframes leafFall{0%{transform:translateY(-10vh) rotate(0deg); opacity:0}12%{opacity:1}100%{transform:translateY(100vh) rotate(240deg); opacity:.15}}
-@keyframes beastHold{0%{opacity:0}6%{opacity:1}86%{opacity:1}100%{opacity:0}}
+@keyframes beastHold{0%{opacity:0}5%{opacity:1}88%{opacity:1}100%{opacity:0}}
 @keyframes beastFade{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
 .mini.pay-out{animation:chipOut .5s ease forwards}
 .mini.pay-in{animation:chipIn .5s ease both}
@@ -631,11 +631,11 @@ header{gap:2px; min-height:0}
 <div class="alertfx" id="alertfx" hidden role="alertdialog" aria-modal="true" aria-labelledby="alertT"><div class="alertbox"><h2 id="alertT"></h2><div class="nightsum" id="alertSum"></div><p id="alertP"></p><p id="alertR"></p><div class="btnrow" id="alertB"></div></div></div>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 
-<script src="/js/config.js?v=nav32"></script>
-<script src="/js/play/engine.js?v=nav32"></script>
-<script src="/js/play/progress.js?v=nav32"></script>
-<script src="/js/auth.js?v=nav32"></script>
-<script src="/js/stick.js?v=nav32"></script>
+<script src="/js/config.js?v=nav33"></script>
+<script src="/js/play/engine.js?v=nav33"></script>
+<script src="/js/play/progress.js?v=nav33"></script>
+<script src="/js/auth.js?v=nav33"></script>
+<script src="/js/stick.js?v=nav33"></script>
 <script>
 (function(){
   const dailyMode = /(?:\?|&)daily=1(?:&|$)/.test(location.search);
@@ -690,13 +690,32 @@ header{gap:2px; min-height:0}
     stingDragon:()=>{ tone(82,.42,{type:'sawtooth',gain:.22,slide:48}); noise(.28,{gain:.35,f:420,f2:1400,q:1.2}); tone(196,.18,{type:'square',gain:.08,when:.04}); tone(392,.22,{type:'triangle',gain:.12,when:.12}); },
     stingPanda:()=>{ [392,494,587,784].forEach((f,i)=>tone(f,.2,{type:'triangle',gain:.16,when:i*.05})); }
   };
+  const voiceBank={};
+  let beastVoice=null, beastVoiceTimer=null;
+  function stopBeastVoice(){
+    if(beastVoiceTimer){ clearTimeout(beastVoiceTimer); beastVoiceTimer=null; }
+    if(!beastVoice) return;
+    try{ beastVoice.pause(); }catch(e){}
+    try{ beastVoice.currentTime=0; }catch(e){}
+    beastVoice=null;
+  }
   function voiceClip(file){
+    stopBeastVoice();
     if(!soundOn) return;
     try{
-      const clip=new Audio('/assets/audio/'+file);
-      clip.preload='auto';
+      const clip=voiceBank[file] || new Audio('/assets/audio/'+file);
+      voiceBank[file]=clip;
+      clip.currentTime=0;
+      clip.volume=reduced?1:0;
+      beastVoice=clip;
       const played=clip.play();
       if(played&&played.catch) played.catch(function(){});
+      if(reduced) return;
+      beastVoiceTimer=setTimeout(function(){
+        beastVoiceTimer=null;
+        if(beastVoice!==clip || !document.querySelector('.beast')) return;
+        try{ clip.currentTime=0; clip.volume=1; }catch(e){}
+      }, 620);
     }catch(e){}
   }
   function setSound(){ $('soundBtn').setAttribute('aria-label',soundOn?'Sound on':'Sound off'); $('w1').toggleAttribute('hidden',!soundOn); $('w2').toggleAttribute('hidden',!soundOn); $('mute').toggleAttribute('hidden',soundOn); }
@@ -725,14 +744,15 @@ header{gap:2px; min-height:0}
   function pigWrong(){}
 
   let beastTimer=null, beastDone=null;
-  function dismissBeast(){
+  function dismissBeast(skip){
     clearTimeout(beastTimer);
+    if(skip) stopBeastVoice();
     const el=document.querySelector('.beast'); if(el) el.remove();
     const done=beastDone; beastDone=null;
     if(done) done();
   }
   function showBeast(kind, amount, onDone){
-    dismissBeast();
+    dismissBeast(true);
     beastDone=onDone||null;
     const dragon=kind==='dragon';
     const o=document.createElement('div');
@@ -745,16 +765,16 @@ header{gap:2px; min-height:0}
     }
     extra+='<img class="critter" alt="" src="/assets/img/fx/'+(dragon?'dragon7':'panda8')+'.webp">';
     o.innerHTML=extra+'<p class="beast-title">'+(dragon?'DRAGON 7!':'PANDA 8!')+'</p>'+(amount?'<p class="beast-pay">PAYS '+money(amount)+'</p>':'');
-    o.addEventListener('click', function(ev){ ev.stopPropagation(); dismissBeast(); });
+    o.addEventListener('click', function(ev){ ev.stopPropagation(); dismissBeast(true); });
     document.body.appendChild(o);
-    if(dragon){ SFX.stingDragon(); voiceClip('dragon7.mp3'); }
-    else { SFX.stingPanda(); voiceClip('panda8.mp3'); }
+    if(dragon) SFX.stingDragon(); else SFX.stingPanda();
+    voiceClip(dragon?'dragon7.mp3':'panda8.mp3');
     if(!reduced){
       setTimeout(function(){ if(document.body.contains(o)) shakeScreen(); }, dragon?680:520);
       if(dragon) setTimeout(function(){ if(document.body.contains(o)) burst(innerWidth*.72, innerHeight*.42, 36, 'fire'); }, 720);
       else setTimeout(function(){ if(document.body.contains(o)) burst(innerWidth/2, innerHeight*.4, 28, 'jade'); }, 560);
     }
-    beastTimer=setTimeout(dismissBeast, reduced?1500:2200);
+    beastTimer=setTimeout(function(){ dismissBeast(false); }, reduced?1500:2600);
   }
   function dragonParty(amount){ showBeast('dragon', amount); }
   function pandaParty(amount){ showBeast('panda', amount); }
@@ -1326,7 +1346,7 @@ header{gap:2px; min-height:0}
 
   /* ---------- deal + grade ---------- */
   document.addEventListener('pointerdown', function(){
-    if(document.querySelector('.beast')){ dismissBeast(); return; }
+    if(document.querySelector('.beast')){ dismissBeast(true); return; }
     if(skipSettle) skipSettle();
   }, true);
   $('dealBtn').onclick=()=>{
@@ -1484,6 +1504,11 @@ header{gap:2px; min-height:0}
   paintTripChip();
   requestAnimationFrame(function(){
     ['/assets/img/fx/dragon7.webp','/assets/img/fx/panda8.webp'].forEach(function(src){ const img=new Image(); img.src=src; });
+    ['dragon7.mp3','panda8.mp3'].forEach(function(file){
+      const clip=new Audio('/assets/audio/'+file);
+      clip.preload='auto';
+      voiceBank[file]=clip;
+    });
   });
   if(dailyMode && window.WabStick){
     const date=WabStick.chicagoDate();
