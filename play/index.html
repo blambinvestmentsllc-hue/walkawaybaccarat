@@ -15,7 +15,25 @@ html,body{min-height:100%; overflow-x:hidden; overflow-y:auto}
 .demopill{margin:2px 0 0; font:600 12px var(--f-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--gold)}
 .legal{margin:0; padding:0 10px 6px; text-align:center; font-size:11px; line-height:1.35; color:var(--muted)}
 .legal a{color:var(--gold)}
-.tabs{display:flex; gap:6px; overflow-x:auto; padding:6px 0; scrollbar-width:none; -webkit-overflow-scrolling:touch; position:sticky; top:72px; z-index:8; background:#2f6b3a}
+.stratrow{display:flex; align-items:center; gap:8px}
+.picker{position:relative; flex:1; min-width:0}
+.picker > button{width:100%; text-align:left; border:1.5px solid var(--gold); background:rgba(0,0,0,.25); color:var(--gold-hi); border-radius:999px; padding:6px 12px; font:600 14px var(--f-body); cursor:pointer}
+.picker ul{position:absolute; z-index:20; left:0; right:0; top:calc(100% + 4px); margin:0; padding:6px; list-style:none; background:#173a20; border:2px solid var(--gold); border-radius:12px; max-height:240px; overflow:auto}
+.picker li{padding:8px 10px; border-radius:8px; color:var(--ink); font-weight:600}
+.picker li.lock{opacity:.7}
+.picker li:hover,.picker li:focus{background:rgba(240,215,140,.15)}
+.trophybtn{flex:none; border:1.5px solid var(--gold); background:var(--gold); color:var(--gold-ink); border-radius:999px; padding:6px 10px; font:700 13px var(--f-body); cursor:pointer}
+.medals{display:flex; align-items:center; gap:8px; min-height:28px}
+.medal{width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font:700 11px var(--f-display); border:1px solid rgba(203,185,138,.45); color:var(--muted); background:rgba(0,0,0,.25)}
+.medal.on.bronze{background:#a8642f; color:#fff; border-color:#f3d0ae}
+.medal.on.silver{background:#d5dde4; color:#222}
+.medal.on.gold{background:#e0b44a; color:#3a2a08}
+.medal.on.master{background:#6a48b8; color:#fff}
+.medal.next{background:conic-gradient(#e8b54f calc(var(--p,0) * 1turn), rgba(255,255,255,.12) 0); color:var(--gold-hi)}
+.medalcap{font:600 11px var(--f-mono); color:var(--muted); margin-left:auto}
+.mile{position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:35; background:#1c1408; color:#efe2b8; border:1px solid #cbb98a; border-radius:999px; padding:7px 12px; font-size:13px; max-width:90vw}
+.seal{animation:sealpop .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes sealpop{from{transform:scale(.2) rotate(-14deg); opacity:0} to{transform:none; opacity:1}}
 .slidedown{display:grid; gap:8px; padding:8px 10px 10px; border:2px solid var(--gold); border-radius:12px; background:rgba(10,30,14,.96)}
 .slidedown[hidden]{display:none !important}
 .slidedown a{color:var(--gold-hi); margin-right:12px; font-weight:600}
@@ -25,8 +43,14 @@ html,body{min-height:100%; overflow-x:hidden; overflow-y:auto}
 .tabs button.lock{opacity:.55}
 .blurb{margin:0; padding:0 4px; text-align:center; font-size:12.5px; line-height:1.3; color:var(--muted)}
 .blurb[hidden]{display:none !important}
-.trow{display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid rgba(203,185,138,.25)}
-.trow b{font:600 14px var(--f-body)}
+.trophygrid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.tcard{background:rgba(0,0,0,.25); border-radius:12px; padding:8px; display:grid; gap:6px}
+.tcard b{font:600 13px var(--f-body)}
+@media (max-height:700px){
+  .blurb{display:none !important}
+  .medal{width:22px; height:22px}
+  .picker > button,.trophybtn{padding:4px 10px; font-size:13px}
+}
 .mini-seal{display:inline-grid; place-items:center; width:22px; height:22px; margin-left:4px; border-radius:50%; border:1px solid var(--gold); color:var(--muted); font:700 11px var(--f-display)}
 .mini-seal.on.bronze{background:#a8642f; color:#fff}
 .mini-seal.on.silver{background:#d5dde4; color:#222}
@@ -273,7 +297,7 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
   .legal{padding-bottom:2px}
 }
 .table{padding-top:calc(max(env(safe-area-inset-top), 0px) + 72px)}
-.tabs{top:calc(max(env(safe-area-inset-top), 0px) + 72px)}
+.picker ul{top:auto}
 .toprow{min-height:64px; overflow:visible}
 </style>
 </head>
@@ -313,7 +337,14 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
     </div>
   </div>
 
-  <nav class="tabs" id="tabs" aria-label="Strategies"></nav>
+  <div class="stratrow">
+    <div class="picker" id="picker">
+      <button type="button" id="pickerBtn" aria-haspopup="listbox" aria-expanded="false">Strategy: Free play</button>
+      <ul id="pickerList" role="listbox" hidden></ul>
+    </div>
+    <button class="trophybtn" id="trophyBtn" type="button">Trophies</button>
+  </div>
+  <div class="medals" id="medals" aria-label="Badges"></div>
   <p class="blurb" id="blurb" hidden></p>
   <div id="banner"></div>
 
@@ -363,13 +394,14 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
   <p class="legal">Play money. No cash-out. <strong>21+</strong>. If it stops being fun, stop. <a href="tel:18004262537">1-800-GAMBLER</a></p>
 </main>
 
+<div class="mile" id="mile" hidden></div>
 <div class="badgefx" id="badgefx" hidden></div>
 <div class="alertfx" id="alertfx" hidden role="alertdialog" aria-modal="true" aria-labelledby="alertT"><div class="alertbox"><h2 id="alertT"></h2><p id="alertP"></p><div class="btnrow" id="alertB"></div></div></div>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 
-<script src="/js/config.js?v=nav10"></script>
-<script src="/js/play/engine.js?v=nav10"></script>
-<script src="/js/play/progress.js?v=nav10"></script>
+<script src="/js/config.js?v=nav11"></script>
+<script src="/js/play/engine.js?v=nav11"></script>
+<script src="/js/play/progress.js?v=nav11"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -464,7 +496,7 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
 
 
   /* Play-money demo, paywall, and an optional book strategy. Nothing here tells you what to bet. */
-  let prog=null, systemId='free', sys=null, stratFlags=null, stratClean=true;
+  let prog=null, systemId='free', sys=null, stratFlags=null, stratClean=true, stratHands=0;
   const CTX={unit:10,step:5,max:100};
   const TABS=[
     {id:'free', label:'Free play'},
@@ -478,14 +510,16 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
   ];
   function bootProgress(){
     prog = window.WabProgress ? WabProgress.load() : {demoHands:0, demoWarned:false, mastery:{}};
-    const hash=(location.hash||'').replace('#','');
+    const q=new URLSearchParams(location.search);
+    const asked=q.get('s')||'';
     try{ systemId=localStorage.getItem('wab-system')||'free'; }catch(e){ systemId='free'; }
-    if(TABS.some(t=>t.id===hash)) systemId=hash;
+    if(TABS.some(t=>t.id===asked)) systemId=asked;
     if(!window.WabEngine || !window.WabProgress || (systemId!=='free' && !WabProgress.strategyOpen(prog, systemId))) systemId='free';
     sys = window.WabEngine ? WabEngine.initialState(systemId, CTX) : null;
     stratFlags = window.WabEngine ? WabEngine.freshFlags() : null;
     stratClean = true;
-    renderTabs();
+    renderPicker();
+    renderMedals();
     renderBlurb();
   }
   function premium(){ return !!(window.WabProgress && WabProgress.isPremium()); }
@@ -513,15 +547,50 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
     if(!window.WabEngine) return [{id:'free', name:'Free play'}];
     return WabEngine.SYSTEMS.map(s=>({id:s.id, name:s.name}));
   }
-  function renderTabs(){
-    const nav=$('tabs');
-    if(!nav) return;
-    nav.innerHTML=TABS.map(function(t){
-      const open=t.id==='free' || (window.WabProgress && WabProgress.strategyOpen(prog, t.id));
-      return '<button type="button" data-tab="'+t.id+'" class="'+(t.id===systemId?'on':'')+(open?'':' lock')+'" aria-pressed="'+(t.id===systemId?'true':'false')+'">'+t.label+'</button>';
+  function tabOpen(id){ return id==='free' || !!(window.WabProgress && WabProgress.strategyOpen(prog, id)); }
+  function renderPicker(){
+    const btn=$('pickerBtn'), list=$('pickerList');
+    if(!btn || !list) return;
+    const cur=TABS.filter(function(t){ return t.id===systemId; })[0] || TABS[0];
+    btn.textContent='Strategy: '+cur.label+' ▾';
+    list.innerHTML=TABS.map(function(t){
+      const open=tabOpen(t.id);
+      return '<li role="option" data-id="'+t.id+'" class="'+(open?'':'lock')+'">'+(open?'':'🔒 ')+t.label+'</li>';
     }).join('');
-    const on=nav.querySelector('.on');
-    if(on && on.scrollIntoView) on.scrollIntoView({inline:'center', block:'nearest'});
+  }
+  function medalState(id){
+    const m=(prog && prog.mastery && prog.mastery[id]) || {sessions:0, walks:0, quiz:false, challenge:false, tiers:{}};
+    const owned=m.tiers||{};
+    let next=null, frac=0, goal='';
+    if(!owned.bronze){ next='bronze'; frac=Math.min(1,(m.sessions||0)/5); goal=(m.sessions||0)+' of 5 nights'; }
+    else if(!owned.silver){ next='silver'; frac=Math.min(1,(m.walks||0)/3); goal=(m.walks||0)+' of 3 walks'; }
+    else if(!owned.gold){ next='gold'; frac=Math.min(1,(m.sessions||0)/10); goal=(m.sessions||0)+' of 10 nights'; }
+    else if(!owned.master){ next='master'; frac=m.challenge?1:0; goal=m.challenge?'Challenge done':'Master challenge'; }
+    return {owned:owned, next:next, frac:frac, goal:goal};
+  }
+  function renderMedals(){
+    const box=$('medals');
+    if(!box) return;
+    if(systemId==='free'){
+      box.innerHTML='<span class="medalcap">Pick a strategy to light the medals.</span>';
+      return;
+    }
+    const st=medalState(systemId);
+    const names={bronze:'B', silver:'S', gold:'G', master:'M'};
+    box.innerHTML=['bronze','silver','gold','master'].map(function(tier){
+      const on=st.owned[tier]?' on':'';
+      const nxt=st.next===tier?' next':'';
+      const p=st.next===tier?st.frac:0;
+      return '<span class="medal '+tier+on+nxt+'" style="--p:'+p+'" title="'+tier+'">'+names[tier]+'</span>';
+    }).join('')+'<span class="medalcap">'+(st.goal||'Set complete')+'</span>';
+  }
+  function mile(text){
+    const el=$('mile');
+    if(!el) return;
+    el.hidden=false;
+    el.textContent=text;
+    clearTimeout(mile._t);
+    mile._t=setTimeout(function(){ el.hidden=true; }, 2400);
   }
   function renderBlurb(){
     const el=$('blurb');
@@ -538,9 +607,11 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
     sys=WabEngine.initialState(id, CTX);
     stratFlags=WabEngine.freshFlags();
     stratClean=true;
+    stratHands=0;
     try{ localStorage.setItem('wab-system', id); }catch(e){}
-    if(history.replaceState) history.replaceState(null, '', id==='free'?'/play/':'/play/#'+id);
-    renderTabs();
+    if(history.replaceState) history.replaceState(null, '', id==='free'?'/play/':'/play/?s='+id);
+    renderPicker();
+    renderMedals();
     renderBlurb();
   }
   function badgeSound(tier){
@@ -559,17 +630,19 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
     box.hidden=false;
     box.innerHTML='<div class="badgecard"><div class="seal '+b.tier+'">'+label+'</div><h2>'+name+'</h2><p>Badge earned</p><button class="pill primary" type="button" id="badgeOk">Collected</button></div>';
     badgeSound(b.tier);
+    burst(innerWidth/2, innerHeight*0.42, 90, 'coin');
+    setTimeout(function(){ burst(innerWidth*0.3, innerHeight*0.35, 40, 'coin'); burst(innerWidth*0.7, innerHeight*0.35, 40, 'coin'); }, 180);
     $('badgeOk').onclick=function(){ box.hidden=true; box.innerHTML=''; if(list.length>1) showBadge(list.slice(1)); };
   }
   function openTrophy(){
-    const rows=TABS.map(function(t){
+    const rows='<div class="trophygrid">'+TABS.map(function(t){
       const owned=(prog && prog.mastery && prog.mastery[t.id] && prog.mastery[t.id].tiers) || {};
       const seals=['bronze','silver','gold','master'].map(function(tier){
         const on=owned[tier]?' on':'';
         return '<i class="mini-seal '+tier+on+'">'+(owned[tier]?tier.slice(0,1).toUpperCase():'·')+'</i>';
       }).join('');
-      return '<div class="trow"><b>'+t.label+'</b><span>'+seals+'</span></div>';
-    }).join('');
+      return '<div class="tcard"><b>'+t.label+'</b><span>'+seals+'</span></div>';
+    }).join('')+'</div>';
     const st=S && S.stats;
     const night=st ? '<p class="note">Tonight '+money(S.night)+' · '+st.hands+' hands</p>' : '';
     openSheet('<h2>Trophy case <button class="pill" data-act="close">Done</button></h2>'+night+rows);
@@ -601,7 +674,11 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
       const before=JSON.parse(JSON.stringify(sys));
       const stake=B[side]||0;
       sys=WabEngine.applyResult(systemId, sys, CTX, outcome, stake);
-      if(matched) WabEngine.noteVerified(systemId, before, sys, stratFlags, START+S.night, false);
+      if(matched){
+        WabEngine.noteVerified(systemId, before, sys, stratFlags, START+S.night, false);
+        stratHands+=1;
+        if(stratHands===5) mile('5 hands on the plan');
+      }
     }
   }
   function finishStrategy(ending){
@@ -615,6 +692,11 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
     const more=challenge ? (WabProgress.markChallenge(prog, systemId)||[]) : [];
     const earned=(rec.earned||[]).concat(more);
     if(earned.length) showBadge(earned);
+    else {
+      const st=medalState(systemId);
+      if(st.next) mile( (TABS.filter(function(t){return t.id===systemId;})[0]||{}).label+' · '+st.goal );
+    }
+    renderMedals();
     WabProgress.save(prog);
     stratClean=true;
     if(window.WabEngine){ sys=WabEngine.initialState(systemId, CTX); stratFlags=WabEngine.freshFlags(); }
@@ -655,6 +737,7 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
     else if(S.stopped) add('stop','Past your −$300 stop. Tap $ to start a fresh night with $500.');
     else if(S.trailing) add('walk','Up $100. Leave if you fall to '+money(S.peak-50)+'.');
     renderCoach();
+    renderMedals();
     renderBets();
     $('dealBtn').disabled=S.phase!=='bet'; $('clearBtn').disabled=S.phase!=='bet';
   }
@@ -690,12 +773,25 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
     if(act==='dragon'){ closeSheet(); if($('playMenu')) $('playMenu').hidden=true; dragonParty(0); }
     if(act==='panda'){ closeSheet(); if($('playMenu')) $('playMenu').hidden=true; pandaParty(0); }
     if(act==='shoe' && $('playMenu')) $('playMenu').hidden=true; });
-  $('tabs').onclick=function(e){
-    const b=e.target.closest('[data-tab]');
-    if(!b) return;
-    audio();
-    setSystem(b.dataset.tab);
+  $('pickerBtn').onclick=function(){
+    const list=$('pickerList');
+    const open=list.hidden;
+    list.hidden=!open;
+    $('pickerBtn').setAttribute('aria-expanded', open?'true':'false');
   };
+  $('pickerList').onclick=function(e){
+    const li=e.target.closest('[data-id]');
+    if(!li) return;
+    audio();
+    $('pickerList').hidden=true;
+    $('pickerBtn').setAttribute('aria-expanded','false');
+    if(!tabOpen(li.dataset.id)){ openPaywall(); return; }
+    setSystem(li.dataset.id);
+  };
+  document.addEventListener('click', function(e){
+    if(!e.target.closest('#picker')) { const list=$('pickerList'); if(list) list.hidden=true; }
+  });
+  $('trophyBtn').onclick=openTrophy;
   $('gearBtn').setAttribute('aria-label','Menu');
   $('gearBtn').setAttribute('aria-expanded','false');
   $('gearBtn').setAttribute('aria-controls','playMenu');
@@ -781,6 +877,8 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
   const shot=new URLSearchParams(location.search).get('shot');
   if(shot==='flat') setSystem('flat-banker');
   if(shot==='badge') showBadge([{systemId:'flat-banker', tier:'bronze'}]);
+  if(shot==='trophy') openTrophy();
+  if(shot==='menu'){ $('pickerList').hidden=false; $('pickerBtn').setAttribute('aria-expanded','true'); }
 })();
 </script>
 
