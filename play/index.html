@@ -179,7 +179,7 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
 .tick.ok{color:var(--good); border-color:rgba(124,255,154,.6)} .tick.no{color:var(--bad); border-color:rgba(255,139,123,.7)}
 .why{margin:0; font-size:13px; color:var(--muted); line-height:1.45}
 /* betting */
-.betting{display:grid; grid-template-columns:1fr 1fr 96px; grid-template-rows:auto auto; gap:10px; align-items:stretch}
+.betting{display:grid; grid-template-columns:1fr 1fr 104px; grid-template-rows:auto auto; gap:10px; align-items:stretch}
 .box{border:2px solid var(--gold); border-radius:3px; background:rgba(0,0,0,.05); color:var(--gold); display:grid; grid-template-rows:auto 1fr auto; justify-items:center; padding:6px 6px; min-height:80px; cursor:pointer; position:relative; font-family:var(--f-display)}
 .box .nm{font:700 clamp(21px,5.8vw,28px)/1 var(--f-display)}
 .box .py{font:500 12px var(--f-body); color:var(--muted)}
@@ -200,11 +200,10 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
 .box.tie{width:34%}
 .box.player{grid-column:1; grid-row:2} .box.banker{grid-column:2; grid-row:2}
 .bets{display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:2px; min-height:40px}
-.actions{display:contents}
-#dealBtn{grid-column:3; grid-row:1; align-self:center}
-#clearBtn{grid-column:3; grid-row:2; align-self:center}
-.act{border:3px solid var(--gold); border-radius:14px; background:var(--felt-dark); color:var(--ink); font:500 18px var(--f-body); padding:10px 6px; cursor:pointer; box-shadow:inset 0 0 0 2px var(--felt-line)}
-.act.primary{background:linear-gradient(180deg,#3f8a4b,#25592e)}
+.actions{grid-column:3; grid-row:1 / span 2; display:flex; flex-direction:column; gap:6px; min-width:0}
+.act{border:3px solid var(--gold); border-radius:14px; background:var(--felt-dark); color:var(--ink); font:500 16px/1.1 var(--f-body); padding:8px 4px; cursor:pointer; box-shadow:inset 0 0 0 2px var(--felt-line); width:100%; min-height:44px}
+.act.primary{background:linear-gradient(180deg,#3f8a4b,#25592e); font-size:18px}
+.act.walk{background:var(--gold); color:var(--gold-ink); border-color:var(--gold-hi); font-weight:700}
 .act:disabled{opacity:.45; cursor:default}
 /* bankroll + chips */
 .bank{display:flex; justify-content:center}
@@ -266,7 +265,12 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
 @keyframes fadein{from{opacity:0}}
 .alertbox{max-width:380px; width:100%; border:3px solid var(--gold); border-radius:18px; background:var(--sheet); padding:20px; display:grid; gap:12px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.6)}
 .alertbox h2{margin:0; font:700 30px var(--f-display); color:var(--gold-hi)}
-.alertbox p{margin:0; color:var(--ink); font-size:15px; line-height:1.5}
+.nightsum{display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:left}
+.nightsum div{background:rgba(0,0,0,.28); border-radius:10px; padding:8px 10px}
+.nightsum div.wide{grid-column:1 / -1}
+.nightsum small{display:block; color:var(--muted); font-size:13px; letter-spacing:.06em; text-transform:uppercase}
+.nightsum b{font:700 18px var(--f-mono); color:var(--ink)}
+.alertbox p{margin:0; color:var(--ink); font-size:16px; line-height:1.45}
 .alertbox .btnrow{justify-content:center}
 .alertfx.stop .alertbox{border-color:var(--bad)} .alertfx.stop h2{color:var(--bad)}
 .alertfx.walk .alertbox{border-color:var(--good)} .alertfx.walk h2{color:var(--good)}
@@ -281,7 +285,7 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
 @keyframes boom{0%{transform:translate(-50%,-50%) scale(.3); opacity:0}15%{transform:translate(-50%,-50%) scale(1.15); opacity:1}70%{opacity:1}100%{transform:translate(-50%,-70%); opacity:0}}
 .shake{animation:screenshake .5s}
 @keyframes screenshake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,4px)}}
-@media (max-width:380px){ .betting{grid-template-columns:1fr 1fr 84px} .chip{width:54px; height:54px; font-size:17px} .box .nm{font-size:22px} }
+@media (max-width:380px){ .betting{grid-template-columns:1fr 1fr 92px} .chip{width:54px; height:54px; font-size:17px} .box .nm{font-size:22px} .act{font-size:14px; padding:6px 3px} .act.primary{font-size:16px} }
 @media (prefers-reduced-motion:reduce){ .c,.mini,.zone.win .label,#pig.wobble,#pig.danger,.shake,.sheet{animation:none} .dragonfx div,.boomtxt{animation-duration:.01s} }
 </style>
 <style>
@@ -433,6 +437,7 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
     <div class="box banker" role="button" tabindex="0" data-bet="banker"><span class="nm">BANKER</span><div class="bets" id="bet-banker"></div><span class="py">pays 1:1 · 3-card 7 push</span></div>
     <div class="actions">
       <button class="act primary" id="dealBtn">Deal</button>
+      <button class="act walk" id="walkBtn" type="button">Walk away</button>
       <button class="act" id="clearBtn">Clear</button>
     </div>
   </section>
@@ -448,13 +453,13 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
 
 <div class="mile" id="mile" hidden></div>
 <div class="badgefx" id="badgefx" hidden></div>
-<div class="alertfx" id="alertfx" hidden role="alertdialog" aria-modal="true" aria-labelledby="alertT"><div class="alertbox"><h2 id="alertT"></h2><p id="alertP"></p><div class="btnrow" id="alertB"></div></div></div>
+<div class="alertfx" id="alertfx" hidden role="alertdialog" aria-modal="true" aria-labelledby="alertT"><div class="alertbox"><h2 id="alertT"></h2><div class="nightsum" id="alertSum"></div><p id="alertP"></p><p id="alertR"></p><div class="btnrow" id="alertB"></div></div></div>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 
-<script src="/js/config.js?v=nav20"></script>
-<script src="/js/play/engine.js?v=nav20"></script>
-<script src="/js/play/progress.js?v=nav20"></script>
-<script src="/js/auth.js?v=nav20"></script>
+<script src="/js/config.js?v=nav21"></script>
+<script src="/js/play/engine.js?v=nav21"></script>
+<script src="/js/play/progress.js?v=nav21"></script>
+<script src="/js/auth.js?v=nav21"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -833,14 +838,15 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
     renderMedals();
     WabProgress.save(prog);
     stratClean=true;
+    stratHands=0;
     if(window.WabEngine){ sys=WabEngine.initialState(systemId, CTX); stratFlags=WabEngine.freshFlags(); }
   }
 
   function freshShoe(){ const cards=[]; for(let d=0;d<DECKS;d++) for(const s of SUITS) for(const r of RANKS) cards.push({r,s,v:val(r)});
     for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
     const burn=cards[0], n=burn.v===0?10:burn.v; return {cards,pos:1+n,cut:cards.length-CUT_FROM_END,rc:0,burn,burnN:n}; }
-  function newNight(){ const stats=S?S.stats:{n:0,nc:0,count:0,oscar:0,dragon:0,hands:0,dragonHits:0};
-    S={mainSheet:null,rounds:0,justDone:false,alert:null,broke:false,shoe:freshShoe(),hand:1,bet:10,cyc:0,night:0,peak:0,trailing:false,stopped:false,walked:false,stats,phase:'bet',last:null,oscarWhy:null,bets:{banker:0,player:0,tie:0,dragon:0,panda:0}};
+  function newNight(){
+    S={mainSheet:null,rounds:0,justDone:false,alert:null,broke:false,shoe:freshShoe(),hand:1,bet:10,cyc:0,night:0,peak:0,trailing:false,stopped:false,walked:false,stats:{n:0,nc:0,count:0,oscar:0,dragon:0,hands:0,dragonHits:0},phase:'bet',last:null,oscarWhy:null,bets:{banker:0,player:0,tie:0,dragon:0,panda:0}};
     userCount=0; clearCards(); msg('Tap a chip, then a box. Then Deal.'); render(); }
   const decksLeft=()=>Math.max(.5,Math.round((S.shoe.cards.length-S.shoe.pos)/52*2)/2);
   const dragonFor=tc=>tc>=8?15:tc>=6?10:tc>=4?5:0;
@@ -880,7 +886,7 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
     renderCoach();
     renderMedals();
     renderBets();
-    $('dealBtn').disabled=S.phase!=='bet'; $('clearBtn').disabled=S.phase!=='bet';
+    $('dealBtn').disabled=S.phase!=='bet'; $('clearBtn').disabled=S.phase!=='bet'; $('walkBtn').disabled=S.phase!=='bet';
   }
   function cardEl(c,order,third,showTag){ const d=document.createElement('div'); d.className='c'+(c.s==='♥'||c.s==='♦'?' red':'')+(third?' third':''); d.style.animationDelay=(order*.18)+'s';
     d.setAttribute('aria-label',c.r+' of '+{'♠':'spades','♥':'hearts','♦':'diamonds','♣':'clubs'}[c.s]); const tg=tag(c.v);
@@ -891,6 +897,7 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
   document.querySelectorAll('.box').forEach(bx=>{ const place=()=>{ if(S.phase!=='bet') return; audio(); const tot=S.bets.banker+S.bets.player+S.bets.tie+S.bets.dragon+S.bets.panda; if(tot+chip>START+S.night){ msg('Not enough left in your bankroll for that chip.',true); SFX.wrong(); return; } S.bets[bx.dataset.bet]+=chip; SFX.chip(); renderBets(); msg(''); };
     bx.onclick=place; bx.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); place(); } }; });
   $('clearBtn').onclick=()=>{ for(const k in S.bets) S.bets[k]=0; SFX.tick(); renderBets(); };
+  $('walkBtn').onclick=()=>{ if(!S || S.phase!=='bet') return; audio(); openWalk('cash'); };
   const setCount=d=>{ if(S.phase!=='count') return; audio(); userCount+=d; SFX.tick(); const o=$('sCount'); if(o) o.textContent=sign(userCount)||'0'; };
   addEventListener('keydown',e=>{ if(S.phase!=='count') return; if(e.target.closest('input,select')) return;
     if(e.key==='Enter'){ e.preventDefault(); checkCount(); return; }
@@ -898,19 +905,50 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
 
   /* ---------- sheets ---------- */
   function openSheet(html,main){ if(main) S.mainSheet=html; $('sheetIn').innerHTML=html; $('sheet').hidden=false; const f=$('sheet').querySelector('button'); if(f) f.focus(); }
-  function showAlert(kind){
-    const box=$('alertfx'); box.className='alertfx '+(kind==='walk'?'walk':'stop');
-    const bank=money(START+S.night), nightTxt=(S.night>0?'+':'')+money(S.night);
-    if(kind==='stop'){ $('alertT').textContent='Stop loss hit'; $('alertP').textContent='You are down '+money(-S.night)+' tonight, with '+bank+' left. This is where the plan says to walk away. The losses stop here, and you keep the rest of your $500.'; SFX.sad(); }
-    else if(kind==='broke'){ $('alertT').textContent='Out of chips'; $('alertP').textContent='Your bankroll is gone. Start a new night with a fresh $500.'; SFX.sad(); }
-    else { $('alertT').textContent='Lock it in'; $('alertP').textContent='You hit +$100 and then fell $50 below your best of '+money(S.peak)+'. Walk away now with '+nightTxt+' ('+bank+' in your pocket).'; SFX.cheer(); const r=box.getBoundingClientRect(); burst(innerWidth/2,innerHeight/2,60,'coin'); }
-    $('alertB').innerHTML='<button class="pill primary" data-act="walk">Walk away · new night</button>'+(kind==='broke'?'':'<button class="pill" data-act="dismiss">Keep playing</button>');
-    box.hidden=false; const f=box.querySelector('button'); if(f) f.focus(); }
+  function nightEnding(){
+    if(S.broke) return 'bust';
+    if(S.stopped || S.night<=-300) return 'stop';
+    if(S.walked || S.night>=100) return 'goal';
+    return 'leave';
+  }
+  function nightRule(){
+    if(systemId==='free') return '';
+    if(S.broke) return 'The bankroll was gone.';
+    if(S.stopped || S.night<=-300) return 'You followed the walk-away rule: this is the −$300 stop-loss.';
+    if(S.walked) return 'You followed the walk-away rule: you were up $100, then you hit the trailing stop.';
+    if(S.night>=100) return 'You followed the walk-away rule: you hit the +$100 target.';
+    var early='You left before the +$100 target, the trailing stop, or the −$300 stop.';
+    if(!stratClean) return early+' The bets also left the plan, so this night stays off the badges.';
+    if((S.stats.hands||0)<5) return early+' A counted night is at least 5 hands on the plan.';
+    return early;
+  }
+  function cheerLine(){
+    if(S.night>0) return 'You walked away up '+money(S.night)+'. That\'s the whole game.';
+    if(S.night<0) return 'You stopped the bleeding at −'+money(Math.abs(S.night))+'.';
+    return 'You walked away even. The night is closed.';
+  }
+  function openWalk(mode){
+    const box=$('alertfx');
+    const up=S.night>=0 && !S.broke && !S.stopped;
+    box.className='alertfx '+(up?'walk':'stop');
+    $('alertT').textContent=mode==='broke'?'Out of chips':mode==='stop'?'Stop-loss':mode==='walk'?'Lock it in':'Walk away';
+    const net=S.night;
+    $('alertSum').innerHTML='<div><small>Start</small><b>$500</b></div><div><small>End</small><b>'+money(START+net)+'</b></div><div><small>Net</small><b>'+(net>0?'+':'')+money(net)+'</b></div><div><small>Hands</small><b>'+(S.stats.hands||0)+'</b></div><div class="wide"><small>Peak bankroll</small><b>'+money(START+Math.max(0,S.peak))+'</b></div>';
+    $('alertP').textContent=cheerLine();
+    $('alertR').textContent=nightRule();
+    $('alertR').hidden=!nightRule();
+    if(mode==='cash' || mode==='broke') $('alertB').innerHTML='<button class="pill primary" data-act="walknight">Start a new night</button>';
+    else $('alertB').innerHTML='<button class="pill primary" data-act="walknight">Walk away</button><button class="pill" data-act="dismiss">Keep playing</button>';
+    box.hidden=false;
+    if(up) SFX.cheer(); else SFX.sad();
+    const f=box.querySelector('button'); if(f) f.focus();
+  }
+  function showAlert(kind){ openWalk(kind); }
   function showPanel(html){ const p=$('panel'); p.innerHTML=html; p.hidden=false; $('msg').hidden=true; $('betting').hidden=true; const f=p.querySelector('[data-act="check"],[data-act="next"]'); if(f) f.focus({preventScroll:true}); p.scrollIntoView({block:'nearest',behavior:reduced?'auto':'smooth'}); }
   function hidePanel(){ $('panel').hidden=true; $('panel').innerHTML=''; $('msg').hidden=false; $('betting').hidden=false; }
   function closeSheet(){ $('sheet').hidden=true; if(S.mainSheet&&S.phase!=='bet'){ openSheet(S.mainSheet); const o=$('sCount'); if(o) o.textContent=sign(userCount)||'0'; } }
   document.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a) return; const act=a.dataset.act;
-    if(act==='walk'){ $('alertfx').hidden=true; closeSheet(); hidePanel(); finishStrategy(S.stopped?'stop':S.broke?'bust':'goal'); newNight(); return; } if(act==='dismiss'){ $('alertfx').hidden=true; if(S) S.dismissed=true; stratClean=false; return; } if(act==='close') closeSheet(); if(act==='next') nextHand(); if(act==='minus') setCount(-1); if(act==='plus') setCount(1); if(act==='check') checkCount(); if(act==='night'){ closeSheet(); hidePanel(); finishStrategy(S&&S.night>0?'goal':'stop'); newNight(); } if(act==='shoe'){ closeSheet(); S.shoe=freshShoe(); S.last=null; userCount=0; clearCards(); msg('New shoe.'); render(); }
+    if(act==='walknight'){ $('alertfx').hidden=true; closeSheet(); hidePanel(); finishStrategy(nightEnding()); newNight(); return; } if(act==='dismiss'){ $('alertfx').hidden=true; if(S) S.dismissed=true; stratClean=false; return; } if(act==='close') closeSheet(); if(act==='next') nextHand(); if(act==='minus') setCount(-1); if(act==='plus') setCount(1); if(act==='check') checkCount(); if(act==='night'){ closeSheet(); hidePanel(); finishStrategy(S&&S.night>0?'goal':'stop'); newNight(); } if(act==='shoe'){ closeSheet(); S.shoe=freshShoe(); S.last=null; userCount=0; clearCards(); msg('New shoe.'); render(); }
     if(act==='dragon'){ closeSheet(); if($('playMenu')) $('playMenu').hidden=true; dragonParty(0); }
     if(act==='panda'){ closeSheet(); if($('playMenu')) $('playMenu').hidden=true; pandaParty(0); }
     if(act==='shoe' && $('playMenu')) $('playMenu').hidden=true; });
