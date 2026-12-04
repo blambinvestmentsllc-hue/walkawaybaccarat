@@ -22,7 +22,7 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="/css/styles.css?v=nav16">
+  <link rel="stylesheet" href="/css/styles.css?v=nav17">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -52,6 +52,7 @@
       <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="siteMenu">Menu</button>
       <nav class="desk-nav" aria-label="Primary">
         <a href="/play/">Play</a>
+        <a class="js-signin" href="/account/">Sign in</a>
         <a href="/#how">How it works</a>
         <a href="/try/">Calculator</a>
         <a href="/lab/">Lab</a>
@@ -72,6 +73,7 @@
     <div class="site-menu" id="siteMenu" hidden>
       <nav aria-label="Pages">
         <a href="/play/">Play</a>
+        <a class="js-signin" href="/account/">Sign in</a>
         <a href="/#how">How it works</a>
         <a href="/try/">Calculator</a>
         <a href="/lab/">Lab</a>
@@ -382,7 +384,8 @@
     <a class="cta-book" href="#book">The book</a>
   </div>
 
-  <script src="/js/config.js?v=nav16"></script>
+  <script src="/js/config.js?v=nav17"></script>
+  <script src="/js/auth.js?v=nav17"></script>
   <script src="/js/cta.js"></script>
   <script>
   document.getElementById("menuBtn").addEventListener("click", function () {

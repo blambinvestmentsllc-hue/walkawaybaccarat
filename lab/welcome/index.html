@@ -12,7 +12,7 @@
   <meta property="og:image" content="https://walkawaybaccarat.com/assets/og.png">
   <meta name="theme-color" content="#0e2419">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/styles.css?v=nav17">
 </head>
 <body class="page-welcome">
   <header class="site-header">
@@ -31,11 +31,14 @@
       <p>If Stripe sent you here, checkout finished. Early access is tied to the email on your Stripe receipt. This page never sees your card.</p>
       <p id="checkout-missing">No checkout reference was attached to this link. If you just paid, the receipt from Stripe is the record that matters.</p>
       <p id="checkout-ref" hidden>Checkout reference<br><code class="ref" id="ref-value"></code></p>
-      <p>The free Trip Bankroll Calculator is ready now. The rest of the lab is in early access, and we’ll use the address you checked out with.</p>
+      <p id="checkout-status">The free Trip Bankroll Calculator is ready now. The rest of the lab is in early access, and we’ll use the address you checked out with.</p>
       <p><a class="btn btn-felt" href="/try/">Open the free calculator</a> <a class="btn btn-gold" href="/play/">Play free at Vegas</a></p>
+      <p><a class="js-signin" href="/account/">Sign in</a> with the email from the receipt to keep the unlock on another device.</p>
       <p class="fine">21+. For education and entertainment. No system beats the house edge. Help: <a href="tel:18004262537">1-800-GAMBLER</a>.</p>
     </article>
   </main>
+  <script src="/js/config.js?v=nav17"></script>
+  <script src="/js/auth.js?v=nav17"></script>
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
@@ -50,16 +53,33 @@
       box.hidden = false;
       if (missing) missing.hidden = true;
       if (clean.indexOf("cs_") === 0) {
-        try {
-          localStorage.setItem("wab-premium", JSON.stringify({
-            sessionId: clean,
-            at: Date.now(),
-            source: "stripe-checkout"
-          }));
-        } catch (e) {}
-        window.setTimeout(function () {
-          window.location.replace("/play/?unlocked=1");
-        }, 700);
+        var status = document.getElementById("checkout-status");
+        function keepLocal() {
+          try {
+            localStorage.setItem("wab-premium", JSON.stringify({
+              sessionId: clean,
+              at: Date.now(),
+              source: "stripe-checkout"
+            }));
+          } catch (e) {}
+        }
+        function go() {
+          window.setTimeout(function () { window.location.replace("/play/?unlocked=1"); }, 900);
+        }
+        if (window.WabAuth) {
+          WabAuth.confirmCheckout(clean).then(function (result) {
+            if (result && result.ok && result.email) {
+              if (status) status.textContent = "Payment confirmed for " + result.email + ". Sign in with that address to keep the table on your other devices.";
+              go();
+              return;
+            }
+            if (!result || result.fallback) keepLocal();
+            go();
+          }).catch(function () { keepLocal(); go(); });
+        } else {
+          keepLocal();
+          go();
+        }
       }
     })();
   </script>

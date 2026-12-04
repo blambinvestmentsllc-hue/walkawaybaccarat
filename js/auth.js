@@ -1,0 +1,231 @@
+/* Sign-in for Walk Away Baccarat.
+   The 500-hand demo does not call this. When auth.api is empty, checkout on
+   this device still unlocks through the existing local flag. */
+(function (global) {
+  "use strict";
+
+  var TOKEN_KEY = "wab-session";
+  var EMAIL_KEY = "wab-email";
+  var ENT_KEY = "wab-entitlement";
+  var syncTimer = 0;
+  var applying = false;
+
+  function cfg() {
+    return global.WAB_CONFIG || {};
+  }
+
+  function api() {
+    var auth = cfg().auth || {};
+    var base = auth.api || "";
+    if (!base && global.location) {
+      var host = global.location.hostname;
+      if (host === "127.0.0.1" || host === "localhost") {
+        var q = new URLSearchParams(global.location.search).get("authapi");
+        try {
+          if (q) global.sessionStorage.setItem("wab-auth-api", q);
+          else q = global.sessionStorage.getItem("wab-auth-api") || "";
+        } catch (e) { q = q || ""; }
+        if (q) base = q;
+      }
+    }
+    base = String(base || "").replace(/\/$/, "");
+    if (base && cfg().auth && !cfg().auth.api) cfg().auth.api = base;
+    return base;
+  }
+
+  function token() {
+    try { return global.localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
+  }
+
+  function setToken(value) {
+    try {
+      if (value) global.localStorage.setItem(TOKEN_KEY, value);
+      else global.localStorage.removeItem(TOKEN_KEY);
+    } catch (e) { /* private mode */ }
+  }
+
+  function writeEntitlement(row) {
+    try {
+      if (!row) global.localStorage.removeItem(ENT_KEY);
+      else global.localStorage.setItem(ENT_KEY, JSON.stringify(row));
+    } catch (e) { /* private mode */ }
+  }
+
+  function rememberEmail(email) {
+    try {
+      if (email) global.localStorage.setItem(EMAIL_KEY, email);
+      else global.localStorage.removeItem(EMAIL_KEY);
+    } catch (e) { /* private mode */ }
+  }
+
+  function email() {
+    try { return global.localStorage.getItem(EMAIL_KEY) || ""; } catch (e) { return ""; }
+  }
+
+  function state() {
+    var signed = !!token();
+    var premium = false;
+    try { premium = !!(global.WabProgress && global.WabProgress.isPremium()); } catch (e) { premium = false; }
+    return { email: email(), signedIn: signed, premium: premium, configured: !!api() };
+  }
+
+  function stripeBase(kind) {
+    var stripe = cfg().stripe || {};
+    if (kind === "lifetime") return stripe.lifetimeUrl || "";
+    return stripe.monthlyUrl || stripe.walk71Url || "";
+  }
+
+  function payLink(kind) {
+    var base = stripeBase(kind);
+    if (!base) return "#";
+    var url;
+    try { url = new URL(base); } catch (e) { return base; }
+    url.searchParams.set("client_reference_id", kind === "lifetime" ? "lifetime" : "monthly");
+    if (kind === "walk71") url.searchParams.set("prefilled_promo_code", cfg().trialCode || "WALK71");
+    if (email()) url.searchParams.set("prefilled_email", email());
+    return url.toString();
+  }
+
+  async function call(path, options) {
+    var base = api();
+    if (!base) {
+      var missing = new Error("unconfigured");
+      missing.code = "unconfigured";
+      throw missing;
+    }
+    var opts = options || {};
+    opts.headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+    if (token()) opts.headers.Authorization = "Bearer " + token();
+    var res = await fetch(base + path, opts);
+    var data = {};
+    try { data = await res.json(); } catch (e) { data = {}; }
+    data.status = res.status;
+    return data;
+  }
+
+  function paint() {
+    var st = state();
+    var nodes = document.querySelectorAll(".js-signin");
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].textContent = st.signedIn ? "Account" : "Sign in";
+      nodes[i].setAttribute("href", "/account/");
+    }
+  }
+
+  async function refresh() {
+    if (!api() || !token()) {
+      paint();
+      return state();
+    }
+    try {
+      var data = await call("/auth/me", { method: "GET" });
+      if (data.status === 401) {
+        setToken("");
+        writeEntitlement({ checked: true, active: false, exp: Date.now() + 60000 });
+      } else if (data.status === 200) {
+        rememberEmail(data.email || "");
+        writeEntitlement({
+          checked: true,
+          active: !!data.premium,
+          email: data.email || "",
+          plan: data.plan || "",
+          exp: Date.now() + 12 * 60 * 60 * 1000
+        });
+      }
+    } catch (e) { /* keep the local fallback while the server is unreachable */ }
+    paint();
+    return state();
+  }
+
+  async function start(address) {
+    var data = await call("/auth/start", { method: "POST", body: JSON.stringify({ email: address }) });
+    if (data.status === 200) return { ok: true };
+    if (data.error === "unconfigured" || data.status === 503 || data.code === "unconfigured") return { ok: false, error: "offline" };
+    if (data.status === 429) return { ok: false, error: "rate" };
+    if (data.error === "email" || data.status === 400) return { ok: false, error: "email" };
+    return { ok: false, error: "mail" };
+  }
+
+  async function verify(rawToken) {
+    var local = null;
+    try { local = global.WabProgress ? global.WabProgress.load() : null; } catch (e) { local = null; }
+    var data = await call("/auth/verify", {
+      method: "POST",
+      body: JSON.stringify({ token: rawToken, progress: local })
+    });
+    if (data.status !== 200 || !data.token) return { ok: false, error: data.error || "token" };
+    setToken(data.token);
+    rememberEmail(data.email || "");
+    writeEntitlement({
+      checked: true,
+      active: !!data.premium,
+      email: data.email || "",
+      plan: data.plan || "",
+      exp: Date.now() + 12 * 60 * 60 * 1000
+    });
+    if (data.progress && global.WabProgress) {
+      applying = true;
+      try { global.WabProgress.save(data.progress); } catch (e) { /* keep going */ }
+      applying = false;
+    }
+    paint();
+    return { ok: true, email: data.email, premium: !!data.premium };
+  }
+
+  async function logout() {
+    try { await call("/auth/logout", { method: "POST", body: "{}" }); } catch (e) { /* still clear the device */ }
+    setToken("");
+    writeEntitlement({ checked: true, active: false, exp: Date.now() + 60000 });
+    paint();
+  }
+
+  async function confirmCheckout(sessionId) {
+    if (!api()) return { ok: false, fallback: true };
+    try {
+      var data = await call("/billing/session?session_id=" + encodeURIComponent(sessionId), { method: "GET" });
+      if (data.status === 503) return { ok: false, fallback: true };
+      if (data.status === 200 && data.premium) {
+        rememberEmail(data.email || email());
+        writeEntitlement({
+          checked: true,
+          active: true,
+          email: data.email || "",
+          plan: data.plan || "",
+          exp: Date.now() + 12 * 60 * 60 * 1000
+        });
+        return { ok: true, email: data.email, plan: data.plan };
+      }
+      if (data.status === 200) {
+        writeEntitlement({ checked: true, active: false, exp: Date.now() + 10 * 60 * 1000 });
+        return { ok: true, premium: false };
+      }
+    } catch (e) { /* network */ }
+    return { ok: false, fallback: true };
+  }
+
+  function onSave(progress) {
+    if (applying || !api() || !token()) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () {
+      call("/progress", { method: "PUT", body: JSON.stringify({ progress: progress }) }).catch(function () {});
+    }, 1200);
+  }
+
+  var ready = refresh();
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paint);
+    else paint();
+  }
+
+  global.WabAuth = {
+    ready: ready,
+    state: state,
+    start: start,
+    verify: verify,
+    logout: logout,
+    payLink: payLink,
+    confirmCheckout: confirmCheckout,
+    onSave: onSave,
+    refresh: refresh
+  };
+})(typeof window !== "undefined" ? window : globalThis);

@@ -1,0 +1,506 @@
+/* Passwordless sign-in and Stripe entitlement for Walk Away Baccarat.
+   Secrets stay in the Worker environment. This file has none. */
+
+var MAGIC_TTL = 15 * 60;
+var SESSION_TTL = 30 * 24 * 60 * 60;
+var ENTITLEMENT_KEYS = ["wallet", "xp", "demoHands", "demoWarned", "mastery", "stats", "achievements"];
+
+function json(env, request, status, body, extra) {
+  var headers = corsHeaders(request, env);
+  headers["Content-Type"] = "application/json";
+  if (extra) Object.keys(extra).forEach(function (k) { headers[k] = extra[k]; });
+  return new Response(JSON.stringify(body), { status: status, headers: headers });
+}
+
+function corsHeaders(request, env) {
+  var origin = request.headers.get("Origin") || "";
+  var allowed = String(env.ALLOWED_ORIGINS || "https://walkawaybaccarat.com")
+    .split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+  var headers = {
+    "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Max-Age": "86400",
+    "Cache-Control": "no-store",
+    "Vary": "Origin"
+  };
+  if (allowed.indexOf(origin) !== -1) headers["Access-Control-Allow-Origin"] = origin;
+  return headers;
+}
+
+function bytesToB64url(bytes) {
+  var bin = "";
+  for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function randomToken() {
+  var bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return bytesToB64url(bytes);
+}
+
+function hex(buf) {
+  var bytes = new Uint8Array(buf);
+  var out = "";
+  for (var i = 0; i < bytes.length; i++) out += bytes[i].toString(16).padStart(2, "0");
+  return out;
+}
+
+async function sha256hex(text) {
+  var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return hex(buf);
+}
+
+async function hmacHex(secret, message) {
+  var key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  var sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message));
+  return hex(sig);
+}
+
+function safeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  var out = 0;
+  for (var i = 0; i < a.length; i++) out |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return out === 0;
+}
+
+function normalizeEmail(value) {
+  var email = String(value || "").trim().toLowerCase();
+  if (email.length < 5 || email.length > 200) return "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "";
+  return email;
+}
+
+function num(v) {
+  var n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function sanitizeProgress(input) {
+  var src = input && typeof input === "object" ? input : {};
+  var out = {};
+  ENTITLEMENT_KEYS.forEach(function (k) {
+    if (src[k] != null) out[k] = src[k];
+  });
+  out.wallet = Math.max(0, Math.round(num(out.wallet || 500)));
+  out.xp = Math.max(0, Math.round(num(out.xp)));
+  out.demoHands = Math.max(0, Math.round(num(out.demoHands)));
+  out.demoWarned = !!out.demoWarned;
+  out.stats = out.stats && typeof out.stats === "object" ? out.stats : {};
+  out.mastery = out.mastery && typeof out.mastery === "object" ? out.mastery : {};
+  out.achievements = out.achievements && typeof out.achievements === "object" ? out.achievements : {};
+  return out;
+}
+
+function mergeMastery(a, b) {
+  var ids = {};
+  Object.keys(a || {}).concat(Object.keys(b || {})).forEach(function (id) { ids[id] = true; });
+  var out = {};
+  Object.keys(ids).forEach(function (id) {
+    var x = (a && a[id]) || {};
+    var y = (b && b[id]) || {};
+    var tiers = Object.assign({}, x.tiers || {}, y.tiers || {});
+    Object.keys(tiers).forEach(function (t) { tiers[t] = !!(x.tiers && x.tiers[t]) || !!(y.tiers && y.tiers[t]); });
+    out[id] = {
+      sessions: Math.max(num(x.sessions), num(y.sessions)),
+      walks: Math.max(num(x.walks), num(y.walks)),
+      quiz: !!(x.quiz || y.quiz),
+      challenge: !!(x.challenge || y.challenge),
+      tiers: tiers
+    };
+  });
+  return out;
+}
+
+function mergeStats(a, b) {
+  var out = {};
+  Object.keys(a || {}).concat(Object.keys(b || {})).forEach(function (k) {
+    var x = a ? a[k] : 0;
+    var y = b ? b[k] : 0;
+    out[k] = typeof x === "number" || typeof y === "number" ? Math.max(num(x), num(y)) : (y == null ? x : y);
+  });
+  return out;
+}
+
+/* First sign-in unions the phone with the account. Later, the device that
+   has played more hands keeps its bankroll. Badges and hand counts never shrink. */
+function mergeProgress(server, local) {
+  var s = server ? sanitizeProgress(server) : null;
+  var l = local ? sanitizeProgress(local) : null;
+  if (!s) return l || sanitizeProgress({});
+  if (!l) return s;
+  var localAhead = num(l.stats && l.stats.hands) > num(s.stats && s.stats.hands);
+  return sanitizeProgress({
+    wallet: localAhead || !server ? l.wallet : s.wallet,
+    xp: Math.max(s.xp, l.xp),
+    demoHands: Math.max(s.demoHands, l.demoHands),
+    demoWarned: s.demoWarned || l.demoWarned,
+    mastery: mergeMastery(s.mastery, l.mastery),
+    stats: mergeStats(s.stats, l.stats),
+    achievements: Object.assign({}, s.achievements, l.achievements)
+  });
+}
+
+function protectLifetime(current, next) {
+  if (current && current.plan === "lifetime" && current.status === "active" && next.plan !== "lifetime") return current;
+  return next;
+}
+
+function planFromSession(session) {
+  var ref = session && session.client_reference_id;
+  if (ref === "lifetime" || ref === "monthly") return ref;
+  if (session && session.mode === "subscription") return "monthly";
+  if (session && session.mode === "payment") return "lifetime";
+  return "";
+}
+
+function sessionGrants(session) {
+  if (!session) return false;
+  var plan = planFromSession(session);
+  if (!plan) return false;
+  if (session.status && session.status !== "complete") return false;
+  if (plan === "monthly") return session.payment_status === "paid" || session.payment_status === "no_payment_required";
+  return session.payment_status === "paid";
+}
+
+function recordFromSession(session) {
+  var email = normalizeEmail((session.customer_details && session.customer_details.email) || session.customer_email);
+  var plan = planFromSession(session);
+  if (!email || !plan || !sessionGrants(session)) return null;
+  return {
+    email: email,
+    plan: plan,
+    status: "active",
+    customerId: session.customer || "",
+    subscriptionId: session.subscription || "",
+    updated: Date.now()
+  };
+}
+
+async function verifyStripeSignature(secret, payload, header, nowMs) {
+  if (!secret || !header || !payload) return false;
+  var t = "";
+  var v1 = [];
+  String(header).split(",").forEach(function (part) {
+    var i = part.indexOf("=");
+    if (i < 1) return;
+    var key = part.slice(0, i).trim();
+    var val = part.slice(i + 1).trim();
+    if (key === "t") t = val;
+    if (key === "v1") v1.push(val);
+  });
+  if (!t || !v1.length) return false;
+  var age = Math.abs((nowMs == null ? Date.now() : nowMs) / 1000 - Number(t));
+  if (!Number.isFinite(age) || age > 300) return false;
+  var expected = await hmacHex(secret, t + "." + payload);
+  return v1.some(function (sig) { return safeEqual(sig, expected); });
+}
+
+function kvApi(env) {
+  var binding = env.AUTH_KV;
+  return {
+    get: function (key) { return binding.get(key); },
+    put: function (key, value, ttl) {
+      return ttl ? binding.put(key, value, { expirationTtl: ttl }) : binding.put(key, value);
+    },
+    del: function (key) { return binding.delete(key); }
+  };
+}
+
+async function readPaid(kv, email) {
+  var raw = await kv.get("paid:" + email);
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch (e) { return null; }
+}
+
+async function writePaid(kv, record) {
+  await kv.put("paid:" + record.email, JSON.stringify(record));
+  if (record.customerId) await kv.put("cust:" + record.customerId, record.email);
+}
+
+function isActive(record) {
+  return !!(record && record.status === "active" && (record.plan === "lifetime" || record.plan === "monthly"));
+}
+
+async function openSessionToken(env, token) {
+  var i = String(token || "").lastIndexOf(".");
+  if (i < 10 || !env.SESSION_SECRET) return "";
+  var sid = token.slice(0, i);
+  var sig = token.slice(i + 1);
+  if (!/^[A-Za-z0-9_-]{20,200}$/.test(sid)) return "";
+  var expected = await hmacHex(env.SESSION_SECRET, sid);
+  if (!safeEqual(sig, expected)) return "";
+  return sid;
+}
+
+async function sessionUser(request, env, kv) {
+  var header = request.headers.get("Authorization") || "";
+  var match = /^Bearer\s+(\S+)$/.exec(header);
+  if (!match) return null;
+  var sid = await openSessionToken(env, match[1]);
+  if (!sid) return null;
+  var raw = await kv.get("sess:" + sid);
+  if (!raw) return null;
+  try {
+    var data = JSON.parse(raw);
+    if (!data.email || !data.exp || data.exp < Date.now()) return null;
+    return { token: sid, email: data.email };
+  } catch (e) { return null; }
+}
+
+async function sendMagicLink(env, email, link) {
+  if (typeof env.MAILER === "function") return env.MAILER({ email: email, link: link });
+  if (!env.RESEND_API_KEY || !env.MAIL_FROM) {
+    var err = new Error("unconfigured");
+    err.code = "unconfigured";
+    throw err;
+  }
+  var res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + env.RESEND_API_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: env.MAIL_FROM,
+      to: [email],
+      subject: "Your Walk Away Baccarat sign-in link",
+      text: "This link signs you in. It works once and expires in 15 minutes.\n\n" + link + "\n\nIf you did not ask for this, ignore the email."
+    })
+  });
+  if (!res.ok) {
+    var err2 = new Error("mail");
+    err2.code = "mail";
+    throw err2;
+  }
+}
+
+async function rateOk(kv, email) {
+  var key = "rate:" + email;
+  var raw = await kv.get(key);
+  var count = raw ? Number(raw) : 0;
+  if (count >= 5) return false;
+  await kv.put(key, String(count + 1), 3600);
+  return true;
+}
+
+function siteBase(env) {
+  return String(env.SITE_URL || "https://walkawaybaccarat.com").replace(/\/$/, "");
+}
+
+async function createSession(env, kv, email) {
+  if (!env.SESSION_SECRET) {
+    var err = new Error("unconfigured");
+    err.code = "unconfigured";
+    throw err;
+  }
+  var sid = randomToken();
+  var data = { email: email, exp: Date.now() + SESSION_TTL * 1000 };
+  await kv.put("sess:" + sid, JSON.stringify(data), SESSION_TTL);
+  var sig = await hmacHex(env.SESSION_SECRET, sid);
+  return sid + "." + sig;
+}
+
+async function publicUser(kv, email) {
+  var paid = await readPaid(kv, email);
+  return { email: email, premium: isActive(paid), plan: paid ? paid.plan : "", status: paid ? paid.status : "" };
+}
+
+async function handle(request, env) {
+  var url = new URL(request.url);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request, env) });
+  var kv = kvApi(env);
+  try {
+    if (url.pathname === "/health" && request.method === "GET") {
+      return json(env, request, 200, {
+        ok: true,
+        mail: !!(env.RESEND_API_KEY && env.MAIL_FROM) || typeof env.MAILER === "function",
+        stripe: !!env.STRIPE_SECRET_KEY,
+        webhook: !!env.STRIPE_WEBHOOK_SECRET
+      });
+    }
+    if (url.pathname === "/auth/start" && request.method === "POST") return startAuth(request, env, kv);
+    if (url.pathname === "/auth/verify" && request.method === "POST") return verifyAuth(request, env, kv);
+    if (url.pathname === "/auth/me" && request.method === "GET") return me(request, env, kv);
+    if (url.pathname === "/auth/logout" && request.method === "POST") return logout(request, env, kv);
+    if (url.pathname === "/billing/session" && request.method === "GET") return billingSession(request, env, kv, url);
+    if (url.pathname === "/stripe/webhook" && request.method === "POST") return webhook(request, env, kv);
+    if (url.pathname === "/progress" && request.method === "GET") return getProgress(request, env, kv);
+    if (url.pathname === "/progress" && request.method === "PUT") return putProgress(request, env, kv);
+    return json(env, request, 404, { error: "not-found" });
+  } catch (e) {
+    if (e && e.code === "unconfigured") return json(env, request, 503, { error: "unconfigured" });
+    if (e && e.code === "too-large") return json(env, request, 413, { error: "too-large" });
+    return json(env, request, 500, { error: "server" });
+  }
+}
+
+async function startAuth(request, env, kv) {
+  var body = await readJson(request);
+  var email = normalizeEmail(body && body.email);
+  if (!email) return json(env, request, 400, { error: "email" });
+  if (!(await rateOk(kv, email))) return json(env, request, 429, { error: "rate" });
+  var token = randomToken();
+  var hash = await sha256hex(token);
+  await kv.put("magic:" + hash, JSON.stringify({ email: email, exp: Date.now() + MAGIC_TTL * 1000 }), MAGIC_TTL);
+  var link = siteBase(env) + "/account/?token=" + encodeURIComponent(token);
+  try {
+    await sendMagicLink(env, email, link);
+  } catch (e) {
+    await kv.del("magic:" + hash);
+    if (e.code === "unconfigured") return json(env, request, 503, { error: "unconfigured" });
+    return json(env, request, 502, { error: "mail" });
+  }
+  return json(env, request, 200, { ok: true });
+}
+
+async function verifyAuth(request, env, kv) {
+  var body = await readJson(request);
+  var token = String(body && body.token || "");
+  if (!/^[A-Za-z0-9_-]{20,200}$/.test(token)) return json(env, request, 400, { error: "token" });
+  var hash = await sha256hex(token);
+  var raw = await kv.get("magic:" + hash);
+  if (!raw) return json(env, request, 400, { error: "token" });
+  await kv.del("magic:" + hash);
+  var magic;
+  try { magic = JSON.parse(raw); } catch (e) { return json(env, request, 400, { error: "token" }); }
+  if (!magic.email || !magic.exp || magic.exp < Date.now()) return json(env, request, 400, { error: "expired" });
+  var session = await createSession(env, kv, magic.email);
+  var stored = await kv.get("prog:" + magic.email);
+  var serverProg = stored ? JSON.parse(stored) : null;
+  var merged = mergeProgress(serverProg, body.progress);
+  await kv.put("prog:" + magic.email, JSON.stringify(merged));
+  var user = await publicUser(kv, magic.email);
+  var cookie = "wab_session=" + session + "; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=" + SESSION_TTL;
+  return json(env, request, 200, { token: session, email: user.email, premium: user.premium, plan: user.plan, progress: merged }, { "Set-Cookie": cookie });
+}
+
+async function me(request, env, kv) {
+  var user = await sessionUser(request, env, kv);
+  if (!user) return json(env, request, 401, { error: "auth" });
+  var pub = await publicUser(kv, user.email);
+  var stored = await kv.get("prog:" + user.email);
+  return json(env, request, 200, {
+    email: pub.email,
+    premium: pub.premium,
+    plan: pub.plan,
+    progress: stored ? JSON.parse(stored) : null
+  });
+}
+
+async function logout(request, env, kv) {
+  var user = await sessionUser(request, env, kv);
+  if (user) await kv.del("sess:" + user.token);
+  return json(env, request, 200, { ok: true }, { "Set-Cookie": "wab_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0" });
+}
+
+async function getProgress(request, env, kv) {
+  var user = await sessionUser(request, env, kv);
+  if (!user) return json(env, request, 401, { error: "auth" });
+  var stored = await kv.get("prog:" + user.email);
+  return json(env, request, 200, { progress: stored ? JSON.parse(stored) : null });
+}
+
+async function putProgress(request, env, kv) {
+  var user = await sessionUser(request, env, kv);
+  if (!user) return json(env, request, 401, { error: "auth" });
+  var body = await readJson(request);
+  var stored = await kv.get("prog:" + user.email);
+  var merged = mergeProgress(stored ? JSON.parse(stored) : null, body && body.progress);
+  await kv.put("prog:" + user.email, JSON.stringify(merged));
+  return json(env, request, 200, { progress: merged });
+}
+
+async function billingSession(request, env, kv, url) {
+  var id = url.searchParams.get("session_id") || "";
+  if (!/^cs_[A-Za-z0-9_]{6,}$/.test(id)) return json(env, request, 400, { error: "session" });
+  if (!env.STRIPE_SECRET_KEY) return json(env, request, 503, { error: "unconfigured" });
+  var res = await fetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(id), {
+    headers: { Authorization: "Bearer " + env.STRIPE_SECRET_KEY }
+  });
+  if (!res.ok) return json(env, request, 402, { error: "stripe" });
+  var session = await res.json();
+  var record = recordFromSession(session);
+  if (!record) return json(env, request, 200, { ok: true, premium: false });
+  var current = await readPaid(kv, record.email);
+  record = protectLifetime(current, record);
+  await writePaid(kv, record);
+  return json(env, request, 200, { ok: true, premium: isActive(record), email: record.email, plan: record.plan });
+}
+
+async function webhook(request, env, kv) {
+  if (!env.STRIPE_WEBHOOK_SECRET) return json(env, request, 503, { error: "unconfigured" });
+  var payload = await request.text();
+  var ok = await verifyStripeSignature(env.STRIPE_WEBHOOK_SECRET, payload, request.headers.get("Stripe-Signature") || "", Date.now());
+  if (!ok) return json(env, request, 400, { error: "signature" });
+  var event;
+  try { event = JSON.parse(payload); } catch (e) { return json(env, request, 400, { error: "json" }); }
+  if (event.id) {
+    var seen = await kv.get("evt:" + event.id);
+    if (seen) return json(env, request, 200, { ok: true, duplicate: true });
+    await kv.put("evt:" + event.id, "1", 172800);
+  }
+  await applyEvent(kv, event);
+  return json(env, request, 200, { ok: true });
+}
+
+async function applyEvent(kv, event) {
+  var obj = event.data && event.data.object;
+  if (!obj) return;
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+    var record = recordFromSession(obj);
+    if (!record) return;
+    var current = await readPaid(kv, record.email);
+    await writePaid(kv, protectLifetime(current, record));
+    return;
+  }
+  if (event.type !== "customer.subscription.updated" && event.type !== "customer.subscription.deleted") return;
+  var email = obj.customer ? await kv.get("cust:" + obj.customer) : "";
+  if (!email) return;
+  var paid = await readPaid(kv, email);
+  if (!paid) return;
+  if (paid.plan === "lifetime" && paid.status === "active") return;
+  var status = event.type === "customer.subscription.deleted" || (obj.status !== "active" && obj.status !== "trialing")
+    ? "inactive" : "active";
+  paid.status = status;
+  paid.plan = "monthly";
+  paid.subscriptionId = obj.id || paid.subscriptionId;
+  paid.updated = Date.now();
+  await writePaid(kv, paid);
+}
+
+async function readJson(request) {
+  var text = await request.text();
+  if (text.length > 100000) {
+    var err = new Error("too-large");
+    err.code = "too-large";
+    throw err;
+  }
+  if (!text) return {};
+  return JSON.parse(text);
+}
+
+function memoryKv() {
+  var map = new Map();
+  return {
+    get: async function (key) {
+      var row = map.get(key);
+      if (!row) return null;
+      if (row.exp && row.exp < Date.now()) { map.delete(key); return null; }
+      return row.value;
+    },
+    put: async function (key, value, opts) {
+      var ttl = opts && opts.expirationTtl;
+      map.set(key, { value: value, exp: ttl ? Date.now() + ttl * 1000 : 0 });
+    },
+    delete: async function (key) { map.delete(key); }
+  };
+}
+
+export { handle, mergeProgress, verifyStripeSignature, recordFromSession, applyEvent, memoryKv, hmacHex };

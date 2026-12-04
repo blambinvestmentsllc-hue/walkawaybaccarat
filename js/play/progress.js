@@ -1,5 +1,6 @@
 /* Career, mastery, daily chips, and local save for Walk Away Baccarat.
-   Play money only. Premium is a local flag until a backend verifies Stripe. */
+   Play money only. A configured auth server is the paid check. Until that
+   URL is set, a checkout session stored on this device still unlocks play. */
 (function (global) {
   "use strict";
 
@@ -148,18 +149,44 @@
   function save(p, store) {
     return withStore(store, function () {
       try { ls().setItem(KEY, JSON.stringify(p)); } catch (e) { /* private mode */ }
+      if (!store && global.WabAuth && typeof global.WabAuth.onSave === "function") {
+        try { global.WabAuth.onSave(p); } catch (e2) { /* sync is best-effort */ }
+      }
       return p;
     });
   }
 
+  function authConfigured() {
+    var cfg = global.WAB_CONFIG;
+    return !!(cfg && cfg.auth && cfg.auth.api);
+  }
+
+  function legacyPremium() {
+    try {
+      var raw = ls().getItem(PREMIUM_KEY);
+      if (!raw) return false;
+      var o = JSON.parse(raw);
+      return !!(o && typeof o.sessionId === "string" && /^cs_[A-Za-z0-9_]{6,}$/.test(o.sessionId));
+    } catch (e) { return false; }
+  }
+
+  function serverPremium() {
+    try {
+      var raw = ls().getItem("wab-entitlement");
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !o.checked) return null;
+      if (o.exp && o.exp < Date.now()) return null;
+      return !!o.active;
+    } catch (e) { return null; }
+  }
+
   function isPremium(store) {
     return withStore(store, function () {
-      try {
-        var raw = ls().getItem(PREMIUM_KEY);
-        if (!raw) return false;
-        var o = JSON.parse(raw);
-        return !!(o && typeof o.sessionId === "string" && /^cs_[A-Za-z0-9_]{6,}$/.test(o.sessionId));
-      } catch (e) { return false; }
+      if (!authConfigured()) return legacyPremium();
+      var server = serverPremium();
+      if (server === null) return legacyPremium();
+      return server;
     });
   }
 

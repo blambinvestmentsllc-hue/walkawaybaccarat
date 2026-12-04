@@ -1,0 +1,13 @@
+name = "wab-auth"
+main = "src/index.js"
+compatibility_date = "2024-12-01"
+
+# Create the namespace with `npx wrangler kv namespace create AUTH_KV`
+# and paste the id here. Do not put secrets in this file.
+[[kv_namespaces]]
+binding = "AUTH_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+SITE_URL = "https://walkawaybaccarat.com"
+ALLOWED_ORIGINS = "https://walkawaybaccarat.com,http://127.0.0.1:8766,http://localhost:8766"

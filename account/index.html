@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sign in — Walk Away Baccarat</title>
+  <meta name="description" content="Sign in with a one-time email link. The 500-hand demo does not need an account.">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://walkawaybaccarat.com/account/">
+  <meta name="theme-color" content="#070b09">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css?v=nav17">
+  <style>
+    .account-card { max-width: 36rem; }
+    .account-card form { display: grid; gap: 0.7rem; margin: 1rem 0; }
+    .account-card input[type="email"] {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 0.3rem;
+      border-radius: 12px;
+      border: 1.5px solid var(--gold);
+      background: #fffdf8;
+      color: var(--ink);
+      font: 600 1.05rem/1.2 var(--sans);
+      padding: 0.6rem 0.8rem;
+      box-sizing: border-box;
+    }
+    .account-card .status { min-height: 1.4rem; }
+  </style>
+</head>
+<body class="page-plain">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="bar">
+      <a class="wordmark" href="/"><span>Walk Away</span> Baccarat</a>
+      <nav aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/play/">Play</a>
+        <a href="/#book">Book</a>
+      </nav>
+    </div>
+  </header>
+  <main id="content">
+    <article class="wrap welcome-card account-card">
+      <p class="kicker">Account</p>
+      <h1 id="title">Sign in</h1>
+      <p id="lead">The 500-hand demo does not need an account. A link signs you in, works once, and expires in 15 minutes. Use the email from your Stripe receipt.</p>
+      <form id="form">
+        <label>Email
+          <input type="email" name="email" required autocomplete="email" placeholder="you@example.com">
+        </label>
+        <button class="btn btn-gold" type="submit">Email me a sign-in link</button>
+      </form>
+      <p class="status" id="status" role="status"></p>
+      <p id="signed" hidden></p>
+      <p><a href="/play/">Back to the table</a></p>
+      <p class="fine">21+. Play money. No cash-out. No system beats the house edge.</p>
+    </article>
+  </main>
+  <script src="/js/config.js?v=nav17"></script>
+  <script src="/js/play/engine.js?v=nav17"></script>
+  <script src="/js/play/progress.js?v=nav17"></script>
+  <script src="/js/auth.js?v=nav17"></script>
+  <script>
+  (function () {
+    var form = document.getElementById("form");
+    var status = document.getElementById("status");
+    var signed = document.getElementById("signed");
+    var title = document.getElementById("title");
+    var lead = document.getElementById("lead");
+    var params = new URLSearchParams(location.search);
+
+    function say(text) { status.textContent = text; }
+
+    function showAccount(st) {
+      title.textContent = "Account";
+      lead.textContent = st.premium
+        ? "This email has the full table. Hands, badges, and the bankroll sync while you are signed in."
+        : "Signed in. The demo is still free. Checkout with this email to keep the full table.";
+      form.hidden = true;
+      signed.hidden = false;
+      signed.innerHTML = "<strong>" + st.email + "</strong> · " + (st.premium ? "Unlocked" : "Demo")
+        + " · <button class=\"btn btn-felt\" type=\"button\" id=\"out\">Sign out</button>";
+      document.getElementById("out").onclick = function () {
+        WabAuth.logout().then(function () { location.reload(); });
+      };
+    }
+
+    WabAuth.ready.then(function () {
+      var token = params.get("token");
+      if (token) {
+        say("Checking the link…");
+        form.hidden = true;
+        WabAuth.verify(token).then(function (result) {
+          history.replaceState({}, "", "/account/");
+          if (!result.ok) {
+            form.hidden = false;
+            say("That link has expired or was already used. Ask for a new one.");
+            return;
+          }
+          location.replace("/play/");
+        }).catch(function () {
+          form.hidden = false;
+          say("The sign-in server did not answer. The demo on this device still works.");
+        });
+        return;
+      }
+      var st = WabAuth.state();
+      if (st.signedIn) showAccount(st);
+    });
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      say("Sending the link…");
+      WabAuth.start(form.email.value).then(function (result) {
+        if (result.ok) say("Check that inbox. The link works once and expires in 15 minutes.");
+        else if (result.error === "offline") say("Sign-in is not connected yet. The 500-hand demo still works, and a checkout on this device still unlocks the table.");
+        else if (result.error === "rate") say("Too many links just now. Wait a little, then try the same email.");
+        else if (result.error === "email") say("Enter a full email address.");
+        else say("That email did not send. Check the address and try again.");
+      }).catch(function () {
+        say("The sign-in server did not answer. The demo on this device still works.");
+      });
+    });
+  })();
+  </script>
+</body>
+</html>
