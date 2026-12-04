@@ -820,9 +820,9 @@ code.ref {
 .cine-grid { display: grid; align-items: center; }
 .page-home .cinema h1 {
   margin: 0;
-  max-width: 11ch;
-  font-size: clamp(2.55rem, 10.4vw, 5.5rem);
-  line-height: 0.96;
+  max-width: 12ch;
+  font-size: clamp(2.35rem, 9.2vw, 4.6rem);
+  line-height: 0.98;
   letter-spacing: -0.03em;
   text-shadow: 0 0 42px rgba(228, 207, 160, 0.18);
 }
@@ -1027,6 +1027,39 @@ code.ref {
 .steps h3 { margin: 0.25rem 0 0.35rem; }
 .steps p { margin: 0; color: rgba(243, 238, 228, 0.86); }
 .study-line { margin: 1.1rem 0 0; max-width: 42rem; color: rgba(243, 238, 228, 0.82); }
+.case-cards { display: grid; gap: 0.8rem; margin-top: 1.1rem; }
+.case-card {
+  padding: 1.15rem 1.05rem 1.05rem;
+  border-radius: 18px;
+  border: 1px solid rgba(228, 207, 160, 0.35);
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(228, 207, 160, 0.14), transparent 55%),
+    rgba(14, 36, 25, 0.72);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+}
+.case-card strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: clamp(2.7rem, 9vw, 4.2rem);
+  font-weight: 560;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--gold-2);
+}
+.case-card h3 { margin: 0.45rem 0 0.3rem; font-size: 1.35rem; }
+.case-card p { margin: 0; color: rgba(243, 238, 228, 0.86); font-size: 1.05rem; }
+.case-card.warn { border-color: rgba(224, 164, 120, 0.55); }
+.page-home .honesty {
+  margin: 0 0 1.4rem;
+  max-width: 40rem;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(228, 207, 160, 0.28);
+  color: rgba(243, 238, 228, 0.82);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.page-home .honesty a { font-weight: 700; }
 
 .page-home .strat-pills { padding-left: 0; padding-right: 28px; }
 .strat-snap {
@@ -1144,6 +1177,7 @@ code.ref {
   .seal { grid-row: auto; }
   .seals p { grid-column: auto; }
   .steps { grid-template-columns: repeat(3, 1fr); }
+  .case-cards { grid-template-columns: 1fr 1fr; align-items: stretch; }
   .offer-row { grid-template-columns: 1fr 1fr; max-width: 40rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
