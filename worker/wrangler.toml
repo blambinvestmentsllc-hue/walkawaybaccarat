@@ -10,4 +10,4 @@ id = "REPLACE_WITH_KV_NAMESPACE_ID"
 
 [vars]
 SITE_URL = "https://walkawaybaccarat.com"
-ALLOWED_ORIGINS = "https://walkawaybaccarat.com,http://127.0.0.1:8766,http://localhost:8766"
+ALLOWED_ORIGINS = "https://walkawaybaccarat.com,https://www.walkawaybaccarat.com,http://127.0.0.1:8766,http://localhost:8766"

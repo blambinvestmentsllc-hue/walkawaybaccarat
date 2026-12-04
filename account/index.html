@@ -3,17 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Restore your membership — Walk Away Baccarat</title>
-  <meta name="description" content="Continue with Google, or enter the 6-digit code from your email. The free table does not need an account.">
+  <title>Sign in — Walk Away Baccarat</title>
+  <meta name="description" content="Sign in or create an account with email and a password. The free table does not need an account.">
   <meta name="robots" content="noindex">
   <link rel="canonical" href="https://walkawaybaccarat.com/account/">
   <meta name="theme-color" content="#070b09">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/styles.css?v=nav41">
+  <link rel="stylesheet" href="/css/styles.css?v=nav42">
   <style>
     .account-card { max-width: 36rem; }
     .account-card form { display: grid; gap: 0.7rem; margin: 1rem 0; }
-    .account-card input[type="email"] {
+    .account-card form[hidden], #reset-more[hidden] { display: none; }
+    .account-card input[type="email"],
+    .account-card input[type="password"],
+    .account-card input[type="text"] {
       width: 100%;
       min-height: 48px;
       margin-top: 0.3rem;
@@ -25,21 +28,15 @@
       padding: 0.6rem 0.8rem;
       box-sizing: border-box;
     }
+    .pwrow { position: relative; }
+    .pwrow input { padding-right: 4.8rem; }
+    .account-card .showpw { position: absolute; right: 6px; bottom: 6px; width: auto; min-height: 36px; padding: 0 0.75rem; }
+    .tabs { display: flex; gap: 0.45rem; margin-top: 0.8rem; }
+    .tabs button { flex: 1; }
+    .tabs button[aria-selected="true"] { background: var(--gold); color: #1a1408; }
+    .textbtn { background: none; border: 0; color: var(--gold); font: 600 1rem/1.3 var(--sans); padding: 0; text-align: left; cursor: pointer; }
     .account-card .status { min-height: 1.4rem; }
-    .codeboxes { display: flex; gap: 0.45rem; margin: 0.8rem 0; }
-    .codeboxes input {
-      width: 2.7rem;
-      height: 3.1rem;
-      text-align: center;
-      font: 700 1.35rem/1 var(--sans);
-      border-radius: 12px;
-      border: 1.5px solid var(--gold);
-      background: #fffdf8;
-      color: var(--ink);
-    }
-    #googleSlot { min-height: 44px; margin: 0.6rem 0 1rem; }
-    #googleSlot[hidden] { display: none; }
-    #resend[disabled] { opacity: 0.55; }
+    .account-card .btn { width: 100%; }
   </style>
 </head>
 <body class="page-plain">
@@ -57,53 +54,108 @@
   <main id="content">
     <article class="wrap welcome-card account-card">
       <p class="kicker">Account</p>
-      <h1 id="title">Restore your membership</h1>
-      <p id="lead">Continue with Google, or use a code from your email. The free table does not need an account.</p>
-      <div id="googleSlot" hidden></div>
-      <form id="form">
-        <label>Email
-          <input id="email" type="email" name="email" required autocomplete="email" placeholder="you@example.com">
-        </label>
-        <button class="btn btn-gold" type="submit">Email me a code</button>
-      </form>
-      <div id="codeStep" hidden>
-        <p>Enter the 6-digit code.</p>
-        <div class="codeboxes" id="boxes"></div>
-        <button class="btn btn-felt" type="button" id="resend" disabled>Resend code</button>
+      <h1 id="title">Sign in</h1>
+      <p id="lead">The free table does not need an account.</p>
+      <div class="tabs" id="tabs" role="tablist">
+        <button type="button" id="tab-in" role="tab" aria-selected="true" aria-controls="form-in">Sign in</button>
+        <button type="button" id="tab-up" role="tab" aria-selected="false" aria-controls="form-up">Create account</button>
       </div>
+      <form id="form-in" method="post" action="/account/" autocomplete="on">
+        <label>Email
+          <input id="signin-email" name="email" type="email" autocomplete="email" required>
+        </label>
+        <div class="pwrow">
+          <label>Password
+            <input id="signin-password" name="password" type="password" autocomplete="current-password" minlength="8" required>
+          </label>
+          <button class="btn btn-felt showpw" type="button" data-for="signin-password" aria-pressed="false">Show</button>
+        </div>
+        <button class="btn btn-gold" type="submit">Sign in</button>
+        <button class="textbtn" type="button" id="forgot">Forgot password?</button>
+      </form>
+      <form id="form-up" method="post" action="/account/" autocomplete="on" hidden>
+        <label>Email
+          <input id="create-email" name="email" type="email" autocomplete="email" required>
+        </label>
+        <div class="pwrow">
+          <label>Password
+            <input id="create-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+          </label>
+          <button class="btn btn-felt showpw" type="button" data-for="create-password" aria-pressed="false">Show</button>
+        </div>
+        <button class="btn btn-gold" type="submit">Create account</button>
+      </form>
+      <form id="form-reset" method="post" action="/account/" autocomplete="on" hidden>
+        <label>Email
+          <input id="reset-email" name="email" type="email" autocomplete="email" required>
+        </label>
+        <div id="reset-more" hidden>
+          <label>Code
+            <input id="reset-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}">
+          </label>
+          <div class="pwrow">
+            <label>New password
+              <input id="reset-password" name="password" type="password" autocomplete="new-password" minlength="8">
+            </label>
+            <button class="btn btn-felt showpw" type="button" data-for="reset-password" aria-pressed="false">Show</button>
+          </div>
+        </div>
+        <button class="btn btn-gold" type="submit" id="reset-submit">Email me a code</button>
+        <button class="textbtn" type="button" id="reset-back">Back</button>
+      </form>
       <p class="status" id="status" role="status"></p>
       <p id="signed" hidden></p>
       <p><a href="/play/">Back to the table</a></p>
       <p class="fine">21+. Play money. No cash-out. No system beats the house edge.</p>
     </article>
   </main>
-  <script src="/js/config.js?v=nav41"></script>
-  <script src="/js/play/engine.js?v=nav41"></script>
-  <script src="/js/play/progress.js?v=nav41"></script>
-  <script src="/js/auth.js?v=nav41"></script>
+  <script src="/js/config.js?v=nav42"></script>
+  <script src="/js/play/engine.js?v=nav42"></script>
+  <script src="/js/play/progress.js?v=nav42"></script>
+  <script src="/js/auth.js?v=nav42"></script>
   <script>
   (function () {
-    var form = document.getElementById("form");
+    var formIn = document.getElementById("form-in");
+    var formUp = document.getElementById("form-up");
+    var formReset = document.getElementById("form-reset");
+    var tabs = document.getElementById("tabs");
     var status = document.getElementById("status");
     var signed = document.getElementById("signed");
     var title = document.getElementById("title");
     var lead = document.getElementById("lead");
-    var codeStep = document.getElementById("codeStep");
-    var boxes = document.getElementById("boxes");
-    var resend = document.getElementById("resend");
-    var emailInput = document.getElementById("email");
-    var inputs = [];
-    var wait = 0;
-    var timer = 0;
+    var resetMore = document.getElementById("reset-more");
+    var resetSubmit = document.getElementById("reset-submit");
 
-    function say(text) { status.textContent = text; }
+    function say(text) { status.textContent = text || ""; }
+
+    function showTab(which) {
+      var signin = which !== "create";
+      formIn.hidden = !signin;
+      formUp.hidden = signin;
+      formReset.hidden = true;
+      tabs.hidden = false;
+      document.getElementById("tab-in").setAttribute("aria-selected", signin ? "true" : "false");
+      document.getElementById("tab-up").setAttribute("aria-selected", signin ? "false" : "true");
+      title.textContent = signin ? "Sign in" : "Create account";
+      if (location.hash !== (signin ? "#signin" : "#create")) history.replaceState({}, "", signin ? "/account/#signin" : "/account/#create");
+    }
+
+    function showReset() {
+      formIn.hidden = true;
+      formUp.hidden = true;
+      tabs.hidden = true;
+      formReset.hidden = false;
+      title.textContent = "Forgot password?";
+      lead.textContent = "We'll email a 6-digit code. Then choose a new password.";
+    }
 
     function showAccount(st) {
       title.textContent = "You're in";
       lead.textContent = st.premium ? "The full table is open on this device." : "Signed in. The free table is still here.";
-      form.hidden = true;
-      codeStep.hidden = true;
-      document.getElementById("googleSlot").hidden = true;
+      formIn.hidden = true;
+      formUp.hidden = true;
+      formReset.hidden = true;
+      tabs.hidden = true;
       signed.hidden = false;
       signed.innerHTML = "<strong>" + st.email + "</strong> · " + (st.premium ? "Unlocked" : "Free")
         + " · <button class=\"btn btn-felt\" type=\"button\" id=\"out\">Sign out</button>";
@@ -112,120 +164,79 @@
       };
     }
 
-    function digits() {
-      return inputs.map(function (el) { return el.value.replace(/\D/g, ""); }).join("");
+    function done(result) {
+      if (result && result.ok && result.email) {
+        location.replace("/play/");
+        return;
+      }
+      say(result && result.message ? result.message : "That did not work. Try again.");
     }
 
-    function fill(raw) {
-      var chars = String(raw || "").replace(/\D/g, "").slice(0, 6).split("");
-      inputs.forEach(function (el, i) { el.value = chars[i] || ""; });
-      var next = inputs[Math.min(chars.length, 5)];
-      if (next) next.focus();
-      if (chars.length === 6) submitCode();
-    }
-
-    function armResend() {
-      wait = 30;
-      resend.disabled = true;
-      resend.textContent = "Resend code in 30s";
-      clearInterval(timer);
-      timer = setInterval(function () {
-        wait -= 1;
-        if (wait <= 0) {
-          clearInterval(timer);
-          resend.disabled = false;
-          resend.textContent = "Resend code";
-          return;
-        }
-        resend.textContent = "Resend code in " + wait + "s";
-      }, 1000);
-    }
-
-    function sendCode() {
-      say("Sending the code…");
-      return WabAuth.start(emailInput.value).then(function (result) {
-        if (result.ok) {
-          form.hidden = true;
-          codeStep.hidden = false;
-          say("Check your email for the code.");
-          armResend();
-          inputs[0].focus();
-          return;
-        }
-        if (result.error === "rate") say("Too many codes just now. Wait a little, then try the same email.");
-        else if (result.error === "email") say("Enter a full email address.");
-        else if (result.error === "offline") say("Sign-in is not connected yet. The free table still works.");
-        else say("That email did not send. Check the address and try again.");
-      }).catch(function () {
-        say("The sign-in server did not answer. The free table still works.");
+    document.querySelectorAll(".showpw").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var field = document.getElementById(btn.getAttribute("data-for"));
+        var show = field.type === "password";
+        field.type = show ? "text" : "password";
+        btn.textContent = show ? "Hide" : "Show";
+        btn.setAttribute("aria-pressed", show ? "true" : "false");
       });
-    }
-
-    function submitCode() {
-      var code = digits();
-      if (code.length !== 6) return;
-      say("Checking the code…");
-      WabAuth.code(emailInput.value, code).then(function (result) {
-        if (result.ok) {
-          location.replace("/play/");
-          return;
-        }
-        say("That code did not match. Try again.");
-        inputs.forEach(function (el) { el.value = ""; });
-        inputs[0].focus();
-      }).catch(function () {
-        say("The sign-in server did not answer. The free table still works.");
-      });
-    }
-
-    for (var i = 0; i < 6; i++) {
-      var field = document.createElement("input");
-      field.inputMode = "numeric";
-      field.maxLength = 1;
-      field.autocomplete = i === 0 ? "one-time-code" : "off";
-      field.setAttribute("aria-label", "Digit " + (i + 1));
-      field.addEventListener("input", function (ev) {
-        var el = ev.target;
-        var raw = el.value.replace(/\D/g, "");
-        if (raw.length > 1) { fill(raw); return; }
-        el.value = raw;
-        if (raw && el.nextElementSibling) el.nextElementSibling.focus();
-        if (digits().length === 6) submitCode();
-      });
-      field.addEventListener("keydown", function (ev) {
-        if (ev.key === "Backspace" && !ev.target.value && ev.target.previousElementSibling) {
-          ev.target.previousElementSibling.focus();
-        }
-      });
-      field.addEventListener("paste", function (ev) {
-        ev.preventDefault();
-        var text = (ev.clipboardData || window.clipboardData).getData("text");
-        fill(text);
-      });
-      boxes.appendChild(field);
-      inputs.push(field);
-    }
-
-    form.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      sendCode();
     });
-    resend.addEventListener("click", function () { sendCode(); });
 
-    function signedInFromGoogle(result) {
-      if (result && result.ok) location.replace("/play/");
-    }
+    document.getElementById("tab-in").onclick = function () { say(""); showTab("signin"); };
+    document.getElementById("tab-up").onclick = function () { say(""); showTab("create"); };
+    document.getElementById("forgot").onclick = function () {
+      say("");
+      document.getElementById("reset-email").value = document.getElementById("signin-email").value;
+      showReset();
+    };
+    document.getElementById("reset-back").onclick = function () { say(""); showTab("signin"); };
+
+    formIn.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      say("Signing in…");
+      WabAuth.login(formIn.email.value, formIn.password.value).then(done).catch(function () {
+        say("The sign-in server did not answer. The free table still works.");
+      });
+    });
+    formUp.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (formUp.password.value.length < 8) { say("Use at least 8 characters."); return; }
+      say("Creating the account…");
+      WabAuth.register(formUp.email.value, formUp.password.value).then(function (result) {
+        if (result && result.error === "nopassword") { showReset(); document.getElementById("reset-email").value = formUp.email.value; }
+        done(result);
+      }).catch(function () {
+        say("The sign-in server did not answer. The free table still works.");
+      });
+    });
+    formReset.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (resetMore.hidden) {
+        say("Sending the code…");
+        WabAuth.resetStart(formReset.email.value).then(function () {
+          resetMore.hidden = false;
+          document.getElementById("reset-code").required = true;
+          document.getElementById("reset-password").required = true;
+          resetSubmit.textContent = "Save new password";
+          say("Check your email for the code.");
+          document.getElementById("reset-code").focus();
+        }).catch(function () {
+          say("The sign-in server did not answer. The free table still works.");
+        });
+        return;
+      }
+      if (formReset.password.value.length < 8) { say("Use at least 8 characters."); return; }
+      say("Saving the password…");
+      WabAuth.resetFinish(formReset.email.value, formReset.code.value, formReset.password.value).then(done).catch(function () {
+        say("The sign-in server did not answer. The free table still works.");
+      });
+    });
 
     WabAuth.ready.then(function () {
-      if (WabAuth.state().signedIn) {
-        showAccount(WabAuth.state());
-        return;
-      }
-      if (!WabAuth.googleClientId()) {
-        lead.textContent = "Enter your email. We'll send a 6-digit code. The free table does not need an account.";
-        return;
-      }
-      WabAuth.renderGoogle(document.getElementById("googleSlot"), { oneTap: true, onDone: signedInFromGoogle });
+      if (WabAuth.state().signedIn) { showAccount(WabAuth.state()); return; }
+      if (location.hash === "#create") showTab("create");
+      else if (location.hash === "#reset") showReset();
+      else showTab("signin");
     });
   })();
   </script>

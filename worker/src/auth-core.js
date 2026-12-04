@@ -2,6 +2,8 @@
    Secrets stay in the Worker environment. This file has none. */
 
 var CODE_TTL = 10 * 60;
+var RESET_TTL = 15 * 60;
+var PBKDF2_ITERS = 100000;
 var SESSION_TTL = 30 * 24 * 60 * 60;
 var CODE_ATTEMPTS = 5;
 var jwksCache = { keys: null, at: 0 };
@@ -16,7 +18,7 @@ function json(env, request, status, body, extra) {
 
 function corsHeaders(request, env) {
   var origin = request.headers.get("Origin") || "";
-  var allowed = String(env.ALLOWED_ORIGINS || "https://walkawaybaccarat.com")
+  var allowed = String(env.ALLOWED_ORIGINS || "https://walkawaybaccarat.com,https://www.walkawaybaccarat.com")
     .split(",").map(function (s) { return s.trim(); }).filter(Boolean);
   var headers = {
     "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
@@ -295,8 +297,8 @@ async function sessionUser(request, env, kv) {
   } catch (e) { return null; }
 }
 
-async function sendCode(env, email, code) {
-  var text = "Your Walk Away Baccarat code: " + code;
+async function sendCode(env, email, code, kind) {
+  var text = "Your Walk Away Baccarat " + (kind || "code") + ": " + code;
   if (typeof env.MAILER === "function") return env.MAILER({ email: email, code: code, text: text });
   if (!env.RESEND_API_KEY || !env.MAIL_FROM) {
     var err = new Error("unconfigured");
@@ -327,13 +329,71 @@ function clientIp(request) {
   return request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "local";
 }
 
-async function rateOk(kv, bucket) {
+async function rateOk(kv, bucket, limit, ttl) {
   var key = "rate:" + bucket;
   var raw = await kv.get(key);
   var count = raw ? Number(raw) : 0;
-  if (count >= 5) return false;
-  await kv.put(key, String(count + 1), 3600);
+  if (count >= (limit || 5)) return false;
+  await kv.put(key, String(count + 1), ttl || 3600);
   return true;
+}
+
+function b64(bytes) {
+  var bin = "";
+  for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function b64bytes(text) {
+  var bin = atob(text);
+  var out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function pbkdf2(password, salt, iterations) {
+  var key = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(password)), "PBKDF2", false, ["deriveBits"]);
+  var bits = await crypto.subtle.deriveBits({
+    name: "PBKDF2",
+    hash: "SHA-256",
+    salt: salt,
+    iterations: iterations || PBKDF2_ITERS
+  }, key, 256);
+  return new Uint8Array(bits);
+}
+
+async function hashPassword(password) {
+  var salt = new Uint8Array(16);
+  crypto.getRandomValues(salt);
+  var hash = await pbkdf2(password, salt, PBKDF2_ITERS);
+  return { salt: b64(salt), hash: b64(hash), iterations: PBKDF2_ITERS };
+}
+
+async function passwordMatches(password, user) {
+  var salt = user && user.salt ? b64bytes(user.salt) : new Uint8Array(16);
+  if (!(user && user.salt)) salt[0] = 7;
+  var computed = b64(await pbkdf2(password, salt, (user && user.iterations) || PBKDF2_ITERS));
+  var expected = user && user.hash && user.hash.length === computed.length ? user.hash : computed.slice(0, -1) + (computed.slice(-1) === "A" ? "B" : "A");
+  var match = safeEqual(computed, expected);
+  return !!(user && user.hash && user.salt) && match;
+}
+
+async function readUser(kv, email) {
+  var raw = await kv.get("user:" + email);
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch (e) { return null; }
+}
+
+async function writeUser(kv, email, patch) {
+  var cur = (await readUser(kv, email)) || { email: email };
+  Object.keys(patch || {}).forEach(function (k) { cur[k] = patch[k]; });
+  cur.email = email;
+  await kv.put("user:" + email, JSON.stringify(cur));
+  return cur;
+}
+
+function passwordOk(password) {
+  return typeof password === "string" && password.length >= 8;
 }
 
 function siteBase(env) {
@@ -371,8 +431,11 @@ async function handle(request, env) {
         webhook: !!env.STRIPE_WEBHOOK_SECRET
       });
     }
-    if (url.pathname === "/auth/start" && request.method === "POST") return startAuth(request, env, kv);
-    if (url.pathname === "/auth/code" && request.method === "POST") return verifyCode(request, env, kv);
+    if (url.pathname === "/auth/register" && request.method === "POST") return registerAuth(request, env, kv);
+    if (url.pathname === "/auth/login" && request.method === "POST") return loginAuth(request, env, kv);
+    if (url.pathname === "/auth/password" && request.method === "POST") return setPassword(request, env, kv);
+    if (url.pathname === "/auth/reset/start" && request.method === "POST") return resetStart(request, env, kv);
+    if (url.pathname === "/auth/reset/finish" && request.method === "POST") return resetFinish(request, env, kv);
     if (url.pathname === "/auth/google" && request.method === "POST") return googleAuth(request, env, kv);
     if (url.pathname === "/auth/me" && request.method === "GET") return me(request, env, kv);
     if (url.pathname === "/auth/logout" && request.method === "POST") return logout(request, env, kv);
@@ -413,50 +476,90 @@ async function openSession(env, request, kv, email, progress) {
   }, { "Set-Cookie": sessionCookie(session, SESSION_TTL) });
 }
 
-async function startAuth(request, env, kv) {
-  var body = await readJson(request);
-  var email = normalizeEmail(body && body.email);
-  if (!email) return json(env, request, 400, { error: "email" });
-  if (!(await rateOk(kv, "email:" + email))) return json(env, request, 429, { error: "rate" });
-  if (!(await rateOk(kv, "ip:" + clientIp(request)))) return json(env, request, 429, { error: "rate" });
-  var code = sixDigit();
-  var hash = await sha256hex(email + ":" + code);
-  await kv.put("code:" + email, JSON.stringify({ hash: hash, attempts: 0, exp: Date.now() + CODE_TTL * 1000 }), CODE_TTL);
-  try {
-    await sendCode(env, email, code);
-  } catch (e) {
-    await kv.del("code:" + email);
-    if (e.code === "unconfigured") return json(env, request, 503, { error: "unconfigured" });
-    return json(env, request, 502, { error: "mail" });
-  }
-  return json(env, request, 200, { ok: true });
-}
-
-async function verifyCode(request, env, kv) {
-  var body = await readJson(request);
-  var email = normalizeEmail(body && body.email);
-  var code = String(body && body.code || "").replace(/\D/g, "");
-  if (!email || !/^\d{6}$/.test(code)) return json(env, request, 400, { error: "code" });
-  var raw = await kv.get("code:" + email);
-  if (!raw) return json(env, request, 400, { error: "code" });
+async function takeCode(kv, key, email, code) {
+  if (!email || !/^\d{6}$/.test(code)) return false;
+  var raw = await kv.get(key);
+  if (!raw) return false;
   var row;
-  try { row = JSON.parse(raw); } catch (e) { return json(env, request, 400, { error: "code" }); }
+  try { row = JSON.parse(raw); } catch (e) { return false; }
   if (!row || row.attempts >= CODE_ATTEMPTS || !row.exp || row.exp < Date.now()) {
-    await kv.del("code:" + email);
-    return json(env, request, 400, { error: "code" });
+    await kv.del(key);
+    return false;
   }
   var hash = await sha256hex(email + ":" + code);
   if (!safeEqual(hash, row.hash || "")) {
     row.attempts += 1;
-    if (row.attempts >= CODE_ATTEMPTS) {
-      await kv.del("code:" + email);
-    } else {
-      var ttl = Math.max(60, Math.ceil((row.exp - Date.now()) / 1000));
-      await kv.put("code:" + email, JSON.stringify(row), ttl);
-    }
-    return json(env, request, 400, { error: "code" });
+    if (row.attempts >= CODE_ATTEMPTS) await kv.del(key);
+    else await kv.put(key, JSON.stringify(row), Math.max(60, Math.ceil((row.exp - Date.now()) / 1000)));
+    return false;
   }
-  await kv.del("code:" + email);
+  await kv.del(key);
+  return true;
+}
+
+async function registerAuth(request, env, kv) {
+  var body = await readJson(request);
+  var email = normalizeEmail(body && body.email);
+  var password = String(body && body.password || "");
+  if (!email) return json(env, request, 400, { error: "email" });
+  if (!passwordOk(password)) return json(env, request, 400, { error: "password", message: "Use at least 8 characters." });
+  var existing = await readUser(kv, email);
+  var paid = await readPaid(kv, email);
+  if (existing && existing.hash) return json(env, request, 409, { error: "exists", message: "That email already has a password. Sign in." });
+  if (existing || paid) return json(env, request, 409, { error: "nopassword", message: "This email already has a purchase. Use Forgot password to set one." });
+  var cred = await hashPassword(password);
+  await writeUser(kv, email, cred);
+  return openSession(env, request, kv, email, body.progress);
+}
+
+async function loginAuth(request, env, kv) {
+  var body = await readJson(request);
+  var email = normalizeEmail(body && body.email);
+  var password = String(body && body.password || "");
+  if (!email || !password) return json(env, request, 401, { error: "auth", message: "Wrong email or password" });
+  if (!(await rateOk(kv, "login-email:" + email, 10, 15 * 60))) return json(env, request, 429, { error: "rate", message: "Too many tries. Wait a little, then try again." });
+  if (!(await rateOk(kv, "login-ip:" + clientIp(request), 10, 15 * 60))) return json(env, request, 429, { error: "rate", message: "Too many tries. Wait a little, then try again." });
+  var user = email ? await readUser(kv, email) : null;
+  var ok = await passwordMatches(password, user);
+  if (!ok) return json(env, request, 401, { error: "auth", message: "Wrong email or password" });
+  return openSession(env, request, kv, email, body.progress);
+}
+
+async function setPassword(request, env, kv) {
+  var session = await sessionUser(request, env, kv);
+  if (!session) return json(env, request, 401, { error: "auth" });
+  var body = await readJson(request);
+  var password = String(body && body.password || "");
+  if (!passwordOk(password)) return json(env, request, 400, { error: "password", message: "Use at least 8 characters." });
+  var cred = await hashPassword(password);
+  await writeUser(kv, session.email, cred);
+  return json(env, request, 200, { ok: true, email: session.email });
+}
+
+async function resetStart(request, env, kv) {
+  var body = await readJson(request);
+  var email = normalizeEmail(body && body.email);
+  if (email && await rateOk(kv, "reset-email:" + email, 5, 3600) && await rateOk(kv, "reset-ip:" + clientIp(request), 5, 3600)) {
+    var known = await readUser(kv, email) || await readPaid(kv, email);
+    if (known) {
+      var code = sixDigit();
+      var hash = await sha256hex(email + ":" + code);
+      await kv.put("reset:" + email, JSON.stringify({ hash: hash, attempts: 0, exp: Date.now() + RESET_TTL * 1000 }), RESET_TTL);
+      try { await sendCode(env, email, code, "reset code"); } catch (e) { await kv.del("reset:" + email); }
+    }
+  }
+  return json(env, request, 200, { ok: true });
+}
+
+async function resetFinish(request, env, kv) {
+  var body = await readJson(request);
+  var email = normalizeEmail(body && body.email);
+  var code = String(body && body.code || "").replace(/\D/g, "");
+  var password = String(body && body.password || "");
+  if (!passwordOk(password)) return json(env, request, 400, { error: "password", message: "Use at least 8 characters." });
+  if (!(await takeCode(kv, "reset:" + email, email, code))) return json(env, request, 400, { error: "code", message: "That code did not match." });
+  var cred = await hashPassword(password);
+  await writeUser(kv, email, cred);
   return openSession(env, request, kv, email, body.progress);
 }
 
@@ -597,6 +700,7 @@ async function billingSession(request, env, kv, url) {
   if (active) {
     var prior = await kv.get("prog:" + record.email);
     if (!prior) await kv.put("prog:" + record.email, JSON.stringify(sanitizeProgress({})));
+    if (!(await readUser(kv, record.email))) await writeUser(kv, record.email, { email: record.email });
     token = await createSession(env, kv, record.email);
     extra = { "Set-Cookie": sessionCookie(token, SESSION_TTL) };
   }

@@ -12,7 +12,13 @@
   <meta property="og:image" content="https://walkawaybaccarat.com/assets/og.png">
   <meta name="theme-color" content="#0e2419">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/styles.css?v=nav41">
+  <link rel="stylesheet" href="/css/styles.css?v=nav42">
+  <style>
+    .welcome-card form { display: grid; gap: 0.7rem; margin: 1rem 0; }
+    .welcome-card form[hidden] { display: none; }
+    .welcome-card input { width: 100%; min-height: 48px; margin-top: 0.3rem; border-radius: 12px; border: 1.5px solid var(--gold); background: #fffdf8; color: var(--ink); font: 600 1.05rem/1.2 var(--sans); padding: 0.6rem 0.8rem; box-sizing: border-box; }
+    .welcome-card .btn { width: auto; }
+  </style>
 </head>
 <body class="page-welcome">
   <header class="site-header">
@@ -31,16 +37,24 @@
       <p>If Stripe sent you here, checkout finished. Early access is tied to the email on your Stripe receipt. This page never sees your card.</p>
       <p id="checkout-missing">No checkout reference was attached to this link. If you just paid, the receipt from Stripe is the record that matters.</p>
       <p id="checkout-ref" hidden>Checkout reference<br><code class="ref" id="ref-value"></code></p>
-      <p id="checkout-status">The free Trip Bankroll Calculator is ready now. The rest of the lab is in early access, and we’ll use the address you checked out with.</p>
-      <p><a class="btn btn-felt" href="/try/">Open the free calculator</a> <a class="btn btn-gold" href="/play/">Play free at Vegas</a></p>
-      <p><a class="js-signin" href="/account/">Sign in</a> with the email from the receipt to keep the unlock on another device.</p>
+      <p id="checkout-status">You're in. The full table is open on this device.</p>
+      <form id="setpass" method="post" action="/lab/welcome/" autocomplete="on" hidden>
+        <h2>Set a password for other devices</h2>
+        <label>Email
+          <input id="pass-email" name="email" type="email" autocomplete="email">
+        </label>
+        <label>Password
+          <input id="pass-new" name="password" type="password" autocomplete="new-password" minlength="8" required>
+        </label>
+        <p><button class="btn btn-gold" type="submit">Save password</button> <button class="btn btn-felt" type="button" id="skip">Skip</button></p>
+      </form>
       <p class="fine">21+. For education and entertainment. No system beats the house edge. Help: <a href="tel:18004262537">1-800-GAMBLER</a>.</p>
     </article>
   </main>
-  <script src="/js/config.js?v=nav41"></script>
-  <script src="/js/play/engine.js?v=nav41"></script>
-  <script src="/js/play/progress.js?v=nav41"></script>
-  <script src="/js/auth.js?v=nav41"></script>
+  <script src="/js/config.js?v=nav42"></script>
+  <script src="/js/play/engine.js?v=nav42"></script>
+  <script src="/js/play/progress.js?v=nav42"></script>
+  <script src="/js/auth.js?v=nav42"></script>
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
@@ -48,6 +62,23 @@
       var missing = document.getElementById("checkout-missing");
       var box = document.getElementById("checkout-ref");
       var code = document.getElementById("ref-value");
+      var form = document.getElementById("setpass");
+      var status = document.getElementById("checkout-status");
+      function go() { window.location.replace("/play/?unlocked=1"); }
+      var skip = document.getElementById("skip");
+      if (skip) skip.onclick = go;
+      if (form) form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var password = document.getElementById("pass-new").value;
+        if (password.length < 8) { if (status) status.textContent = "Use at least 8 characters."; return; }
+        if (!window.WabAuth) { go(); return; }
+        WabAuth.setPassword(password).then(function (result) {
+          if (result && result.ok) { go(); return; }
+          if (status) status.textContent = (result && result.message) || "Skip for now. You can set a password from Sign in.";
+        }).catch(function () {
+          if (status) status.textContent = "Skip for now. You can set a password from Sign in.";
+        });
+      });
       if (!raw || !box || !code) return;
       var clean = raw.trim();
       if (!/^[A-Za-z0-9_\-]{8,255}$/.test(clean)) return;
@@ -55,7 +86,6 @@
       box.hidden = false;
       if (missing) missing.hidden = true;
       if (clean.indexOf("cs_") === 0) {
-        var status = document.getElementById("checkout-status");
         try {
           var existing = JSON.parse(localStorage.getItem("wab-premium") || "null");
           if (!(existing && existing.confirmed)) {
@@ -67,23 +97,17 @@
           }
         } catch (e) {}
         if (status) status.textContent = "You're in. The full table is open on this device.";
-        var left = false;
-        function go() {
-          if (left) return;
-          left = true;
-          window.location.replace("/play/?unlocked=1");
-        }
+        if (form) form.hidden = false;
         function answered(result) {
           var decision = window.WabProgress ? WabProgress.settleLocalCheckout(result) : "keep";
           if (decision === "clear") {
-            left = true;
-            if (status) status.innerHTML = 'We couldn\'t confirm that payment. <a href="/account/">Restore access</a>';
+            if (form) form.hidden = true;
+            if (status) status.innerHTML = 'We couldn\'t confirm that payment. <a href="/account/#signin">Sign in</a>';
             return;
           }
-          go();
+          if (result && result.email) document.getElementById("pass-email").value = result.email;
         }
-        window.setTimeout(go, 600);
-        if (window.WabAuth) WabAuth.confirmCheckout(clean).then(answered).catch(function () { answered({ pending: true, fallback: true }); });
+        if (window.WabAuth) WabAuth.confirmCheckout(clean).then(answered).catch(function () {});
       }
     })();
   </script>

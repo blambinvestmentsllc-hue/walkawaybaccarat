@@ -108,7 +108,7 @@
     var st = state();
     var nodes = document.querySelectorAll(".js-signin");
     for (var i = 0; i < nodes.length; i++) {
-      nodes[i].textContent = st.signedIn ? "Account" : "Restore";
+      nodes[i].textContent = st.signedIn ? "Account" : "Sign in";
       nodes[i].setAttribute("href", "/account/");
     }
   }
@@ -161,25 +161,49 @@
     paint();
   }
 
-  async function start(address) {
-    var data = await call("/auth/start", { method: "POST", body: JSON.stringify({ email: address }) });
-    if (data.status === 200) return { ok: true };
-    if (data.error === "unconfigured" || data.status === 503 || data.code === "unconfigured") return { ok: false, error: "offline" };
-    if (data.status === 429) return { ok: false, error: "rate" };
-    if (data.error === "email" || data.status === 400) return { ok: false, error: "email" };
-    return { ok: false, error: "mail" };
+  function localProgress() {
+    try { return global.WabProgress ? global.WabProgress.load() : null; } catch (e) { return null; }
   }
 
-  async function code(address, digits) {
-    var local = null;
-    try { local = global.WabProgress ? global.WabProgress.load() : null; } catch (e) { local = null; }
-    var data = await call("/auth/code", {
-      method: "POST",
-      body: JSON.stringify({ email: address, code: digits, progress: local })
-    });
-    if (data.status !== 200 || !data.token) return { ok: false, error: data.error || "code" };
-    rememberSession(data);
-    return { ok: true, email: data.email, premium: !!data.premium };
+  function authResult(data) {
+    if (data.status === 200 && data.token) {
+      rememberSession(data);
+      return { ok: true, email: data.email, premium: !!data.premium };
+    }
+    if (data.status === 200 && data.ok) return { ok: true, email: data.email };
+    if (data.status === 429) return { ok: false, error: "rate", message: data.message || "Too many tries. Wait a little, then try again." };
+    if (data.error === "nopassword") return { ok: false, error: "nopassword", message: data.message || "Use Forgot password to set one." };
+    if (data.error === "exists") return { ok: false, error: "exists", message: data.message || "That email already has a password. Sign in." };
+    if (data.error === "password") return { ok: false, error: "password", message: data.message || "Use at least 8 characters." };
+    if (data.status === 401) return { ok: false, error: "auth", message: data.message || "Wrong email or password" };
+    if (data.code === "unconfigured" || data.status === 503) return { ok: false, error: "offline", message: "Sign-in is not connected yet. The free table still works." };
+    return { ok: false, error: data.error || "fail", message: data.message || "That did not work. Try again." };
+  }
+
+  async function register(address, password) {
+    var data = await call("/auth/register", { method: "POST", body: JSON.stringify({ email: address, password: password, progress: localProgress() }) });
+    return authResult(data);
+  }
+
+  async function login(address, password) {
+    var data = await call("/auth/login", { method: "POST", body: JSON.stringify({ email: address, password: password, progress: localProgress() }) });
+    return authResult(data);
+  }
+
+  async function setPassword(password) {
+    var data = await call("/auth/password", { method: "POST", body: JSON.stringify({ password: password }) });
+    return authResult(data);
+  }
+
+  async function resetStart(address) {
+    var data = await call("/auth/reset/start", { method: "POST", body: JSON.stringify({ email: address }) });
+    if (data.status === 200) return { ok: true };
+    return authResult(data);
+  }
+
+  async function resetFinish(address, digits, password) {
+    var data = await call("/auth/reset/finish", { method: "POST", body: JSON.stringify({ email: address, code: digits, password: password, progress: localProgress() }) });
+    return authResult(data);
   }
 
   var gisPromise = null;
@@ -335,8 +359,11 @@
   global.WabAuth = {
     ready: ready,
     state: state,
-    start: start,
-    code: code,
+    register: register,
+    login: login,
+    setPassword: setPassword,
+    resetStart: resetStart,
+    resetFinish: resetFinish,
     google: google,
     googleClientId: googleClientId,
     renderGoogle: renderGoogle,

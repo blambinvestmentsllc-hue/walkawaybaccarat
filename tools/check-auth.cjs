@@ -25,7 +25,7 @@ function req(url, opts) {
     SESSION_SECRET: "test-session-secret",
     STRIPE_WEBHOOK_SECRET: "whsec_test_secret",
     SITE_URL: "http://127.0.0.1:8766",
-    ALLOWED_ORIGINS: "http://127.0.0.1:8766,https://walkawaybaccarat.com",
+    ALLOWED_ORIGINS: "http://127.0.0.1:8766,https://walkawaybaccarat.com,https://www.walkawaybaccarat.com",
     MAILER: async function (msg) { mailbox.push(msg); }
   };
 
@@ -35,18 +35,6 @@ function req(url, opts) {
     assert(!banned.test(text), "no live secrets in " + rel);
   });
 
-  let res = await core.handle(req("http://auth.test/auth/start", {
-    method: "POST",
-    headers: { Origin: "http://127.0.0.1:8766", "Content-Type": "application/json" },
-    body: JSON.stringify({ email: "Buyer@Example.com" })
-  }), env);
-  assert(res.status === 200, "email code starts");
-  assert(res.headers.get("Access-Control-Allow-Origin") === "http://127.0.0.1:8766", "cors allows the site");
-  assert(res.headers.get("Access-Control-Allow-Credentials") === "true", "cors allows credentials");
-  assert(mailbox.length === 1 && mailbox[0].email === "buyer@example.com", "mail is normalized");
-  assert(mailbox[0].text === "Your Walk Away Baccarat code: " + mailbox[0].code, "the mail is the six-digit code");
-  assert(/^\d{6}$/.test(mailbox[0].code), "code is six digits");
-
   const local = {
     wallet: 640,
     xp: 40,
@@ -54,30 +42,37 @@ function req(url, opts) {
     stats: { hands: 12 },
     mastery: { "flat-banker": { sessions: 2, walks: 1, quiz: false, challenge: false, tiers: { bronze: false } } }
   };
-  res = await core.handle(req("http://auth.test/auth/code", {
+  let res = await core.handle(req("http://auth.test/auth/register", {
     method: "POST",
-    headers: { Origin: "https://walkawaybaccarat.com", "Content-Type": "application/json" },
-    body: JSON.stringify({ email: "buyer@example.com", code: "000000", progress: local })
+    headers: { Origin: "http://127.0.0.1:8766", "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "Buyer@Example.com", password: "short" })
   }), env);
-  assert(res.status === 400, "a wrong code is rejected");
-
-  res = await core.handle(req("http://auth.test/auth/code", {
+  assert(res.status === 400, "a short password is rejected");
+  res = await core.handle(req("http://auth.test/auth/register", {
     method: "POST",
-    headers: { Origin: "https://walkawaybaccarat.com", "Content-Type": "application/json" },
-    body: JSON.stringify({ email: "buyer@example.com", code: mailbox[0].code, progress: local })
+    headers: { Origin: "http://127.0.0.1:8766", "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "Buyer@Example.com", password: "correct-horse", progress: local })
   }), env);
+  assert(res.headers.get("Access-Control-Allow-Origin") === "http://127.0.0.1:8766", "cors allows the site");
+  assert(res.headers.get("Access-Control-Allow-Credentials") === "true", "cors allows credentials");
   const verified = await res.json();
-  assert(res.status === 200 && verified.token && verified.token.indexOf(".") > 0, "session token is signed");
+  assert(res.status === 200 && verified.token && verified.token.indexOf(".") > 0, "register sets a session");
   assert(verified.progress.demoHands === 12 && verified.progress.wallet === 640, "first sign-in keeps local progress");
   const cookie = res.headers.get("Set-Cookie") || "";
   assert(cookie.indexOf("HttpOnly") !== -1 && cookie.indexOf("Secure") !== -1 && cookie.indexOf("SameSite=None") !== -1, "session cookie is cross-site");
-
-  res = await core.handle(req("http://auth.test/auth/code", {
+  res = await core.handle(req("http://auth.test/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: "buyer@example.com", code: mailbox[0].code })
+    body: JSON.stringify({ email: "buyer@example.com", password: "wrong-password" })
   }), env);
-  assert(res.status === 400, "a code works once");
+  const bad = await res.json();
+  assert(res.status === 401 && bad.message === "Wrong email or password", "a wrong password is generic");
+  res = await core.handle(req("http://auth.test/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "buyer@example.com", password: "correct-horse" })
+  }), env);
+  assert(res.status === 200, "the right password signs in");
 
   const auth = { Authorization: "Bearer " + verified.token, Origin: "https://walkawaybaccarat.com" };
   res = await core.handle(req("http://auth.test/auth/me", { headers: auth }), env);
@@ -254,19 +249,45 @@ function req(url, opts) {
   delete env.STRIPE_SECRET_KEY;
   global.fetch = prevFetch;
 
-  for (let i = 0; i < 4; i++) {
-    await core.handle(req("http://auth.test/auth/start", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "buyer@example.com" })
-    }), env);
-  }
-  res = await core.handle(req("http://auth.test/auth/start", {
+  res = await core.handle(req("http://auth.test/auth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: "buyer@example.com" })
+    body: JSON.stringify({ email: "newpayer@example.com", password: "another-password" })
   }), env);
-  assert(res.status === 429, "email codes are rate limited");
+  const claimed = await res.json();
+  assert(res.status === 409 && claimed.error === "nopassword" && /Forgot password/.test(claimed.message), "a checkout email sets a password from the reset flow");
+  res = await core.handle(req("http://auth.test/auth/reset/start", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "nobody@example.com" })
+  }), env);
+  assert(res.status === 200 && mailbox.length === 0, "an unknown reset still answers 200");
+  res = await core.handle(req("http://auth.test/auth/reset/start", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "newpayer@example.com" })
+  }), env);
+  assert(res.status === 200 && mailbox.length === 1 && /reset code: \d{6}/.test(mailbox[0].text), "a reset code is mailed");
+  res = await core.handle(req("http://auth.test/auth/reset/finish", {
+    method: "POST",
+    headers: { Origin: "https://www.walkawaybaccarat.com", "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "newpayer@example.com", code: mailbox[0].code, password: "fresh-password" })
+  }), env);
+  assert(res.status === 200 && (res.headers.get("Set-Cookie") || "").indexOf("SameSite=None") !== -1, "reset sets the password and the cookie");
+  assert(res.headers.get("Access-Control-Allow-Origin") === "https://www.walkawaybaccarat.com", "cors allows www");
+  for (let i = 0; i < 10; i++) {
+    await core.handle(req("http://auth.test/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.9" },
+      body: JSON.stringify({ email: "locked@example.com", password: "wrong-password" })
+    }), env);
+  }
+  res = await core.handle(req("http://auth.test/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.9" },
+    body: JSON.stringify({ email: "locked@example.com", password: "wrong-password" })
+  }), env);
+  assert(res.status === 429, "login is rate limited");
 
   const bare = Object.assign({}, env, { STRIPE_WEBHOOK_SECRET: "" });
   res = await core.handle(req("http://auth.test/stripe/webhook", {
@@ -280,7 +301,7 @@ function req(url, opts) {
     console.error(failed + " failed");
     process.exit(1);
   }
-  console.log("auth, email code, and stripe entitlement: ok");
+  console.log("auth, password, and stripe entitlement: ok");
 })().catch(function (err) {
   console.error(err);
   process.exit(1);
