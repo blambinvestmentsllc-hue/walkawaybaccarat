@@ -12,6 +12,8 @@ window.WAB_CONFIG = {
   auth: {
     api: "https://wab-auth.bradford-lamb.workers.dev"
   },
+  /* Paste the Google web client id here. Leave it empty and the Google button stays hidden. */
+  GOOGLE_CLIENT_ID: "",
   stripe: {
     monthlyUrl: "https://buy.stripe.com/cNieV6aQda793Hfgh2bjW06",
     lifetimeUrl: "https://buy.stripe.com/fZudR2e2pcfhelT4ykbjW05",

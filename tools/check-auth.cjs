@@ -40,12 +40,12 @@ function req(url, opts) {
     headers: { Origin: "http://127.0.0.1:8766", "Content-Type": "application/json" },
     body: JSON.stringify({ email: "Buyer@Example.com" })
   }), env);
-  assert(res.status === 200, "magic link starts");
+  assert(res.status === 200, "email code starts");
   assert(res.headers.get("Access-Control-Allow-Origin") === "http://127.0.0.1:8766", "cors allows the site");
+  assert(res.headers.get("Access-Control-Allow-Credentials") === "true", "cors allows credentials");
   assert(mailbox.length === 1 && mailbox[0].email === "buyer@example.com", "mail is normalized");
-  const link = new URL(mailbox[0].link);
-  const magic = link.searchParams.get("token");
-  assert(link.pathname === "/account/" && magic, "link lands on the account page");
+  assert(mailbox[0].text === "Your Walk Away Baccarat code: " + mailbox[0].code, "the mail is the six-digit code");
+  assert(/^\d{6}$/.test(mailbox[0].code), "code is six digits");
 
   const local = {
     wallet: 640,
@@ -54,22 +54,30 @@ function req(url, opts) {
     stats: { hands: 12 },
     mastery: { "flat-banker": { sessions: 2, walks: 1, quiz: false, challenge: false, tiers: { bronze: false } } }
   };
-  res = await core.handle(req("http://auth.test/auth/verify", {
+  res = await core.handle(req("http://auth.test/auth/code", {
     method: "POST",
     headers: { Origin: "https://walkawaybaccarat.com", "Content-Type": "application/json" },
-    body: JSON.stringify({ token: magic, progress: local })
+    body: JSON.stringify({ email: "buyer@example.com", code: "000000", progress: local })
+  }), env);
+  assert(res.status === 400, "a wrong code is rejected");
+
+  res = await core.handle(req("http://auth.test/auth/code", {
+    method: "POST",
+    headers: { Origin: "https://walkawaybaccarat.com", "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "buyer@example.com", code: mailbox[0].code, progress: local })
   }), env);
   const verified = await res.json();
   assert(res.status === 200 && verified.token && verified.token.indexOf(".") > 0, "session token is signed");
   assert(verified.progress.demoHands === 12 && verified.progress.wallet === 640, "first sign-in keeps local progress");
-  assert(res.headers.get("Set-Cookie").indexOf("HttpOnly") !== -1, "session cookie is httpOnly");
+  const cookie = res.headers.get("Set-Cookie") || "";
+  assert(cookie.indexOf("HttpOnly") !== -1 && cookie.indexOf("Secure") !== -1 && cookie.indexOf("SameSite=None") !== -1, "session cookie is cross-site");
 
-  res = await core.handle(req("http://auth.test/auth/verify", {
+  res = await core.handle(req("http://auth.test/auth/code", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ token: magic })
+    body: JSON.stringify({ email: "buyer@example.com", code: mailbox[0].code })
   }), env);
-  assert(res.status === 400, "magic link is single use");
+  assert(res.status === 400, "a code works once");
 
   const auth = { Authorization: "Bearer " + verified.token, Origin: "https://walkawaybaccarat.com" };
   res = await core.handle(req("http://auth.test/auth/me", { headers: auth }), env);
@@ -180,6 +188,72 @@ function req(url, opts) {
   assert(merged.demoHands === 9 && merged.wallet === 800, "the device with more hands keeps its bankroll");
   assert(merged.mastery.flat.tiers.silver === true && merged.mastery.flat.walks === 3, "badges merge");
 
+  const pair = await crypto.subtle.generateKey(
+    { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
+    true,
+    ["sign", "verify"]
+  );
+  const jwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
+  jwk.kid = "test-key";
+  jwk.alg = "RS256";
+  jwk.use = "sig";
+  function b64url(bytes) {
+    const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    let bin = "";
+    for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  }
+  function jwtPart(obj) { return b64url(new TextEncoder().encode(JSON.stringify(obj))); }
+  const gHeader = jwtPart({ alg: "RS256", kid: "test-key", typ: "JWT" });
+  const gPayload = jwtPart({
+    iss: "https://accounts.google.com",
+    aud: "test-client.apps.googleusercontent.com",
+    exp: Math.floor(Date.now() / 1000) + 600,
+    email: "GoogleUser@Example.com",
+    email_verified: true,
+    sub: "sub-1"
+  });
+  const gSig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", pair.privateKey, new TextEncoder().encode(gHeader + "." + gPayload));
+  const googleJwt = gHeader + "." + gPayload + "." + b64url(gSig);
+  const prevFetch = global.fetch;
+  global.fetch = async function (url, opts) {
+    const href = String(url);
+    if (href.indexOf("googleapis.com/oauth2/v3/certs") !== -1) {
+      return new Response(JSON.stringify({ keys: [jwk] }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    if (href.indexOf("api.stripe.com/v1/checkout/sessions/") !== -1) {
+      return new Response(JSON.stringify({
+        id: "cs_test_newpayer1",
+        status: "complete",
+        mode: "subscription",
+        payment_status: "no_payment_required",
+        client_reference_id: "monthly",
+        customer: "cus_new",
+        customer_details: { email: "newpayer@example.com" }
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    return prevFetch(url, opts);
+  };
+  const gEnv = Object.assign({}, env, { GOOGLE_CLIENT_ID: "test-client.apps.googleusercontent.com" });
+  res = await core.handle(req("http://auth.test/auth/google", {
+    method: "POST",
+    headers: { Origin: "https://walkawaybaccarat.com", "Content-Type": "application/json" },
+    body: JSON.stringify({ credential: googleJwt })
+  }), gEnv);
+  const goog = await res.json();
+  assert(res.status === 200 && goog.email === "googleuser@example.com" && goog.token, "a verified Google id token signs in");
+  assert((res.headers.get("Set-Cookie") || "").indexOf("SameSite=None") !== -1, "google sets the cross-site cookie");
+
+  env.STRIPE_SECRET_KEY = "sk_test_placeholder";
+  res = await core.handle(req("http://auth.test/billing/session?session_id=cs_test_newpayer1", {
+    headers: { Origin: "https://walkawaybaccarat.com" }
+  }), env);
+  const bill = await res.json();
+  assert(res.status === 200 && bill.premium === true && bill.email === "newpayer@example.com" && bill.token, "a paid checkout creates the member and the session");
+  assert((res.headers.get("Set-Cookie") || "").indexOf("SameSite=None") !== -1, "checkout sets the session cookie");
+  delete env.STRIPE_SECRET_KEY;
+  global.fetch = prevFetch;
+
   for (let i = 0; i < 4; i++) {
     await core.handle(req("http://auth.test/auth/start", {
       method: "POST",
@@ -192,7 +266,7 @@ function req(url, opts) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email: "buyer@example.com" })
   }), env);
-  assert(res.status === 429, "magic links are rate limited");
+  assert(res.status === 429, "email codes are rate limited");
 
   const bare = Object.assign({}, env, { STRIPE_WEBHOOK_SECRET: "" });
   res = await core.handle(req("http://auth.test/stripe/webhook", {
@@ -206,7 +280,7 @@ function req(url, opts) {
     console.error(failed + " failed");
     process.exit(1);
   }
-  console.log("auth, magic link, and stripe entitlement: ok");
+  console.log("auth, email code, and stripe entitlement: ok");
 })().catch(function (err) {
   console.error(err);
   process.exit(1);

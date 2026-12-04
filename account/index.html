@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Sign in — Walk Away Baccarat</title>
-  <meta name="description" content="Sign in with a one-time email link. The 1,000-hand demo does not need an account.">
+  <title>Restore your membership — Walk Away Baccarat</title>
+  <meta name="description" content="Continue with Google, or enter the 6-digit code from your email. The free table does not need an account.">
   <meta name="robots" content="noindex">
   <link rel="canonical" href="https://walkawaybaccarat.com/account/">
   <meta name="theme-color" content="#070b09">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/styles.css?v=nav40">
+  <link rel="stylesheet" href="/css/styles.css?v=nav41">
   <style>
     .account-card { max-width: 36rem; }
     .account-card form { display: grid; gap: 0.7rem; margin: 1rem 0; }
@@ -26,6 +26,20 @@
       box-sizing: border-box;
     }
     .account-card .status { min-height: 1.4rem; }
+    .codeboxes { display: flex; gap: 0.45rem; margin: 0.8rem 0; }
+    .codeboxes input {
+      width: 2.7rem;
+      height: 3.1rem;
+      text-align: center;
+      font: 700 1.35rem/1 var(--sans);
+      border-radius: 12px;
+      border: 1.5px solid var(--gold);
+      background: #fffdf8;
+      color: var(--ink);
+    }
+    #googleSlot { min-height: 44px; margin: 0.6rem 0 1rem; }
+    #googleSlot[hidden] { display: none; }
+    #resend[disabled] { opacity: 0.55; }
   </style>
 </head>
 <body class="page-plain">
@@ -43,24 +57,30 @@
   <main id="content">
     <article class="wrap welcome-card account-card">
       <p class="kicker">Account</p>
-      <h1 id="title">Sign in</h1>
-      <p id="lead">The 1,000-hand demo does not need an account. A link signs you in, works once, and expires in 15 minutes. Use the email from your Stripe receipt.</p>
+      <h1 id="title">Restore your membership</h1>
+      <p id="lead">Continue with Google, or use a code from your email. The free table does not need an account.</p>
+      <div id="googleSlot" hidden></div>
       <form id="form">
         <label>Email
-          <input type="email" name="email" required autocomplete="email" placeholder="you@example.com">
+          <input id="email" type="email" name="email" required autocomplete="email" placeholder="you@example.com">
         </label>
-        <button class="btn btn-gold" type="submit">Email me a sign-in link</button>
+        <button class="btn btn-gold" type="submit">Email me a code</button>
       </form>
+      <div id="codeStep" hidden>
+        <p>Enter the 6-digit code.</p>
+        <div class="codeboxes" id="boxes"></div>
+        <button class="btn btn-felt" type="button" id="resend" disabled>Resend code</button>
+      </div>
       <p class="status" id="status" role="status"></p>
       <p id="signed" hidden></p>
       <p><a href="/play/">Back to the table</a></p>
       <p class="fine">21+. Play money. No cash-out. No system beats the house edge.</p>
     </article>
   </main>
-  <script src="/js/config.js?v=nav40"></script>
-  <script src="/js/play/engine.js?v=nav40"></script>
-  <script src="/js/play/progress.js?v=nav40"></script>
-  <script src="/js/auth.js?v=nav40"></script>
+  <script src="/js/config.js?v=nav41"></script>
+  <script src="/js/play/engine.js?v=nav41"></script>
+  <script src="/js/play/progress.js?v=nav41"></script>
+  <script src="/js/auth.js?v=nav41"></script>
   <script>
   (function () {
     var form = document.getElementById("form");
@@ -68,59 +88,144 @@
     var signed = document.getElementById("signed");
     var title = document.getElementById("title");
     var lead = document.getElementById("lead");
-    var params = new URLSearchParams(location.search);
+    var codeStep = document.getElementById("codeStep");
+    var boxes = document.getElementById("boxes");
+    var resend = document.getElementById("resend");
+    var emailInput = document.getElementById("email");
+    var inputs = [];
+    var wait = 0;
+    var timer = 0;
 
     function say(text) { status.textContent = text; }
 
     function showAccount(st) {
-      title.textContent = "Account";
-      lead.textContent = st.premium
-        ? "This email has the full table. Hands, badges, and the bankroll sync while you are signed in."
-        : "Signed in. The demo is still free. Checkout with this email to keep the full table.";
+      title.textContent = "You're in";
+      lead.textContent = st.premium ? "The full table is open on this device." : "Signed in. The free table is still here.";
       form.hidden = true;
+      codeStep.hidden = true;
+      document.getElementById("googleSlot").hidden = true;
       signed.hidden = false;
-      signed.innerHTML = "<strong>" + st.email + "</strong> · " + (st.premium ? "Unlocked" : "Demo")
+      signed.innerHTML = "<strong>" + st.email + "</strong> · " + (st.premium ? "Unlocked" : "Free")
         + " · <button class=\"btn btn-felt\" type=\"button\" id=\"out\">Sign out</button>";
       document.getElementById("out").onclick = function () {
         WabAuth.logout().then(function () { location.reload(); });
       };
     }
 
-    WabAuth.ready.then(function () {
-      var token = params.get("token");
-      if (token) {
-        say("Checking the link…");
-        form.hidden = true;
-        WabAuth.verify(token).then(function (result) {
-          history.replaceState({}, "", "/account/");
-          if (!result.ok) {
-            form.hidden = false;
-            say("That link has expired or was already used. Ask for a new one.");
-            return;
-          }
+    function digits() {
+      return inputs.map(function (el) { return el.value.replace(/\D/g, ""); }).join("");
+    }
+
+    function fill(raw) {
+      var chars = String(raw || "").replace(/\D/g, "").slice(0, 6).split("");
+      inputs.forEach(function (el, i) { el.value = chars[i] || ""; });
+      var next = inputs[Math.min(chars.length, 5)];
+      if (next) next.focus();
+      if (chars.length === 6) submitCode();
+    }
+
+    function armResend() {
+      wait = 30;
+      resend.disabled = true;
+      resend.textContent = "Resend code in 30s";
+      clearInterval(timer);
+      timer = setInterval(function () {
+        wait -= 1;
+        if (wait <= 0) {
+          clearInterval(timer);
+          resend.disabled = false;
+          resend.textContent = "Resend code";
+          return;
+        }
+        resend.textContent = "Resend code in " + wait + "s";
+      }, 1000);
+    }
+
+    function sendCode() {
+      say("Sending the code…");
+      return WabAuth.start(emailInput.value).then(function (result) {
+        if (result.ok) {
+          form.hidden = true;
+          codeStep.hidden = false;
+          say("Check your email for the code.");
+          armResend();
+          inputs[0].focus();
+          return;
+        }
+        if (result.error === "rate") say("Too many codes just now. Wait a little, then try the same email.");
+        else if (result.error === "email") say("Enter a full email address.");
+        else if (result.error === "offline") say("Sign-in is not connected yet. The free table still works.");
+        else say("That email did not send. Check the address and try again.");
+      }).catch(function () {
+        say("The sign-in server did not answer. The free table still works.");
+      });
+    }
+
+    function submitCode() {
+      var code = digits();
+      if (code.length !== 6) return;
+      say("Checking the code…");
+      WabAuth.code(emailInput.value, code).then(function (result) {
+        if (result.ok) {
           location.replace("/play/");
-        }).catch(function () {
-          form.hidden = false;
-          say("The sign-in server did not answer. The demo on this device still works.");
-        });
-        return;
-      }
-      var st = WabAuth.state();
-      if (st.signedIn) showAccount(st);
-    });
+          return;
+        }
+        say("That code did not match. Try again.");
+        inputs.forEach(function (el) { el.value = ""; });
+        inputs[0].focus();
+      }).catch(function () {
+        say("The sign-in server did not answer. The free table still works.");
+      });
+    }
+
+    for (var i = 0; i < 6; i++) {
+      var field = document.createElement("input");
+      field.inputMode = "numeric";
+      field.maxLength = 1;
+      field.autocomplete = i === 0 ? "one-time-code" : "off";
+      field.setAttribute("aria-label", "Digit " + (i + 1));
+      field.addEventListener("input", function (ev) {
+        var el = ev.target;
+        var raw = el.value.replace(/\D/g, "");
+        if (raw.length > 1) { fill(raw); return; }
+        el.value = raw;
+        if (raw && el.nextElementSibling) el.nextElementSibling.focus();
+        if (digits().length === 6) submitCode();
+      });
+      field.addEventListener("keydown", function (ev) {
+        if (ev.key === "Backspace" && !ev.target.value && ev.target.previousElementSibling) {
+          ev.target.previousElementSibling.focus();
+        }
+      });
+      field.addEventListener("paste", function (ev) {
+        ev.preventDefault();
+        var text = (ev.clipboardData || window.clipboardData).getData("text");
+        fill(text);
+      });
+      boxes.appendChild(field);
+      inputs.push(field);
+    }
 
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
-      say("Sending the link…");
-      WabAuth.start(form.email.value).then(function (result) {
-        if (result.ok) say("Check that inbox. The link works once and expires in 15 minutes.");
-        else if (result.error === "offline") say("Sign-in is not connected yet. The 1,000-hand demo still works, and a checkout on this device still unlocks the table.");
-        else if (result.error === "rate") say("Too many links just now. Wait a little, then try the same email.");
-        else if (result.error === "email") say("Enter a full email address.");
-        else say("That email did not send. Check the address and try again.");
-      }).catch(function () {
-        say("The sign-in server did not answer. The demo on this device still works.");
-      });
+      sendCode();
+    });
+    resend.addEventListener("click", function () { sendCode(); });
+
+    function signedInFromGoogle(result) {
+      if (result && result.ok) location.replace("/play/");
+    }
+
+    WabAuth.ready.then(function () {
+      if (WabAuth.state().signedIn) {
+        showAccount(WabAuth.state());
+        return;
+      }
+      if (!WabAuth.googleClientId()) {
+        lead.textContent = "Enter your email. We'll send a 6-digit code. The free table does not need an account.";
+        return;
+      }
+      WabAuth.renderGoogle(document.getElementById("googleSlot"), { oneTap: true, onDone: signedInFromGoogle });
     });
   })();
   </script>

@@ -1,8 +1,10 @@
-/* Passwordless sign-in and Stripe entitlement for Walk Away Baccarat.
+/* Google sign-in, email codes, and Stripe entitlement for Walk Away Baccarat.
    Secrets stay in the Worker environment. This file has none. */
 
-var MAGIC_TTL = 15 * 60;
+var CODE_TTL = 10 * 60;
 var SESSION_TTL = 30 * 24 * 60 * 60;
+var CODE_ATTEMPTS = 5;
+var jwksCache = { keys: null, at: 0 };
 var ENTITLEMENT_KEYS = ["wallet", "xp", "demoHands", "demoWarned", "mastery", "stats", "achievements", "trip"];
 
 function json(env, request, status, body, extra) {
@@ -23,8 +25,26 @@ function corsHeaders(request, env) {
     "Cache-Control": "no-store",
     "Vary": "Origin"
   };
-  if (allowed.indexOf(origin) !== -1) headers["Access-Control-Allow-Origin"] = origin;
+  if (allowed.indexOf(origin) !== -1) {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Access-Control-Allow-Credentials"] = "true";
+  }
   return headers;
+}
+
+function sessionCookie(token, maxAge) {
+  return "wab_session=" + (token || "") + "; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=" + maxAge;
+}
+
+function cookieValue(request, name) {
+  var raw = request.headers.get("Cookie") || "";
+  var parts = raw.split(";");
+  var prefix = name + "=";
+  for (var i = 0; i < parts.length; i++) {
+    var bit = parts[i].trim();
+    if (bit.indexOf(prefix) === 0) return decodeURIComponent(bit.slice(prefix.length));
+  }
+  return "";
 }
 
 function bytesToB64url(bytes) {
@@ -262,8 +282,9 @@ async function openSessionToken(env, token) {
 async function sessionUser(request, env, kv) {
   var header = request.headers.get("Authorization") || "";
   var match = /^Bearer\s+(\S+)$/.exec(header);
-  if (!match) return null;
-  var sid = await openSessionToken(env, match[1]);
+  var presented = match ? match[1] : cookieValue(request, "wab_session");
+  if (!presented) return null;
+  var sid = await openSessionToken(env, presented);
   if (!sid) return null;
   var raw = await kv.get("sess:" + sid);
   if (!raw) return null;
@@ -274,8 +295,9 @@ async function sessionUser(request, env, kv) {
   } catch (e) { return null; }
 }
 
-async function sendMagicLink(env, email, link) {
-  if (typeof env.MAILER === "function") return env.MAILER({ email: email, link: link });
+async function sendCode(env, email, code) {
+  var text = "Your Walk Away Baccarat code: " + code;
+  if (typeof env.MAILER === "function") return env.MAILER({ email: email, code: code, text: text });
   if (!env.RESEND_API_KEY || !env.MAIL_FROM) {
     var err = new Error("unconfigured");
     err.code = "unconfigured";
@@ -290,8 +312,8 @@ async function sendMagicLink(env, email, link) {
     body: JSON.stringify({
       from: env.MAIL_FROM,
       to: [email],
-      subject: "Your Walk Away Baccarat sign-in link",
-      text: "This link signs you in. It works once and expires in 15 minutes.\n\n" + link + "\n\nIf you did not ask for this, ignore the email."
+      subject: "Your Walk Away Baccarat code",
+      text: text
     })
   });
   if (!res.ok) {
@@ -301,8 +323,12 @@ async function sendMagicLink(env, email, link) {
   }
 }
 
-async function rateOk(kv, email) {
-  var key = "rate:" + email;
+function clientIp(request) {
+  return request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "local";
+}
+
+async function rateOk(kv, bucket) {
+  var key = "rate:" + bucket;
   var raw = await kv.get(key);
   var count = raw ? Number(raw) : 0;
   if (count >= 5) return false;
@@ -346,7 +372,8 @@ async function handle(request, env) {
       });
     }
     if (url.pathname === "/auth/start" && request.method === "POST") return startAuth(request, env, kv);
-    if (url.pathname === "/auth/verify" && request.method === "POST") return verifyAuth(request, env, kv);
+    if (url.pathname === "/auth/code" && request.method === "POST") return verifyCode(request, env, kv);
+    if (url.pathname === "/auth/google" && request.method === "POST") return googleAuth(request, env, kv);
     if (url.pathname === "/auth/me" && request.method === "GET") return me(request, env, kv);
     if (url.pathname === "/auth/logout" && request.method === "POST") return logout(request, env, kv);
     if (url.pathname === "/billing/session" && request.method === "GET") return billingSession(request, env, kv, url);
@@ -365,44 +392,144 @@ async function handle(request, env) {
   }
 }
 
+function sixDigit() {
+  var n = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+  return String(n).padStart(6, "0");
+}
+
+async function openSession(env, request, kv, email, progress) {
+  var session = await createSession(env, kv, email);
+  var stored = await kv.get("prog:" + email);
+  var serverProg = stored ? JSON.parse(stored) : null;
+  var merged = mergeProgress(serverProg, progress);
+  await kv.put("prog:" + email, JSON.stringify(merged));
+  var user = await publicUser(kv, email);
+  return json(env, request, 200, {
+    token: session,
+    email: user.email,
+    premium: user.premium,
+    plan: user.plan,
+    progress: merged
+  }, { "Set-Cookie": sessionCookie(session, SESSION_TTL) });
+}
+
 async function startAuth(request, env, kv) {
   var body = await readJson(request);
   var email = normalizeEmail(body && body.email);
   if (!email) return json(env, request, 400, { error: "email" });
-  if (!(await rateOk(kv, email))) return json(env, request, 429, { error: "rate" });
-  var token = randomToken();
-  var hash = await sha256hex(token);
-  await kv.put("magic:" + hash, JSON.stringify({ email: email, exp: Date.now() + MAGIC_TTL * 1000 }), MAGIC_TTL);
-  var link = siteBase(env) + "/account/?token=" + encodeURIComponent(token);
+  if (!(await rateOk(kv, "email:" + email))) return json(env, request, 429, { error: "rate" });
+  if (!(await rateOk(kv, "ip:" + clientIp(request)))) return json(env, request, 429, { error: "rate" });
+  var code = sixDigit();
+  var hash = await sha256hex(email + ":" + code);
+  await kv.put("code:" + email, JSON.stringify({ hash: hash, attempts: 0, exp: Date.now() + CODE_TTL * 1000 }), CODE_TTL);
   try {
-    await sendMagicLink(env, email, link);
+    await sendCode(env, email, code);
   } catch (e) {
-    await kv.del("magic:" + hash);
+    await kv.del("code:" + email);
     if (e.code === "unconfigured") return json(env, request, 503, { error: "unconfigured" });
     return json(env, request, 502, { error: "mail" });
   }
   return json(env, request, 200, { ok: true });
 }
 
-async function verifyAuth(request, env, kv) {
+async function verifyCode(request, env, kv) {
   var body = await readJson(request);
-  var token = String(body && body.token || "");
-  if (!/^[A-Za-z0-9_-]{20,200}$/.test(token)) return json(env, request, 400, { error: "token" });
-  var hash = await sha256hex(token);
-  var raw = await kv.get("magic:" + hash);
-  if (!raw) return json(env, request, 400, { error: "token" });
-  await kv.del("magic:" + hash);
-  var magic;
-  try { magic = JSON.parse(raw); } catch (e) { return json(env, request, 400, { error: "token" }); }
-  if (!magic.email || !magic.exp || magic.exp < Date.now()) return json(env, request, 400, { error: "expired" });
-  var session = await createSession(env, kv, magic.email);
-  var stored = await kv.get("prog:" + magic.email);
-  var serverProg = stored ? JSON.parse(stored) : null;
-  var merged = mergeProgress(serverProg, body.progress);
-  await kv.put("prog:" + magic.email, JSON.stringify(merged));
-  var user = await publicUser(kv, magic.email);
-  var cookie = "wab_session=" + session + "; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=" + SESSION_TTL;
-  return json(env, request, 200, { token: session, email: user.email, premium: user.premium, plan: user.plan, progress: merged }, { "Set-Cookie": cookie });
+  var email = normalizeEmail(body && body.email);
+  var code = String(body && body.code || "").replace(/\D/g, "");
+  if (!email || !/^\d{6}$/.test(code)) return json(env, request, 400, { error: "code" });
+  var raw = await kv.get("code:" + email);
+  if (!raw) return json(env, request, 400, { error: "code" });
+  var row;
+  try { row = JSON.parse(raw); } catch (e) { return json(env, request, 400, { error: "code" }); }
+  if (!row || row.attempts >= CODE_ATTEMPTS || !row.exp || row.exp < Date.now()) {
+    await kv.del("code:" + email);
+    return json(env, request, 400, { error: "code" });
+  }
+  var hash = await sha256hex(email + ":" + code);
+  if (!safeEqual(hash, row.hash || "")) {
+    row.attempts += 1;
+    if (row.attempts >= CODE_ATTEMPTS) {
+      await kv.del("code:" + email);
+    } else {
+      var ttl = Math.max(60, Math.ceil((row.exp - Date.now()) / 1000));
+      await kv.put("code:" + email, JSON.stringify(row), ttl);
+    }
+    return json(env, request, 400, { error: "code" });
+  }
+  await kv.del("code:" + email);
+  return openSession(env, request, kv, email, body.progress);
+}
+
+function b64urlToBytes(text) {
+  var s = String(text || "").replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  var bin = atob(s);
+  var out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function b64urlToJson(text) {
+  return JSON.parse(new TextDecoder().decode(b64urlToBytes(text)));
+}
+
+async function googleCerts() {
+  var now = Date.now();
+  if (jwksCache.keys && now - jwksCache.at < 60 * 60 * 1000) return jwksCache.keys;
+  var res = await fetch("https://www.googleapis.com/oauth2/v3/certs");
+  if (!res.ok) {
+    var err = new Error("jwks");
+    err.code = "jwks";
+    throw err;
+  }
+  var body = await res.json();
+  jwksCache = { keys: body.keys || [], at: now };
+  return jwksCache.keys;
+}
+
+async function verifyGoogleCredential(credential, clientId) {
+  var parts = String(credential || "").split(".");
+  if (parts.length !== 3 || !clientId) return null;
+  var header;
+  var payload;
+  try {
+    header = b64urlToJson(parts[0]);
+    payload = b64urlToJson(parts[1]);
+  } catch (e) { return null; }
+  if (!header || header.alg !== "RS256" || !header.kid) return null;
+  var keys = await googleCerts();
+  var jwk = null;
+  var i;
+  for (i = 0; i < keys.length; i++) if (keys[i].kid === header.kid) jwk = keys[i];
+  if (!jwk) {
+    jwksCache.at = 0;
+    keys = await googleCerts();
+    for (i = 0; i < keys.length; i++) if (keys[i].kid === header.kid) jwk = keys[i];
+  }
+  if (!jwk) return null;
+  var key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  var valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64urlToBytes(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
+  if (!valid) return null;
+  var issOk = payload.iss === "accounts.google.com" || payload.iss === "https://accounts.google.com";
+  if (!issOk || payload.aud !== clientId) return null;
+  if (!payload.exp || Number(payload.exp) * 1000 < Date.now()) return null;
+  if (payload.email_verified !== true && payload.email_verified !== "true") return null;
+  var email = normalizeEmail(payload.email);
+  if (!email) return null;
+  return email;
+}
+
+async function googleAuth(request, env, kv) {
+  if (!env.GOOGLE_CLIENT_ID) return json(env, request, 503, { error: "unconfigured" });
+  var body = await readJson(request);
+  var email;
+  try {
+    email = await verifyGoogleCredential(body && body.credential, env.GOOGLE_CLIENT_ID);
+  } catch (e) {
+    return json(env, request, 503, { error: "google" });
+  }
+  if (!email) return json(env, request, 401, { error: "google" });
+  return openSession(env, request, kv, email, body.progress);
 }
 
 async function me(request, env, kv) {
@@ -421,7 +548,7 @@ async function me(request, env, kv) {
 async function logout(request, env, kv) {
   var user = await sessionUser(request, env, kv);
   if (user) await kv.del("sess:" + user.token);
-  return json(env, request, 200, { ok: true }, { "Set-Cookie": "wab_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0" });
+  return json(env, request, 200, { ok: true }, { "Set-Cookie": sessionCookie("", 0) });
 }
 
 async function getProgress(request, env, kv) {
@@ -464,14 +591,24 @@ async function billingSession(request, env, kv, url) {
   var current = await readPaid(kv, record.email);
   record = protectLifetime(current, record);
   await writePaid(kv, record);
+  var active = isActive(record);
+  var token = "";
+  var extra = null;
+  if (active) {
+    var prior = await kv.get("prog:" + record.email);
+    if (!prior) await kv.put("prog:" + record.email, JSON.stringify(sanitizeProgress({})));
+    token = await createSession(env, kv, record.email);
+    extra = { "Set-Cookie": sessionCookie(token, SESSION_TTL) };
+  }
   return json(env, request, 200, {
     ok: true,
-    premium: isActive(record),
+    premium: active,
     email: record.email,
     plan: record.plan,
     payment_status: paymentStatus,
-    pending: false
-  });
+    pending: false,
+    token: token
+  }, extra);
 }
 
 async function webhook(request, env, kv) {

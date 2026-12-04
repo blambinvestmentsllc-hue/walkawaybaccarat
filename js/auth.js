@@ -96,6 +96,7 @@
     var opts = options || {};
     opts.headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
     if (token()) opts.headers.Authorization = "Bearer " + token();
+    opts.credentials = "include";
     var res = await fetch(base + path, opts);
     var data = {};
     try { data = await res.json(); } catch (e) { data = {}; }
@@ -107,7 +108,7 @@
     var st = state();
     var nodes = document.querySelectorAll(".js-signin");
     for (var i = 0; i < nodes.length; i++) {
-      nodes[i].textContent = st.signedIn ? "Account" : "Sign in";
+      nodes[i].textContent = st.signedIn ? "Account" : "Restore";
       nodes[i].setAttribute("href", "/account/");
     }
   }
@@ -136,6 +137,30 @@
     return state();
   }
 
+  function googleClientId() {
+    var id = String((cfg().GOOGLE_CLIENT_ID || "")).trim();
+    if (!id || id === "GOOGLE_CLIENT_ID") return "";
+    return id;
+  }
+
+  function rememberSession(data) {
+    if (data.token) setToken(data.token);
+    rememberEmail(data.email || "");
+    writeEntitlement({
+      checked: true,
+      active: !!data.premium,
+      email: data.email || "",
+      plan: data.plan || "",
+      exp: Date.now() + 12 * 60 * 60 * 1000
+    });
+    if (data.progress && global.WabProgress) {
+      applying = true;
+      try { global.WabProgress.save(data.progress); } catch (e) { /* keep going */ }
+      applying = false;
+    }
+    paint();
+  }
+
   async function start(address) {
     var data = await call("/auth/start", { method: "POST", body: JSON.stringify({ email: address }) });
     if (data.status === 200) return { ok: true };
@@ -143,6 +168,85 @@
     if (data.status === 429) return { ok: false, error: "rate" };
     if (data.error === "email" || data.status === 400) return { ok: false, error: "email" };
     return { ok: false, error: "mail" };
+  }
+
+  async function code(address, digits) {
+    var local = null;
+    try { local = global.WabProgress ? global.WabProgress.load() : null; } catch (e) { local = null; }
+    var data = await call("/auth/code", {
+      method: "POST",
+      body: JSON.stringify({ email: address, code: digits, progress: local })
+    });
+    if (data.status !== 200 || !data.token) return { ok: false, error: data.error || "code" };
+    rememberSession(data);
+    return { ok: true, email: data.email, premium: !!data.premium };
+  }
+
+  var gisPromise = null;
+  var gisReady = false;
+  var googleWaiters = [];
+
+  function loadGis() {
+    if (gisPromise) return gisPromise;
+    gisPromise = new Promise(function (resolve, reject) {
+      if (global.google && global.google.accounts && global.google.accounts.id) { resolve(); return; }
+      var s = document.createElement("script");
+      s.src = "https://accounts.google.com/gsi/client";
+      s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error("gis")); };
+      document.head.appendChild(s);
+    });
+    return gisPromise;
+  }
+
+  async function google(credential) {
+    var local = null;
+    try { local = global.WabProgress ? global.WabProgress.load() : null; } catch (e) { local = null; }
+    var data = await call("/auth/google", {
+      method: "POST",
+      body: JSON.stringify({ credential: credential, progress: local })
+    });
+    if (data.status !== 200 || !data.token) return { ok: false, error: data.error || "google" };
+    rememberSession(data);
+    return { ok: true, email: data.email, premium: !!data.premium };
+  }
+
+  function renderGoogle(el, opts) {
+    var id = googleClientId();
+    opts = opts || {};
+    if (!id || !el) return Promise.resolve(false);
+    if (opts.onDone && googleWaiters.indexOf(opts.onDone) < 0) googleWaiters.push(opts.onDone);
+    return loadGis().then(function () {
+      if (!gisReady) {
+        global.google.accounts.id.initialize({
+          client_id: id,
+          callback: function (resp) {
+            if (!resp || !resp.credential) return;
+            google(resp.credential).then(function (result) {
+              googleWaiters.forEach(function (fn) { try { fn(result); } catch (e) { /* listener */ } });
+            });
+          },
+          auto_select: false,
+          cancel_on_tap_outside: true,
+          context: "signin",
+          itp_support: true
+        });
+        gisReady = true;
+      }
+      el.hidden = false;
+      global.google.accounts.id.renderButton(el, {
+        type: "standard",
+        theme: "outline",
+        size: "large",
+        text: "continue_with",
+        shape: "pill",
+        width: opts.width || 320,
+        logo_alignment: "left"
+      });
+      if (opts.oneTap) global.google.accounts.id.prompt();
+      return true;
+    }).catch(function () { return false; });
   }
 
   async function verify(rawToken) {
@@ -191,6 +295,7 @@
       if (data.status === 402 || data.status === 400) return { ok: false, definitive: true };
       if (!data.status || data.status >= 500) return { ok: false, fallback: true, pending: true };
       if (data.status === 200 && data.premium) {
+        if (data.token) setToken(data.token);
         rememberEmail(data.email || email());
         writeEntitlement({
           checked: true,
@@ -231,6 +336,10 @@
     ready: ready,
     state: state,
     start: start,
+    code: code,
+    google: google,
+    googleClientId: googleClientId,
+    renderGoogle: renderGoogle,
     verify: verify,
     logout: logout,
     payLink: payLink,
