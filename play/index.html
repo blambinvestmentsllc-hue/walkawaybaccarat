@@ -378,8 +378,16 @@ header{gap:2px; min-height:0}
 .blurb.open{display:block !important; -webkit-line-clamp:unset; overflow:visible !important; max-height:none}
 .blurmore{border:0; background:none; color:var(--gold-hi); font:700 14px var(--f-body); padding:0 2px; cursor:pointer; text-align:left}
 .planline{margin:0; font-size:14px; line-height:1.25}
-.hands{flex:1 1 auto; min-height:0; gap:4px}
-.zone{min-height:0; gap:0; padding:1px 3px 2px; border-radius:12px; align-content:center; overflow:visible}
+.medalrow{position:relative}
+.medal{width:28px; height:32px; padding:0; border:0; border-radius:0; background:none; color:inherit; cursor:pointer}
+.medal svg{display:block; width:100%; height:100%}
+.medalpop{position:absolute; z-index:25; left:0; right:0; top:100%; margin-top:2px; background:#173a20; border:1.5px solid var(--gold); border-radius:12px; padding:8px 10px; text-align:left; box-shadow:0 12px 28px rgba(0,0,0,.5)}
+.medalpop[hidden]{display:none !important}
+.medalpop b{display:block; color:var(--gold-hi); font:700 15px var(--f-display)}
+.medalpop p{margin:3px 0 0; color:var(--ink); font:600 13px/1.35 var(--f-body)}
+.medalpop .fine{color:var(--muted)}
+.hands{flex:0 0 auto; min-height:0; gap:4px; align-items:start}
+.zone{min-height:0; gap:1px; padding:2px 3px 3px; border-radius:12px; align-content:start; overflow:visible; justify-items:center}
 .zone .label{font-size:16px}
 .cards{position:relative; width:100%; min-height:0; gap:2px; overflow:visible; align-items:center}
 .c{
@@ -409,7 +417,12 @@ header{gap:2px; min-height:0}
 .walkpill{padding:4px 8px; font-size:13px}
 .msg{min-height:0; margin:0; font-size:14px; line-height:1.1}
 .toprow{min-height:0}
-.betting{gap:4px; grid-template-columns:1fr 1fr 68px}
+.betting{flex:1 1 auto; gap:4px; grid-template-columns:1fr 1fr 68px; grid-template-rows:1fr 1fr}
+.toprow .box.tie{width:78%; min-height:0}
+.zone .box.panda,.zone .box.dragon{position:relative; left:auto; right:auto; top:auto; transform:none; width:44px; height:44px; margin:1px auto 0; overflow:hidden; padding:2px 1px 1px; grid-template-rows:auto auto}
+.zone .box.panda .bets,.zone .box.dragon .bets{min-height:0}
+.zone .box.panda .nm,.zone .box.dragon .nm{font-size:7px; line-height:1}
+.zone .box.panda .py,.zone .box.dragon .py{font-size:9px; line-height:1}
 .box{min-height:0; padding:2px 3px}
 .box .nm{font-size:16px}
 .box .py{font-size:11px; line-height:1.1}
@@ -423,18 +436,29 @@ header{gap:2px; min-height:0}
 .chip::after{inset:7px}
 .chip.sel{transform:translateY(-2px)}
 .legal{font-size:12px; line-height:1.2; margin:0; padding:0; white-space:nowrap; text-align:center}
+.tmedals{display:flex; gap:4px}
+.tmedals .medal{width:34px; height:38px; cursor:default}
+.tbars{display:grid; gap:3px}
+.tbar{height:5px; border-radius:4px; background:rgba(0,0,0,.35); overflow:hidden}
+.tbar i{display:block; height:100%; width:0; background:linear-gradient(90deg,#a8843a,#fff1c2)}
+.tcard small{color:var(--muted); font-size:12px}
+.badgecard .sealbig{position:relative; width:132px; height:150px; margin:0 auto; overflow:hidden; border-radius:16px; animation:sealpop .7s cubic-bezier(.2,1.4,.4,1) both}
+.badgecard .sealbig svg{width:100%; height:100%}
+.badgecard .sealbig::after{content:""; position:absolute; inset:0; background:linear-gradient(115deg, transparent 32%, rgba(255,255,255,.82) 50%, transparent 68%); transform:translateX(-130%); animation:medshine .9s .35s ease forwards; pointer-events:none}
+@keyframes medshine{to{transform:translateX(130%)}}
 @media (max-height:560px){
   .table{gap:2px}
-  .c,.c.third{max-width:84px}
+  .c,.c.third{max-width:66px}
   .c .r{font-size:20px}
   .c .r i{font-size:15px}
   .c .s{font-size:28px}
   .zone .label{font-size:15px}
+  .zone .box.panda,.zone .box.dragon{width:38px; height:38px}
+  .medal{width:24px; height:28px}
   .box .nm{font-size:15px}
   .chip{width:36px; height:36px; font-size:14px}
   .act{font-size:14px; padding:4px 2px}
   .title h1{font-size:16px}
-  .medal{width:22px; height:22px}
 }
 </style>
 </head>
@@ -485,7 +509,18 @@ header{gap:2px; min-height:0}
     <button class="trophybtn" id="rulesBtn" type="button">Rules</button>
     <button class="trophybtn" id="trophyBtn" type="button">Trophies</button>
   </div>
-  <div class="medals" id="medals" aria-label="Badges"></div>
+  <div class="medalrow">
+    <div class="medals" id="medals" aria-label="Badges"></div>
+    <div class="medalpop" id="medalPop" hidden></div>
+  </div>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+    <linearGradient id="mdBronze" x1="15%" y1="0%" x2="85%" y2="100%"><stop offset="0" stop-color="#ffe7c4"/><stop offset=".4" stop-color="#e0a06a"/><stop offset=".72" stop-color="#a8642f"/><stop offset="1" stop-color="#6b3a18"/></linearGradient>
+    <linearGradient id="mdSilver" x1="15%" y1="0%" x2="85%" y2="100%"><stop offset="0" stop-color="#fff"/><stop offset=".42" stop-color="#d5dde4"/><stop offset=".78" stop-color="#8e9aa3"/><stop offset="1" stop-color="#5c6870"/></linearGradient>
+    <linearGradient id="mdGold" x1="15%" y1="0%" x2="85%" y2="100%"><stop offset="0" stop-color="#fff6d0"/><stop offset=".4" stop-color="#f0c14b"/><stop offset=".75" stop-color="#c48a24"/><stop offset="1" stop-color="#7a5410"/></linearGradient>
+    <radialGradient id="mdMaster" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#2f8a58"/><stop offset=".5" stop-color="#10281c"/><stop offset="1" stop-color="#070d0a"/></radialGradient>
+    <linearGradient id="mdSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b848c"/><stop offset="1" stop-color="#3a4148"/></linearGradient>
+    <linearGradient id="mdRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d0"/><stop offset="1" stop-color="#a8843a"/></linearGradient>
+  </defs></svg>
   <p class="blurb" id="blurb" hidden></p>
   <button type="button" class="blurmore" id="blurbMore" hidden>more</button>
   <p class="planline" id="planLine" hidden></p>
@@ -495,10 +530,12 @@ header{gap:2px; min-height:0}
     <section class="zone" id="pZone" aria-label="Player hand">
       <div class="label">PLAYER</div>
       <div class="cards" id="pCards"><div class="tot" id="pTot"></div></div>
+      <div class="box panda" role="button" tabindex="0" data-bet="panda" aria-label="Panda 8 side bet, pays 25 to 1"><span class="nm">PANDA 8</span><div class="bets" id="bet-panda"></div><span class="py">25:1</span></div>
     </section>
     <section class="zone" id="bZone" aria-label="Banker hand">
       <div class="label">BANKER</div>
       <div class="cards" id="bCards"><div class="tot" id="bTot"></div></div>
+      <div class="box dragon" role="button" tabindex="0" data-bet="dragon" aria-label="Dragon 7 side bet, pays 40 to 1"><span class="nm">DRAGON 7</span><div class="bets" id="bet-dragon"></div><span class="py">40:1</span></div>
     </section>
   </div>
 
@@ -515,9 +552,7 @@ header{gap:2px; min-height:0}
   <div class="msg" id="msg" role="status">Tap a chip, then a box.</div>
   <section class="betting" id="betting" aria-label="Bets">
     <div class="toprow">
-      <div class="box panda" role="button" tabindex="0" data-bet="panda" aria-label="Panda 8 side bet, pays 25 to 1"><span class="nm">PANDA 8</span><div class="bets" id="bet-panda"></div><span class="py">25:1</span></div>
       <div class="box tie" role="button" tabindex="0" data-bet="tie"><span class="nm">TIE</span><div class="bets" id="bet-tie"></div><span class="py">pays 8:1</span></div>
-      <div class="box dragon" role="button" tabindex="0" data-bet="dragon" aria-label="Dragon 7 side bet, pays 40 to 1"><span class="nm">DRAGON 7</span><div class="bets" id="bet-dragon"></div><span class="py">40:1</span></div>
     </div>
     <div class="box player" role="button" tabindex="0" data-bet="player"><span class="nm">PLAYER</span><div class="bets" id="bet-player"></div><span class="py">pays 1:1</span></div>
     <div class="box banker" role="button" tabindex="0" data-bet="banker"><span class="nm">BANKER</span><div class="bets" id="bet-banker"></div><span class="py">pays 1:1 · 3-card 7 push</span></div>
@@ -541,10 +576,10 @@ header{gap:2px; min-height:0}
 <div class="alertfx" id="alertfx" hidden role="alertdialog" aria-modal="true" aria-labelledby="alertT"><div class="alertbox"><h2 id="alertT"></h2><div class="nightsum" id="alertSum"></div><p id="alertP"></p><p id="alertR"></p><div class="btnrow" id="alertB"></div></div></div>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 
-<script src="/js/config.js?v=nav25"></script>
-<script src="/js/play/engine.js?v=nav25"></script>
-<script src="/js/play/progress.js?v=nav25"></script>
-<script src="/js/auth.js?v=nav25"></script>
+<script src="/js/config.js?v=nav27"></script>
+<script src="/js/play/engine.js?v=nav27"></script>
+<script src="/js/play/progress.js?v=nav27"></script>
+<script src="/js/auth.js?v=nav27"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -639,7 +674,7 @@ header{gap:2px; min-height:0}
 
 
   /* Play-money demo, paywall, and an optional book strategy. Nothing here tells you what to bet. */
-  let prog=null, systemId='free', sys=null, stratFlags=null, stratClean=true, stratHands=0, planHits=0, planTotal=0, lastOn=true, lastOff=null;
+  let prog=null, systemId='free', sys=null, stratFlags=null, stratClean=true, stratHands=0, planHits=0, planTotal=0, planMisses=0, lastOn=true, lastOff=null;
   const CTX={unit:10,step:5,max:100};
   const TABS=[
     {id:'free', label:'Free play'},
@@ -662,6 +697,7 @@ header{gap:2px; min-height:0}
     sys = window.WabEngine ? WabEngine.initialState(systemId, CTX) : null;
     stratFlags = window.WabEngine ? WabEngine.freshFlags() : null;
     stratClean = true;
+    planMisses = 0;
     renderPicker();
     renderMedals();
     renderBlurb();
@@ -731,31 +767,78 @@ header{gap:2px; min-height:0}
       return '<li role="option" data-id="'+t.id+'">'+t.label+'</li>';
     }).join('');
   }
+  const MARKS={'flat-banker':'F', martingale:'M', paroli:'P', fibonacci:'F', '1326':'1', dalembert:'D', oscar:'O', walkaway:'W', round:'R'};
+  function medalInk(tier){ return tier==='silver' || tier==='gold' ? '#2a2416' : '#f6edd4'; }
+  function medalFill(tier, on){
+    if(!on) return 'url(#mdSteel)';
+    if(tier==='bronze') return 'url(#mdBronze)';
+    if(tier==='silver') return 'url(#mdSilver)';
+    if(tier==='gold') return 'url(#mdGold)';
+    return 'url(#mdMaster)';
+  }
+  function medalSVG(tier, on, mark, frac){
+    const ring=!on
+      ? '<circle cx="32" cy="22" r="20" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="3"/>'
+        +'<circle cx="32" cy="22" r="20" fill="none" stroke="#efe2b8" stroke-width="3" stroke-linecap="round" stroke-dasharray="'+(Math.max(0,Math.min(1,frac))*126).toFixed(1)+' 126" transform="rotate(-90 32 22)"/>'
+      : '';
+    const icon=on
+      ? '<text x="32" y="27" text-anchor="middle" font-size="15" font-family="Georgia,serif" font-weight="700" fill="'+medalInk(tier)+'">'+mark+'</text>'
+      : '<path d="M27.2 21.2v-2.2a4.8 4.8 0 0 1 9.6 0v2.2" fill="none" stroke="#d7dee4" stroke-width="1.7"/><rect x="25.6" y="21" width="12.8" height="8" rx="1.5" fill="#c5ced6"/>';
+    const rib=on
+      ? (tier==='master'?'#e0b44a':tier==='gold'?'#e0b44a':tier==='silver'?'#c5ced6':'#d08a52')
+      : '#4e565c';
+    const rim=tier==='master' && on ? 'url(#mdRim)' : 'rgba(255,255,255,.4)';
+    const laurel=on ? '<path d="M13 24c2.2-6 6.5-10 13-12M51 24c-2.2-6-6.5-10-13-12" fill="none" stroke="'+(tier==='master'?'#e0b44a':'rgba(255,255,255,.6)')+'" stroke-width="1.5" stroke-linecap="round"/>' : '';
+    return '<svg viewBox="0 0 64 52" aria-hidden="true">'+ring
+      +'<path d="M23 36 l-3.4 10 5.4-2.8 3.2 6.4 3.2-6.4 5.4 2.8-3.4-10z" fill="'+rib+'"/>'
+      +'<circle cx="32" cy="22" r="15.5" fill="'+medalFill(tier,on)+'" stroke="'+rim+'" stroke-width="'+(tier==='master'&&on?2.2:1.2)+'"/>'
+      +laurel+icon+'</svg>';
+  }
+  function medalInfo(id, tier, m){
+    const def=window.WabEngine && WabEngine.systemDef(id);
+    const challenge=def && def.challenge ? def.challenge : 'Finish that strategy’s own challenge.';
+    if(tier==='bronze') return {name:'Bronze', how:'Three disciplined nights. At least 3 hands, ending at the goal or a stop, with at most one off-plan hand.', prog:(m.sessions||0)+' of 3 nights'};
+    if(tier==='silver') return {name:'Silver', how:'Two nights walked away up at the goal.', prog:(m.walks||0)+' of 2 walks'};
+    if(tier==='gold') return {name:'Gold', how:'Five disciplined nights, and the strategy quiz passed.', prog:(m.sessions||0)+' of 5 nights'+(m.quiz?' · quiz passed':' · quiz still open')};
+    return {name:'Master', how:challenge, prog:m.challenge?'Challenge done':'Not yet'};
+  }
   function medalState(id){
     const m=(prog && prog.mastery && prog.mastery[id]) || {sessions:0, walks:0, quiz:false, challenge:false, tiers:{}};
     const owned=m.tiers||{};
+    const order=['bronze','silver','gold','master'];
     let next=null, frac=0, goal='';
-    if(!owned.bronze){ next='bronze'; frac=Math.min(1,(m.sessions||0)/5); goal=(m.sessions||0)+' of 5 nights'; }
-    else if(!owned.silver){ next='silver'; frac=Math.min(1,(m.walks||0)/3); goal=(m.walks||0)+' of 3 walks'; }
-    else if(!owned.gold){ next='gold'; frac=Math.min(1,(m.sessions||0)/10); goal=(m.sessions||0)+' of 10 nights'; }
+    if(!owned.bronze){ next='bronze'; frac=Math.min(1,(m.sessions||0)/3); goal=(m.sessions||0)+' of 3 nights'; }
+    else if(!owned.silver){ next='silver'; frac=Math.min(1,(m.walks||0)/2); goal=(m.walks||0)+' of 2 walks'; }
+    else if(!owned.gold){ next='gold'; frac=Math.min(1,(m.sessions||0)/5); goal=(m.sessions||0)+' of 5 nights'+(m.quiz?'':' · quiz open'); }
     else if(!owned.master){ next='master'; frac=m.challenge?1:0; goal=m.challenge?'Challenge done':'Master challenge'; }
-    return {owned:owned, next:next, frac:frac, goal:goal};
+    return {owned:owned, next:next, frac:frac, goal:goal, m:m, order:order};
   }
   function renderMedals(){
     const box=$('medals');
+    const pop=$('medalPop');
+    if(pop) pop.hidden=true;
     if(!box) return;
     if(systemId==='free'){
       box.innerHTML='<span class="medalcap">Pick a strategy to light the medals.</span>';
       return;
     }
     const st=medalState(systemId);
-    const names={bronze:'B', silver:'S', gold:'G', master:'M'};
-    box.innerHTML=['bronze','silver','gold','master'].map(function(tier){
-      const on=st.owned[tier]?' on':'';
-      const nxt=st.next===tier?' next':'';
-      const p=st.next===tier?st.frac:0;
-      return '<span class="medal '+tier+on+nxt+'" style="--p:'+p+'" title="'+tier+'">'+names[tier]+'</span>';
+    const mark=MARKS[systemId]||'•';
+    box.innerHTML=st.order.map(function(tier){
+      const on=!!st.owned[tier];
+      const frac=!on && st.next===tier ? st.frac : 0;
+      return '<button type="button" class="medal '+tier+(on?' on':'')+(st.next===tier?' next':'')+'" data-tier="'+tier+'" aria-label="'+tier+(on?' earned':' locked')+'">'+medalSVG(tier,on,mark,frac)+'</button>';
     }).join('')+'<span class="medalcap">'+(st.goal||'Set complete')+'</span>';
+  }
+  function showMedalPop(tier){
+    const pop=$('medalPop');
+    if(!pop || systemId==='free') return;
+    const st=medalState(systemId);
+    const info=medalInfo(systemId, tier, st.m);
+    if(!pop.hidden && pop.dataset.tier===tier){ pop.hidden=true; return; }
+    pop.dataset.tier=tier;
+    pop.innerHTML='<b>'+esc(info.name)+'</b><p>'+esc(info.how)+'</p><p class="fine">'+esc(info.prog)+'</p>';
+    pop.hidden=false;
   }
   function mile(text){
     const el=$('mile');
@@ -803,7 +886,7 @@ header{gap:2px; min-height:0}
       steps:['There is no required bet. Player, Banker, Tie, Dragon 7, and Panda 8 are all allowed.','The discipline is leaving.','Up $100: walk away, or leave as soon as you are $50 under your best.','Down $300: the night is over.']
     }
   };
-  var MEDAL_COPY='<h3>Medals</h3><p>A night counts only when you follow that strategy, play at least 5 hands, and end by walking at the goal or hitting the stop. Five nights means five separate sittings, not five hands in a row.</p><ul><li><b>Bronze.</b> Five nights.</li><li><b>Silver.</b> Three of those nights walked away ahead.</li><li><b>Gold.</b> Ten nights, and the strategy quiz passed.</li><li><b>Master.</b> That strategy’s special challenge, named under the steps.</li></ul>';
+  var MEDAL_COPY='<h3>Medals</h3><p>A night counts when you play at least 3 hands and end by walking at the goal or hitting the stop. One off-plan hand is allowed. A second miss keeps the night off the medals. Three nights means three separate sittings, not three hands in a row.</p><ul><li><b>Bronze.</b> Three disciplined nights.</li><li><b>Silver.</b> Two of those nights walked away ahead.</li><li><b>Gold.</b> Five nights, and the strategy quiz passed.</li><li><b>Master.</b> That strategy’s special challenge, named under the steps. Hand challenges are 12 on-plan hands.</li></ul>';
   var GAME_COPY='<h3>How a hand works</h3><ul><li>Tens and face cards count 0. Aces count 1. Every other card counts its number. Only the last digit is kept, so 15 is 5.</li><li>A natural is a two-card 8 or 9. A natural ends the hand. Nobody takes a third card.</li><li>If nobody has a natural, Player draws on 0 through 5 and stands on 6 or 7.</li><li>Banker then draws by the standard third-card table, using Player’s third card when there is one.</li></ul><h3>What the boxes pay</h3><ul><li><b>Player</b> pays 1 to 1. It pushes on a tie.</li><li><b>Banker</b> pays 1 to 1, and pushes when Banker wins with a three-card 7.</li><li><b>Tie</b> pays 8 to 1. Player and Banker both push.</li><li><b>Dragon 7</b> pays 40 to 1 when Banker wins with a three-card 7.</li><li><b>Panda 8</b> pays 25 to 1 when Player wins with a three-card 8. The Player bet still pays 1 to 1 on that hand.</li></ul><p>Play money only. No cash-out. 21+. <a href="tel:18004262537">1-800-GAMBLER</a></p>';
   function esc(s){ return String(s==null?'':s).replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
   function rulesFor(id){ return RULES[id] || RULES.free; }
@@ -840,7 +923,7 @@ header{gap:2px; min-height:0}
     stratFlags=WabEngine.freshFlags();
     stratClean=true;
     stratHands=0;
-    planHits=0; planTotal=0; lastOn=true; lastOff=null;
+    planHits=0; planTotal=0; planMisses=0; lastOn=true; lastOff=null;
     try{ localStorage.setItem('wab-system', id); }catch(e){}
     if(history.replaceState) history.replaceState(null, '', id==='free'?'/play/':'/play/?s='+id);
     renderPicker();
@@ -860,22 +943,34 @@ header{gap:2px; min-height:0}
     const def=window.WabEngine && WabEngine.systemDef(b.systemId);
     const name=def ? def.name : b.systemId;
     const label={bronze:'Bronze', silver:'Silver', gold:'Gold', master:'Master'}[b.tier] || b.tier;
+    const mark=MARKS[b.systemId]||'•';
     const box=$('badgefx');
     box.hidden=false;
-    box.innerHTML='<div class="badgecard"><div class="seal '+b.tier+'">'+label+'</div><h2>'+name+'</h2><p>Badge earned</p><button class="pill primary" type="button" id="badgeOk">Collected</button></div>';
+    box.innerHTML='<div class="badgecard"><div class="sealbig">'+medalSVG(b.tier,true,mark,1)+'</div><h2>'+esc(label)+'</h2><p>'+esc(name)+'</p><button class="pill primary" type="button" id="badgeOk">Collected</button></div>';
     badgeSound(b.tier);
-    burst(innerWidth/2, innerHeight*0.42, 90, 'coin');
-    setTimeout(function(){ burst(innerWidth*0.3, innerHeight*0.35, 40, 'coin'); burst(innerWidth*0.7, innerHeight*0.35, 40, 'coin'); }, 180);
+    burst(innerWidth/2, innerHeight*0.38, 110, 'coin');
+    setTimeout(function(){ burst(innerWidth*0.28, innerHeight*0.32, 50, 'coin'); burst(innerWidth*0.72, innerHeight*0.32, 50, 'coin'); }, 160);
+    setTimeout(function(){ burst(innerWidth/2, innerHeight*0.22, 70, 'coin'); }, 420);
     $('badgeOk').onclick=function(){ box.hidden=true; box.innerHTML=''; if(list.length>1) showBadge(list.slice(1)); };
   }
   function openTrophy(){
-    const rows='<div class="trophygrid">'+TABS.map(function(t){
-      const owned=(prog && prog.mastery && prog.mastery[t.id] && prog.mastery[t.id].tiers) || {};
-      const seals=['bronze','silver','gold','master'].map(function(tier){
-        const on=owned[tier]?' on':'';
-        return '<i class="mini-seal '+tier+on+'">'+(owned[tier]?tier.slice(0,1).toUpperCase():'·')+'</i>';
+    const rows='<div class="trophygrid">'+TABS.filter(function(t){ return t.id!=='free'; }).map(function(t){
+      const st=medalState(t.id);
+      const mark=MARKS[t.id]||'•';
+      const seals=st.order.map(function(tier){
+        const on=!!st.owned[tier];
+        return '<span class="medal '+tier+(on?' on':'')+'">'+medalSVG(tier,on,mark,on?1:(st.next===tier?st.frac:0))+'</span>';
       }).join('');
-      return '<div class="tcard"><b>'+t.label+'</b><span>'+seals+'</span></div>';
+      const bars=[
+        ['Bronze', (st.m.sessions||0)/3],
+        ['Silver', (st.m.walks||0)/2],
+        ['Gold', (st.m.sessions||0)/5],
+        ['Master', st.m.challenge?1:0]
+      ].map(function(row){
+        const w=Math.max(0, Math.min(100, Math.round(row[1]*100)));
+        return '<div class="tbar" title="'+row[0]+'"><i style="width:'+w+'%"></i></div>';
+      }).join('');
+      return '<div class="tcard"><b>'+t.label+'</b><span class="tmedals">'+seals+'</span><div class="tbars">'+bars+'</div><small>'+esc(st.goal||'Set complete')+'</small></div>';
     }).join('')+'</div>';
     const st=S && S.stats;
     const night=st ? '<p class="note">Tonight '+money(S.night)+' · '+st.hands+' hands</p>' : '';
@@ -912,7 +1007,11 @@ header{gap:2px; min-height:0}
     planTotal+=1;
     lastOn=matched;
     if(matched) planHits+=1;
-    else { stratClean=false; lastOff={bet:shortStake(B, sug), plan:sug && sug.amount ? moneyAmt(sug.amount) : describePlan(sug)}; }
+    else {
+      planMisses+=1;
+      stratClean=false;
+      lastOff={bet:shortStake(B, sug), plan:sug && sug.amount ? moneyAmt(sug.amount) : describePlan(sug)};
+    }
     const side=def.side || (B.banker>=B.player?'banker':'player');
     let outcome='push';
     if(side==='banker'){
@@ -929,7 +1028,7 @@ header{gap:2px; min-height:0}
       if(matched){
         WabEngine.noteVerified(systemId, before, sys, stratFlags, bank, false);
         stratHands+=1;
-        if(stratHands===5) mile('5 hands on the plan');
+        if(stratHands===3) mile('3 hands on the plan');
       }
     }
   }
@@ -952,7 +1051,8 @@ header{gap:2px; min-height:0}
     const def=window.WabEngine && WabEngine.systemDef(systemId);
     const challenge=!!(def && stratFlags && WabEngine.challengeMet(systemId, stratFlags, 'play'));
     const rec=WabProgress.recordSession(prog, {
-      systemId: systemId, casinoId:'vegas', clean: stratClean && !S.dismissed,
+      systemId: systemId, casinoId:'vegas', clean: planMisses===0 && !S.dismissed,
+      offPlan: planMisses + (S.dismissed ? 2 : 0),
       hands: S.stats.hands, ending: ending, profit: S.night, challenge: challenge
     });
     const more=challenge ? (WabProgress.markChallenge(prog, systemId)||[]) : [];
@@ -966,7 +1066,7 @@ header{gap:2px; min-height:0}
     WabProgress.save(prog);
     stratClean=true;
     stratHands=0;
-    planHits=0; planTotal=0; lastOn=true; lastOff=null;
+    planHits=0; planTotal=0; planMisses=0; lastOn=true; lastOff=null;
     if(window.WabEngine){ sys=WabEngine.initialState(systemId, CTX); stratFlags=WabEngine.freshFlags(); }
   }
 
@@ -1040,8 +1140,9 @@ header{gap:2px; min-height:0}
     if(S.walked) return 'You followed the walk-away rule: you were up $100, then you hit the trailing stop.';
     if(S.night>=100) return 'You followed the walk-away rule: you hit the +$100 target.';
     var early='You left before the +$100 target, the trailing stop, or the −$300 stop.';
-    if(!stratClean) return early+' The bets also left the plan, so this night stays off the badges.';
-    if((S.stats.hands||0)<5) return early+' A counted night is at least 5 hands on the plan.';
+    if(S.dismissed) return early+' Keeping on after the walk prompt keeps this night off the medals.';
+    if(planMisses>1) return early+' More than one hand left the plan, so this night stays off the medals.';
+    if((S.stats.hands||0)<3) return early+' A counted night is at least 3 hands.';
     return early;
   }
   function cheerLine(){
@@ -1081,6 +1182,17 @@ header{gap:2px; min-height:0}
     list.hidden=!open;
     $('pickerBtn').setAttribute('aria-expanded', open?'true':'false');
   };
+  $('medals').onclick=function(e){
+    const btn=e.target.closest('.medal');
+    if(!btn) return;
+    e.stopPropagation();
+    showMedalPop(btn.dataset.tier);
+  };
+  document.addEventListener('click', function(e){
+    if(e.target.closest('#medals') || e.target.closest('#medalPop')) return;
+    const pop=$('medalPop');
+    if(pop) pop.hidden=true;
+  });
   $('pickerList').onclick=function(e){
     const li=e.target.closest('[data-id]');
     if(!li) return;
@@ -1181,6 +1293,10 @@ header{gap:2px; min-height:0}
   const shot=params.get('shot');
   if(shot==='flat') setSystem('flat-banker');
   if(shot==='badge') showBadge([{systemId:'flat-banker', tier:'bronze'}]);
+  else {
+    const grant=window.WabProgress && WabProgress.takeGrant ? WabProgress.takeGrant() : [];
+    if(grant.length) showBadge(grant);
+  }
   if(shot==='trophy') openTrophy();
   if(shot==='menu'){ $('pickerList').hidden=false; $('pickerBtn').setAttribute('aria-expanded','true'); }
   if(params.get('paywall')) openPaywall();

@@ -824,12 +824,14 @@
     } else if (ending === "bust") narrate("bust");
     else narrate("early-leave");
     p.wallet += Math.max(0, bank) + bonus;
-    var clean = session.clean && session.verified === session.hands && session.hands > 0;
-    var challenge = clean && E.challengeMet(systemId, flags, ending);
+    var misses = Math.max(0, (session.hands || 0) - (session.verified || 0));
+    if (session.dismissedStop || session.dismissedLock) misses += 2;
+    var challenge = misses <= 1 && E.challengeMet(systemId, flags, ending);
     var summary = {
       systemId: systemId,
       casinoId: casino.id,
-      clean: clean,
+      clean: misses === 0,
+      offPlan: misses,
       hands: session.hands,
       ending: ending,
       profit: n,
@@ -1238,7 +1240,7 @@
   }
 
   function renderBadges() {
-    var html = '<p class="kicker">Mastery</p><h2 class="screen">Follow a strategy. Earn the seal.</h2><p class="muted">Free play is the default. Pick a book strategy when you want the badges: five disciplined sessions, three walk-aways, the quiz plus ten sessions, then the master challenge.</p>';
+    var html = '<p class="kicker">Mastery</p><h2 class="screen">Follow a strategy. Earn the seal.</h2><p class="muted">Free play is the default. Pick a book strategy when you want the badges: three disciplined nights, two walk-aways, the quiz plus five nights, then the master challenge.</p>';
     E.SYSTEMS.forEach(function (s) {
       if (s.kind === "free") return;
       var m = p.mastery[s.id];
@@ -1259,7 +1261,7 @@
     var m = p.mastery[id];
     var open = P.systemCoachOpen(p, id);
     openModal(
-      '<p class="kicker">' + esc(s.name) + "</p><h2>" + esc(s.blurb) + "</h2><p>" + esc(s.challenge) + "</p><p class=\"fine\">" + m.sessions + "/5 bronze sessions · " + m.walks + "/3 silver walk-aways · " + m.sessions + "/10 gold sessions" + (m.quiz ? " · quiz passed" : " · quiz open") + (m.challenge ? " · challenge complete" : "") + '</p><div class="row"><button class="deal" type="button" id="useSys">Play this</button>' + (m.tiers.gold ? "" : '<button class="ghost" type="button" id="quizBtn">Gold quiz</button>') + (open ? "" : '<button class="ghost" type="button" id="lockBtn">Unlock coach</button>') + '<button class="ghost" type="button" data-act="close">Close</button></div>'
+      '<p class="kicker">' + esc(s.name) + "</p><h2>" + esc(s.blurb) + "</h2><p>" + esc(s.challenge) + "</p><p class=\"fine\">" + m.sessions + "/3 bronze nights · " + m.walks + "/2 silver walk-aways · " + m.sessions + "/5 gold nights" + (m.quiz ? " · quiz passed" : " · quiz open") + (m.challenge ? " · challenge complete" : "") + '</p><div class="row"><button class="deal" type="button" id="useSys">Play this</button>' + (m.tiers.gold ? "" : '<button class="ghost" type="button" id="quizBtn">Gold quiz</button>') + (open ? "" : '<button class="ghost" type="button" id="lockBtn">Unlock coach</button>') + '<button class="ghost" type="button" data-act="close">Close</button></div>'
     );
     $("useSys").onclick = function () {
       systemId = id;

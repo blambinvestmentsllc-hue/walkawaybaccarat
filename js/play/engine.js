@@ -114,7 +114,7 @@
       free: false,
       side: "banker",
       blurb: "The same unit, every hand, on Banker. The house favorite, played flat.",
-      challenge: "The Long Sit — 20 verified flat hands in one session, then walk away at your goal.",
+      challenge: "The Long Sit — 12 verified flat hands in one session, then walk away at your goal.",
       quiz: [
         {
           prompt: "New session. The unit is $10. What do you bet?",
@@ -153,7 +153,7 @@
       free: false,
       side: "player",
       blurb: "The same unit, every hand, on Player. No raises, no chase.",
-      challenge: "Player's Nerve — 20 verified flat hands in one session, then walk away at your goal.",
+      challenge: "Player's Nerve — 12 verified flat hands in one session, then walk away at your goal.",
       quiz: [
         {
           prompt: "New session. Unit $10. What do you bet?",
@@ -484,7 +484,7 @@
       free: false,
       side: null,
       blurb: "Bet however you like. The discipline is leaving at the goal or the stop.",
-      challenge: "Leave on time — twenty hands, then walk away at the goal.",
+      challenge: "Leave on time — twelve hands, then walk away at the goal.",
       quiz: [
         {
           prompt: "You are up to the win goal. What does the book say?",
@@ -991,7 +991,7 @@ function capAmount(wanted, ctx, bank) {
   }
 
   function challengeMet(id, flags, ending) {
-    if (id === "flat-banker" || id === "flat-player") return flags.flatHands >= 20 && ending === "goal";
+    if (id === "flat-banker" || id === "flat-player") return flags.flatHands >= 12 && ending === "goal";
     if (id === "martingale") return !!flags.martingaleSurvived;
     if (id === "paroli") return flags.paroliCycles >= 3;
     if (id === "fibonacci") return flags.fibHands >= 15 && (ending === "goal" || ending === "stop");
@@ -999,7 +999,7 @@ function capAmount(wanted, ctx, bank) {
     if (id === "dalembert") return !!flags.dalembertHome;
     if (id === "oscar") return flags.oscarCycles >= 3 && ending === "goal";
     if (id === "round") return flags.rounds >= 3 && ending === "goal";
-    if (id === "walkaway") return flags.verifiedHands >= 20 && ending === "goal";
+    if (id === "walkaway") return flags.verifiedHands >= 12 && ending === "goal";
     return false;
   }
 

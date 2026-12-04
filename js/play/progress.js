@@ -6,6 +6,7 @@
 
   var E = typeof require !== "undefined" ? require("./engine.js") : global.WabEngine;
   var KEY = "wab-play-v1";
+  var pendingGrant = [];
   var PREMIUM_KEY = "wab-premium";
   var DAILY_CAP = 1000;
 
@@ -139,7 +140,16 @@
           E.SYSTEMS.forEach(function (s) {
             p.mastery[s.id] = Object.assign({ sessions: 0, walks: 0, quiz: false, challenge: false, tiers: {} }, p.mastery[s.id] || {});
           });
-        }
+          var earned = [];
+          E.SYSTEMS.forEach(function (s) {
+            if (s.kind === "free") return;
+            freshlyEarned(p.mastery[s.id]).forEach(function (tier) {
+              earned.push({ systemId: s.id, tier: tier });
+            });
+          });
+          pendingGrant = earned;
+          if (earned.length) save(p);
+        } else pendingGrant = [];
       } catch (e) { /* keep fresh */ }
       rollDaily(p);
       return p;
@@ -337,9 +347,9 @@
 
   function tiersOf(m) {
     return {
-      bronze: m.sessions >= 5,
-      silver: m.walks >= 3,
-      gold: !!m.quiz && m.sessions >= 10,
+      bronze: m.sessions >= 3,
+      silver: m.walks >= 2,
+      gold: !!m.quiz && m.sessions >= 5,
       master: !!m.challenge
     };
   }
@@ -363,8 +373,9 @@
       m = { sessions: 0, walks: 0, quiz: false, challenge: false, tiers: {} };
       p.mastery[id] = m;
     }
-    var disciplined = summary.clean && summary.hands >= 5 && (summary.ending === "goal" || summary.ending === "stop");
-    var walk = summary.clean && summary.hands >= 5 && summary.ending === "goal" && summary.profit > 0;
+    var misses = typeof summary.offPlan === "number" ? summary.offPlan : (summary.clean ? 0 : 2);
+    var disciplined = summary.hands >= 3 && misses <= 1 && (summary.ending === "goal" || summary.ending === "stop");
+    var walk = summary.hands >= 3 && misses <= 1 && summary.ending === "goal" && summary.profit > 0;
     if (disciplined) m.sessions += 1;
     if (walk) m.walks += 1;
     if (summary.challenge) m.challenge = true;
@@ -447,6 +458,7 @@
     challengeOf: challengeOf,
     completeChallenge: completeChallenge,
     recordSession: recordSession,
+    takeGrant: function () { var g = pendingGrant; pendingGrant = []; return g; },
     passQuiz: passQuiz,
     markChallenge: markChallenge,
     walkBonus: walkBonus,

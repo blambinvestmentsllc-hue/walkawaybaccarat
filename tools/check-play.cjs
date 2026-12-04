@@ -252,20 +252,37 @@ function session(ending, extra) {
   }, extra || {});
 }
 
-for (let i = 0; i < 4; i++) P.recordSession(prog, session("goal"), store);
-assert(!prog.mastery["flat-banker"].tiers.bronze, "four walks is not bronze yet");
 let rec = P.recordSession(prog, session("goal"), store);
-assert(rec.earned.some((b) => b.tier === "bronze"), "fifth disciplined session is bronze");
-assert(prog.mastery["flat-banker"].walks === 5, "walks counted");
-assert(prog.mastery["flat-banker"].tiers.silver, "silver landed on the third walk-away and stays");
+assert(!prog.mastery["flat-banker"].tiers.bronze && !prog.mastery["flat-banker"].tiers.silver, "one walk is not a badge yet");
+rec = P.recordSession(prog, session("goal"), store);
+assert(!prog.mastery["flat-banker"].tiers.bronze, "two walks is not bronze yet");
+assert(rec.earned.some((b) => b.tier === "silver"), "second walk-away up at the goal is silver");
+rec = P.recordSession(prog, session("goal"), store);
+assert(rec.earned.some((b) => b.tier === "bronze"), "third disciplined night is bronze");
+assert(prog.mastery["flat-banker"].walks === 3, "walks counted");
+assert(prog.mastery["flat-banker"].tiers.silver, "silver stays after it lands");
 
-prog.mastery["flat-banker"].sessions = 10;
 assert(!prog.mastery["flat-banker"].tiers.gold, "gold waits for the quiz");
+prog.mastery["flat-banker"].sessions = 5;
 const gold = P.passQuiz(prog, "flat-banker");
-assert(gold.some((b) => b.tier === "gold"), "quiz plus ten sessions is gold");
+assert(gold.some((b) => b.tier === "gold"), "quiz plus five nights is gold");
 
 const early = P.recordSession(prog, session("goal", { hands: 2 }), store);
 assert(!early.disciplined, "a two-hand night is not a disciplined session");
+const oneMiss = P.recordSession(prog, session("goal", { hands: 3, clean: false, offPlan: 1 }), store);
+assert(oneMiss.disciplined, "one off-plan hand still counts");
+const twoMiss = P.recordSession(prog, session("goal", { hands: 3, clean: false, offPlan: 2 }), store);
+assert(!twoMiss.disciplined, "two off-plan hands do not count");
+
+const kept = P.fresh();
+kept.mastery["flat-banker"].sessions = 3;
+kept.mastery["flat-banker"].walks = 2;
+const grantStore = P.memoryStore();
+grantStore.setItem(P.KEY, JSON.stringify(kept));
+const reloaded = P.load(grantStore);
+assert(reloaded.mastery["flat-banker"].tiers.bronze && reloaded.mastery["flat-banker"].tiers.silver, "saved progress grants tiers the new rules already meet");
+const grant = P.takeGrant();
+assert(grant.some((b) => b.tier === "bronze") && grant.some((b) => b.tier === "silver"), "the grant is reported once");
 
 assert(P.walkBonus(100, 10, 5) === 15, "walk bonus is 15% of the win, at least a unit");
 assert(P.walkBonus(-10, 10, 5) === 0, "no bonus on a loss");

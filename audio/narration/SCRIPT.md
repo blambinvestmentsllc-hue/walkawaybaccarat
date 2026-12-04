@@ -212,43 +212,43 @@ The free bonus cap is full for today. Winnings are still yours. Vegas does not c
 
 ### badge-flat-banker-bronze
 
-Bronze, Flat bet. Five disciplined nights. That is how a professional starts.
+Bronze, Flat bet. Three disciplined nights. That is how a professional starts.
 
 ### badge-flat-banker-silver
 
-Silver, Flat bet. Three times you stood up at the goal. I am impressed.
+Silver, Flat bet. Two times you stood up at the goal. I am impressed.
 
 ### badge-flat-banker-gold
 
-Gold, Flat bet. You know the bet, and you have kept it for ten nights.
+Gold, Flat bet. You know the bet, and you have kept it for five nights.
 
 ### badge-flat-banker-master
 
-Master, Flat bet. Twenty clean hands, and you still walked at the goal. That is the long sit.
+Master, Flat bet. Twelve clean hands, and you still walked at the goal. That is the long sit.
 
 ### badge-flat-player-bronze
 
-Bronze, Flat Player. Five nights on the same unit. No wobble.
+Bronze, Flat Player. Three nights on the same unit. No wobble.
 
 ### badge-flat-player-silver
 
-Silver, Flat Player. Three walk-aways. Player's side, banker's nerve.
+Silver, Flat Player. Two walk-aways. Player's side, banker's nerve.
 
 ### badge-flat-player-gold
 
-Gold, Flat Player. Ten disciplined sessions, and you passed the quiz. Well done.
+Gold, Flat Player. Five disciplined sessions, and you passed the quiz. Well done.
 
 ### badge-flat-player-master
 
-Master, Flat Player. Twenty verified hands, then you stood up at the goal. Nerve, kept.
+Master, Flat Player. Twelve verified hands, then you stood up at the goal. Nerve, kept.
 
 ### badge-martingale-bronze
 
-Bronze, Martingale. Five sessions, and you followed the double without inventing a sixth rule.
+Bronze, Martingale. Three sessions, and you followed the double without inventing a sixth rule.
 
 ### badge-martingale-silver
 
-Silver, Martingale. Three times you took the win and left. That is the hard part.
+Silver, Martingale. Two times you took the win and left. That is the hard part.
 
 ### badge-martingale-gold
 
@@ -260,15 +260,15 @@ Master, Martingale. Six losses, and you did not break the table limit, and you d
 
 ### badge-paroli-bronze
 
-Bronze, Paroli. Five sessions of pressing the win, and only the win.
+Bronze, Paroli. Three sessions of pressing the win, and only the win.
 
 ### badge-paroli-silver
 
-Silver, Paroli. Three goals, taken. You let the parlay end.
+Silver, Paroli. Two goals, taken. You let the parlay end.
 
 ### badge-paroli-gold
 
-Gold, Paroli. The ladder is yours, and so are ten clean nights.
+Gold, Paroli. The ladder is yours, and so are five clean nights.
 
 ### badge-paroli-master
 
@@ -276,15 +276,15 @@ Master, Paroli. Three full progressions in one night. You took the press all the
 
 ### badge-fibonacci-bronze
 
-Bronze, Fibonacci. Five sessions on the spiral. Forward one, back two.
+Bronze, Fibonacci. Three sessions on the spiral. Forward one, back two.
 
 ### badge-fibonacci-silver
 
-Silver, Fibonacci. Three walk-aways. The spiral did not keep you in the chair.
+Silver, Fibonacci. Two walk-aways. The spiral did not keep you in the chair.
 
 ### badge-fibonacci-gold
 
-Gold, Fibonacci. You know where two steps back lands, and you have ten nights of proof.
+Gold, Fibonacci. You know where two steps back lands, and you have five nights of proof.
 
 ### badge-fibonacci-master
 
@@ -292,11 +292,11 @@ Master, Fibonacci. Fifteen true hands, and you left at the goal or the stop. The
 
 ### badge-1326-bronze
 
-Bronze, one three two six. Five disciplined sessions. The ladder, kept.
+Bronze, one three two six. Three disciplined sessions. The ladder, kept.
 
 ### badge-1326-silver
 
-Silver, one three two six. Three times you cashed the night at the goal.
+Silver, one three two six. Two times you cashed the night at the goal.
 
 ### badge-1326-gold
 
@@ -308,15 +308,15 @@ Master, one three two six. You won the six. The whole ladder, completed. Beautif
 
 ### badge-dalembert-bronze
 
-Bronze, D'Alembert. Five sessions. One unit up, one unit down, no heroics.
+Bronze, D'Alembert. Three sessions. One unit up, one unit down, no heroics.
 
 ### badge-dalembert-silver
 
-Silver, D'Alembert. Three walk-aways. You let the system come home.
+Silver, D'Alembert. Two walk-aways. You let the system come home.
 
 ### badge-dalembert-gold
 
-Gold, D'Alembert. Ten clean nights, and you know the next unit cold.
+Gold, D'Alembert. Five clean nights, and you know the next unit cold.
 
 ### badge-dalembert-master
 
@@ -324,15 +324,15 @@ Master, D'Alembert. Up four units, then all the way back to one. You brought it 
 
 ### badge-oscar-bronze
 
-Bronze, Oscar's Grind. Five nights. One unit for the cycle, then you reset.
+Bronze, Oscar's Grind. Three nights. One unit for the cycle, then you reset.
 
 ### badge-oscar-silver
 
-Silver, Oscar's Grind. Three walk-aways. You closed the night, not only the cycle.
+Silver, Oscar's Grind. Two walk-aways. You closed the night, not only the cycle.
 
 ### badge-oscar-gold
 
-Gold, Oscar's Grind. Ten nights, and you know when a raise would overshoot the cycle.
+Gold, Oscar's Grind. Five nights, and you know when a raise would overshoot the cycle.
 
 ### badge-oscar-master
 
@@ -340,15 +340,15 @@ Master, Oscar's Grind. Three cycles won, then you left at the goal.
 
 ### badge-round-bronze
 
-Bronze, on the round system. Five nights of Brad's grind. A unit won, then reset.
+Bronze, on the round system. Three nights of Brad's grind. A unit won, then reset.
 
 ### badge-round-silver
 
-Silver, round system. Three times you closed the night at the goal. That is the brand.
+Silver, round system. Two times you closed the night at the goal. That is the brand.
 
 ### badge-round-gold
 
-Gold, round system. You can finish a round without overshooting it, and you have ten sessions behind you.
+Gold, round system. You can finish a round without overshooting it, and you have five sessions behind you.
 
 ### badge-round-master
 
@@ -356,17 +356,17 @@ Master, round system. Three winning rounds, and you walked at the goal. Oscar wo
 
 ### badge-walkaway-bronze
 
-Bronze, on the walk-away. Five nights you left when the plan said leave.
+Bronze, on the walk-away. Three nights you left when the plan said leave.
 
 ### badge-walkaway-silver
 
-Silver. Three times the goal was enough, and you stood up.
+Silver. Two times the goal was enough, and you stood up.
 
 ### badge-walkaway-gold
 
-Gold. You know when the night is over, and you have ten sessions to show it.
+Gold. You know when the night is over, and you have five sessions to show it.
 
 ### badge-walkaway-master
 
-Master of the walk-away. Twenty hands, then you left at the goal. That is the book.
+Master of the walk-away. Twelve hands, then you left at the goal. That is the book.
 
