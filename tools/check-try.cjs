@@ -4,6 +4,22 @@
 const fs = require("fs");
 const path = require("path");
 
+const sim = require("../js/sim.js");
+let oscar = { cycle: 0, wanted: 2500 };
+[ -1, -1, 1, 1 ].forEach(function (outcome) {
+  const bet = oscar.wanted;
+  oscar = sim.oscarAdvance(oscar.cycle, oscar.wanted, bet, 2500, outcome);
+});
+if (!(oscar.cycle === 2125 && oscar.wanted === 2500)) {
+  console.error("FAIL: Oscar L-L-W-W should be $21.25 and the next bet $25");
+  process.exit(1);
+}
+oscar = sim.oscarAdvance(oscar.cycle, oscar.wanted, oscar.wanted, 2500, 1);
+if (!(oscar.cycle === 0 && oscar.wanted === 2500)) {
+  console.error("FAIL: the next Banker win should close the Oscar cycle");
+  process.exit(1);
+}
+
 const html = fs.readFileSync(path.join(__dirname, "..", "try", "index.html"), "utf8");
 const help = fs.readFileSync(path.join(__dirname, "..", "help", "index.html"), "utf8");
 const anchors = [
@@ -45,6 +61,10 @@ assert(!/type="email"/i.test(html), "/try/ must not ask for an email");
 assert(!/formspree/i.test(html), "/try/ must not include the waitlist");
 assert(!/<form/i.test(html), "/try/ must not include a form");
 assert(html.includes("WALK71"), "WALK71 should be on /try/");
+assert(html.includes("seven systems"), "the lab names seven systems");
+assert(html.includes("Oscar's Grind"), "Oscar's Grind is on /try/");
+assert(!html.includes("six systems"), "the six-system wording is gone");
+assert(!/<select/i.test(html), "/try/ has no language dropdown");
 assert(html.includes('data-cta="walk71"'), "monthly button missing");
 assert(html.includes('data-cta="lifetime"'), "lifetime button missing");
 assert(html.includes("1-800-GAMBLER"), "helpline missing on /try/");

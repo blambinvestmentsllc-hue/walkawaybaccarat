@@ -663,11 +663,11 @@ header{gap:2px; min-height:0}
 <div class="alertfx" id="alertfx" hidden role="alertdialog" aria-modal="true" aria-labelledby="alertT"><div class="alertbox"><h2 id="alertT"></h2><div class="nightsum" id="alertSum"></div><p id="alertP"></p><p id="alertR"></p><div class="btnrow" id="alertB"></div></div></div>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 
-<script src="/js/config.js?v=nav42"></script>
-<script src="/js/play/engine.js?v=nav42"></script>
-<script src="/js/play/progress.js?v=nav42"></script>
-<script src="/js/auth.js?v=nav42"></script>
-<script src="/js/stick.js?v=nav42"></script>
+<script src="/js/config.js?v=nav43"></script>
+<script src="/js/play/engine.js?v=nav43"></script>
+<script src="/js/play/progress.js?v=nav43"></script>
+<script src="/js/auth.js?v=nav43"></script>
+<script src="/js/stick.js?v=nav43"></script>
 <script>
 (function(){
   const dailyMode = /(?:\?|&)daily=1(?:&|$)/.test(location.search);
@@ -1080,8 +1080,8 @@ header{gap:2px; min-height:0}
       steps:['The base is $10 on Banker.','A loss raises the bet by one unit.','A win lowers the bet by one unit.','At $10, a win stays at $10.','A tie repeats the same bet.']
     },
     oscar:{
-      box:'Each cycle tries to win $10 net on Banker. Start at $10. A loss repeats that bet. A win raises it by $10, but never above what the cycle still needs, and never below $10. A tie changes nothing. When the cycle is +$10, start the next one at $10. In 100,000 trips with a $1,000 bankroll and $25 bets, a +10% goal and a −50% stop left this ahead on 81% of trips, versus 71% for Flat Banker. Losing trips averaged about −$557, versus −$343. It still loses on average. Leave at +$100, then if you fall $50 under your best. Stop at −$300.',
-      steps:['One unit is $10 on Banker. A cycle ends when it is ahead by that $10.','After a loss, bet the same amount again.','After a win, raise by one unit.','Never bet more than the cycle still needs to reach +$10. The smallest bet is $10.','A tie leaves the bet and the cycle where they are.','At +$10, the next bet is $10 and the cycle profit goes back to zero.','Book simulation, 100,000 trips, $1,000 bankroll, $25 bets, +10% goal and −50% stop: ahead on 81% of trips, versus 71% for Flat Banker. Losing trips averaged about −$557, versus −$343. The average trip is still a loss.']
+      box:'Each cycle tries to win one unit after the 5% Banker commission. On this table the unit is $10, so the cycle ends at +$9.50. Start at $10. A loss repeats that bet. A win raises it by $10, but never above the smallest bet that would finish the cycle, and never below $10. A tie changes nothing. When the cycle goal is reached, start the next one at $10. In the book, a $25 unit ends the cycle at +$23.75. In 100,000 trips with a $1,000 bankroll and $25 bets, a +10% goal and a −50% stop left this ahead on 81% of trips, versus 71% for Flat Banker. Losing trips averaged about −$557, versus −$343. It still loses on average. Leave at +$100, then if you fall $50 under your best. Stop at −$300.',
+      steps:['One unit is $10 on Banker. A cycle ends at +$9.50, one unit after commission.','After a loss, bet the same amount again.','After a win, raise by one unit.','Never bet more than the smallest bet that would finish the cycle. Never bet under $10.','A tie leaves the bet and the cycle where they are.','At the goal, the next bet is $10 and the cycle profit goes back to zero.','Book simulation, 100,000 trips, $1,000 bankroll, $25 bets, +10% goal and −50% stop: ahead on 81% of trips, versus 71% for Flat Banker. Losing trips averaged about −$557, versus −$343. The average trip is still a loss.']
     },
     walkaway:{
       box:'Bet any side and any amount. The rule is the exit. Once you are up $100, leave if you fall $50 below your best. Stop at −$300 even if you have not hit the goal.',

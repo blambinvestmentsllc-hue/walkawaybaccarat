@@ -400,7 +400,7 @@
       book: "Oscar's Grind",
       free: false,
       side: "banker",
-      blurb: "One unit of profit ends the cycle. A loss repeats. A win raises one unit, and never past what the cycle still needs.",
+      blurb: "One unit after the 5% commission ends the cycle. A loss repeats. A win raises one unit, never past the smallest bet that would finish the cycle.",
       challenge: "Three cycles — win three cycles of one unit in one night, then walk away at the goal.",
       quiz: [
         {
@@ -423,7 +423,7 @@
           ]
         },
         {
-          prompt: "The cycle was even and the $10 Banker bet just won, so the cycle is +$10. Next bet?",
+          prompt: "A new cycle. The $10 Banker bet wins $9.50, which is one unit after commission. Next bet?",
           setup: { cyc: 0, bet: 10, cycles: 0, why: "new" },
           after: { outcome: "win", stake: 10 },
           choices: [
@@ -897,26 +897,30 @@ function capAmount(wanted, ctx, bank) {
       if (next.level >= 5) next.high = true;
       if (next.high && next.level === 1) next.home = true;
     } else if (id === "oscar") {
-      var oscarBet = stake || next.bet;
-      if (outcome === "win") next.cyc += oscarBet;
-      else if (outcome === "lose") next.cyc -= oscarBet;
-      if (next.cyc >= unit) {
+      var oscarBetC = Math.round(Number(stake || next.bet) * 100);
+      var unitC = Math.round(unit * 100);
+      var goalC = Math.floor((unitC * 95) / 100);
+      var cycC = Math.round(Number(next.cyc) * 100);
+      if (outcome === "win") cycC += Math.floor((oscarBetC * 95) / 100);
+      else if (outcome === "lose") cycC -= oscarBetC;
+      if (outcome === "win" && cycC >= goalC) {
         next.cycles += 1;
         next.cyc = 0;
         next.bet = unit;
         next.why = "done";
       } else if (outcome === "win") {
-        var oscarNext = oscarBet + unit;
-        if (next.cyc + oscarNext > unit) {
-          oscarNext = Math.max(unit, Math.ceil((unit - next.cyc) / step) * step);
-          next.why = "finish";
-        } else next.why = "raise";
-        next.bet = Math.min(oscarNext, ctx.max);
+        var raisedC = oscarBetC + unitC;
+        var needC = Math.floor(((goalC - cycC) * 100 + 94) / 95);
+        var nextC = Math.max(unitC, Math.min(raisedC, needC));
+        next.why = nextC < raisedC ? "finish" : "raise";
+        next.bet = Math.min(nextC / 100, ctx.max);
+        next.cyc = cycC / 100;
       } else if (outcome === "lose") {
-        next.bet = Math.min(oscarBet, ctx.max);
+        next.bet = Math.min(oscarBetC / 100, ctx.max);
+        next.cyc = cycC / 100;
         next.why = "loss";
       } else {
-        next.bet = Math.min(oscarBet, ctx.max);
+        next.bet = Math.min(oscarBetC / 100, ctx.max);
         next.why = "push";
       }
     } else if (id === "round") {

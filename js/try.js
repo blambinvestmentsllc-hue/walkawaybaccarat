@@ -6,9 +6,10 @@
     martingale: "Martingale",
     paroli: "Paroli",
     fibonacci: "Fibonacci",
-    one_three_two_six: "1-3-2-6"
+    one_three_two_six: "1-3-2-6",
+    oscar: "Oscar's Grind"
   };
-  var ORDER = ["flat_banker", "flat_player", "martingale", "paroli", "fibonacci", "one_three_two_six"];
+  var ORDER = ["flat_banker", "flat_player", "martingale", "paroli", "fibonacci", "one_three_two_six", "oscar"];
   var LESSON_COPY = {
     "leave-ahead": "Flat Banker, +10% win goal, −50% stop — the 7-in-10 setup.",
     goals: "Flat Banker, +10% win goal, −50% stop.",

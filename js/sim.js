@@ -17,7 +17,8 @@
     martingale: 2,
     paroli: 3,
     fibonacci: 4,
-    one_three_two_six: 5
+    one_three_two_six: 5,
+    oscar: 6
   };
 
   var STRATEGIES = [
@@ -26,7 +27,8 @@
     { id: "martingale", label: "Martingale", side: "Banker", blurb: "Banker. Double after a loss, return to one unit after a win. Ties hold the stake. The table maximum and your bankroll cap the double." },
     { id: "paroli", label: "Paroli", side: "Banker", blurb: "Banker. Press winners: 1 unit, then 2, then 4, then back to 1. Any loss resets to 1." },
     { id: "fibonacci", label: "Fibonacci", side: "Banker", blurb: "Banker. Sequence 1, 1, 2, 3, 5… Step one forward after a loss and two back after a win. Ties hold the step." },
-    { id: "one_three_two_six", label: "1-3-2-6", side: "Banker", blurb: "Banker. A four-bet winning series: 1, 3, 2, then 6 units, then back to 1. Any loss resets to 1." }
+    { id: "one_three_two_six", label: "1-3-2-6", side: "Banker", blurb: "Banker. A four-bet winning series: 1, 3, 2, then 6 units, then back to 1. Any loss resets to 1." },
+    { id: "oscar", label: "Oscar's Grind", side: "Banker", blurb: "Banker. Each cycle aims for one unit after the 5% commission ($23.75 on a $25 bet). A loss repeats the bet. A win raises one unit, never past the smallest bet that would finish the cycle, and never under one unit. Ties hold. At the goal, start again at one unit." }
   ];
 
   /* Banker draws (1) or stands (0), indexed by bankerTotal * 10 + playerThird. */
@@ -92,6 +94,20 @@
 
   function bankerProfit(betCents) {
     return Math.floor((betCents * 95) / 100);
+  }
+
+  /* Book Ch 12. Amounts are cents. outcome: 1 win, -1 loss, 0 tie. */
+  function oscarAdvance(cycle, wanted, bet, unit, outcome) {
+    var goal = bankerProfit(unit);
+    if (!outcome) return { cycle: cycle, wanted: wanted };
+    if (outcome === 1) {
+      cycle += bankerProfit(bet);
+      if (cycle >= goal) return { cycle: 0, wanted: unit };
+      var raised = wanted + unit;
+      var need = Math.floor(((goal - cycle) * 100 + 94) / 95);
+      return { cycle: cycle, wanted: Math.max(unit, Math.min(raised, need)) };
+    }
+    return { cycle: cycle - bet, wanted: wanted };
   }
 
   /* Deal one hand from an explicit card list. Used to lock the tableau. */
@@ -202,11 +218,14 @@
 
     var s, bank, hands, step, exit, units, desired, bet, p1, b1, p2, b2, pt, bt, p3, winner, pnl;
     var bankerSide = sid !== 1;
+    var oscarCycle, oscarWant, oscarNext;
 
     for (s = 0; s < trips; s++) {
       bank = start;
       hands = 0;
       step = 0;
+      oscarCycle = 0;
+      oscarWant = unitCents;
       exit = 0; // 1 win, 2 stop, 3 ruin, 4 max
 
       while (true) {
@@ -227,13 +246,15 @@
           break;
         }
 
-        if (sid <= 1) units = 1;
-        else if (sid === 2) units = POW2[step > 40 ? 40 : step];
-        else if (sid === 3) units = paroli[step > 2 ? 2 : step];
-        else if (sid === 4) units = fib[step > fibMax ? fibMax : step];
-        else units = otss[step > 3 ? 3 : step];
-
-        desired = units * unitCents;
+        if (sid === 6) desired = oscarWant;
+        else {
+          if (sid <= 1) units = 1;
+          else if (sid === 2) units = POW2[step > 40 ? 40 : step];
+          else if (sid === 3) units = paroli[step > 2 ? 2 : step];
+          else if (sid === 4) units = fib[step > fibMax ? fibMax : step];
+          else units = otss[step > 3 ? 3 : step];
+          desired = units * unitCents;
+        }
         if (desired > tableMaxCents) desired = tableMaxCents;
         bet = desired;
         if (bet > bank) {
@@ -278,7 +299,13 @@
         if (pt > bt) winner = -1;
         else if (bt > pt) winner = 1;
 
-        if (winner !== 0) {
+        if (sid === 6) {
+          if (winner === 1) bank += bankerProfit(bet);
+          else if (winner === -1) bank -= bet;
+          oscarNext = oscarAdvance(oscarCycle, oscarWant, bet, unitCents, winner);
+          oscarCycle = oscarNext.cycle;
+          oscarWant = oscarNext.wanted;
+        } else if (winner !== 0) {
           if (bankerSide) {
             if (winner === 1) {
               bank += Math.floor((bet * 95) / 100);
@@ -414,6 +441,7 @@
     houseEdge: houseEdge,
     evaluateHand: evaluateHand,
     bankerProfit: bankerProfit,
+    oscarAdvance: oscarAdvance,
     normalize: normalize
   };
 });

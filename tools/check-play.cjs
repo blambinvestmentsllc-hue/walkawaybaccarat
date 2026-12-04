@@ -183,22 +183,22 @@ const dFlags = E.freshFlags();
 E.noteVerified("dalembert", {}, st, dFlags, 400, false);
 assert(E.challengeMet("dalembert", dFlags, "play"), "dalembert challenge");
 
-/* Oscar's Grind: repeat a loss, raise a win, cap at the cycle, ignore a tie */
+/* Oscar's Grind: commission cycle, repeat a loss, raise a win, cap, ignore a tie */
 st = E.initialState("oscar", ctx);
 assert(E.suggest("oscar", st, ctx, 500, null).amount === 10, "oscar opens at 1 unit");
 st = E.applyResult("oscar", st, ctx, "lose", 10);
 assert(st.cyc === -10 && E.suggest("oscar", st, ctx, 500, null).amount === 10, "oscar repeats after a loss");
 st = E.applyResult("oscar", st, ctx, "win", 10);
-assert(st.cyc === 0 && E.suggest("oscar", st, ctx, 500, null).amount === 10, "oscar will not bet more than the cycle needs");
-st = E.applyResult("oscar", st, ctx, "push", 10);
-assert(st.cyc === 0 && E.suggest("oscar", st, ctx, 500, null).amount === 10, "oscar tie changes nothing");
-st = E.applyResult("oscar", st, ctx, "win", 10);
-assert(st.cycles === 1 && st.cyc === 0 && E.suggest("oscar", st, ctx, 500, null).amount === 10, "oscar resets at +1 unit");
+assert(Math.abs(st.cyc - -0.5) < 0.001 && Math.abs(E.suggest("oscar", st, ctx, 500, null).amount - 10.53) < 0.001, "oscar caps at the bet that finishes after commission");
+st = E.applyResult("oscar", st, ctx, "push", 10.53);
+assert(Math.abs(st.cyc - -0.5) < 0.001 && Math.abs(E.suggest("oscar", st, ctx, 500, null).amount - 10.53) < 0.001, "oscar tie changes nothing");
+st = E.applyResult("oscar", st, ctx, "win", 10.53);
+assert(st.cycles === 1 && st.cyc === 0 && E.suggest("oscar", st, ctx, 500, null).amount === 10, "oscar resets when one unit after commission is won");
 st = E.initialState("oscar", ctx);
 st = E.applyResult("oscar", st, ctx, "lose", 10);
 st = E.applyResult("oscar", st, ctx, "lose", 10);
 st = E.applyResult("oscar", st, ctx, "win", 10);
-assert(st.cyc === -10 && E.suggest("oscar", st, ctx, 500, null).amount === 20, "oscar raises one unit after a win");
+assert(Math.abs(st.cyc - -10.5) < 0.001 && E.suggest("oscar", st, ctx, 500, null).amount === 20, "oscar raises one unit after a win");
 const oFlags = E.freshFlags();
 oFlags.oscarCycles = 3;
 assert(E.challengeMet("oscar", oFlags, "goal"), "oscar master is three cycles and the goal");
