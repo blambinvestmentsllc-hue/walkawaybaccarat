@@ -8,9 +8,9 @@ window.WAB_CONFIG = {
   contactEmail: "hello@walkawaybaccarat.com",
   /* Free demo length. The heads-up fires 50 hands before this, the paywall at the end. */
   freeHands: 1000,
-  /* Empty until the Worker is deployed. The demo and the on-device unlock keep working. */
+  /* Live sign-in Worker. No trailing slash. The demo still runs if this host is down. */
   auth: {
-    api: ""
+    api: "https://wab-auth.bradford-lamb.workers.dev"
   },
   stripe: {
     monthlyUrl: "https://buy.stripe.com/cNieV6aQda793Hfgh2bjW06",
