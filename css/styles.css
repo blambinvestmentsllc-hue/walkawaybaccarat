@@ -104,6 +104,55 @@ p { margin: 0 0 0.9rem; }
   color: var(--cream);
   border-bottom: 1px solid rgba(228, 207, 160, 0.28);
   backdrop-filter: blur(10px);
+  padding-top: env(safe-area-inset-top);
+}
+.menu-btn {
+  display: none;
+  border: 1px solid var(--gold-2);
+  background: transparent;
+  color: var(--cream);
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  font: 600 0.95rem/1 inherit;
+  cursor: pointer;
+}
+.site-menu[hidden] { display: none; }
+.site-menu {
+  width: min(var(--wrap), calc(100% - 2.4rem));
+  margin: 0 auto;
+  padding: 0.2rem 0 0.9rem;
+  display: grid;
+  gap: 0.7rem;
+}
+.site-menu nav { display: flex; flex-wrap: wrap; gap: 0.45rem 0.9rem; }
+.strategy-tabs {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 0.15rem 0 0.15rem;
+}
+.strategy-tabs::-webkit-scrollbar { display: none; }
+.home-tabs {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.15rem 1.2rem 0.55rem;
+}
+.strategy-tabs a {
+  flex: none;
+  border: 1.5px solid var(--gold-2);
+  color: var(--cream);
+  text-decoration: none;
+  border-radius: 999px;
+  padding: 0.38rem 0.75rem;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .site-header.has-slide .desk-nav { display: none; }
+  .site-header.has-slide .menu-btn { display: inline-flex; align-items: center; }
 }
 .site-header .bar {
   width: min(var(--wrap), calc(100% - 2.4rem));
@@ -147,6 +196,7 @@ p { margin: 0 0 0.9rem; }
 }
 .site-header nav a:hover,
 .site-header nav a[aria-current="page"] { color: var(--gold-2); }
+.site-header .strategy-tabs { justify-content: flex-start; }
 
 .hero {
   background:

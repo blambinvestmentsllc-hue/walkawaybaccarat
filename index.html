@@ -22,7 +22,7 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/styles.css?v=nav9">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -46,16 +46,47 @@
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
-  <header class="site-header">
+  <header class="site-header has-slide">
     <div class="bar">
       <a class="wordmark" href="/"><span>Walk Away</span> Baccarat</a>
-      <nav aria-label="Primary">
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="siteMenu">Menu</button>
+      <nav class="desk-nav" aria-label="Primary">
         <a href="/play/">Play</a>
         <a href="/#how">How it works</a>
         <a href="/try/">Calculator</a>
         <a href="/lab/">Lab</a>
         <a href="/#book">Book</a>
         <a href="/#faq">FAQ</a>
+      </nav>
+    </div>
+    <nav class="strategy-tabs home-tabs" aria-label="Strategies">
+      <a href="/play/">Free play</a>
+      <a href="/play/#flat-banker">Flat bet</a>
+      <a href="/play/#martingale">Martingale</a>
+      <a href="/play/#paroli">Paroli</a>
+      <a href="/play/#fibonacci">Fibonacci</a>
+      <a href="/play/#1326">1-3-2-6</a>
+      <a href="/play/#dalembert">D'Alembert</a>
+      <a href="/play/#walkaway">Walk-away</a>
+    </nav>
+    <div class="site-menu" id="siteMenu" hidden>
+      <nav aria-label="Pages">
+        <a href="/play/">Play</a>
+        <a href="/#how">How it works</a>
+        <a href="/try/">Calculator</a>
+        <a href="/lab/">Lab</a>
+        <a href="/#book">Book</a>
+        <a href="/#faq">FAQ</a>
+      </nav>
+      <nav class="strategy-tabs" aria-label="Strategies in the menu">
+        <a href="/play/">Free play</a>
+        <a href="/play/#flat-banker">Flat bet</a>
+        <a href="/play/#martingale">Martingale</a>
+        <a href="/play/#paroli">Paroli</a>
+        <a href="/play/#fibonacci">Fibonacci</a>
+        <a href="/play/#1326">1-3-2-6</a>
+        <a href="/play/#dalembert">D'Alembert</a>
+        <a href="/play/#walkaway">Walk-away</a>
       </nav>
     </div>
   </header>
@@ -303,11 +334,22 @@
       </div>
     </div>
   </footer>
-  <script src="/js/config.js"></script>
+  <script src="/js/config.js?v=nav9"></script>
   <script src="/js/reference.js"></script>
   <script src="/js/sim.js"></script>
   <script src="/js/cta.js"></script>
   <script src="/js/calculator.js"></script>
-  <script>WabCalc.mount("#trip-calc", { autoRun: "visible" });</script>
+  <script>WabCalc.mount("#trip-calc", { autoRun: "visible" });
+  document.getElementById("menuBtn").addEventListener("click", function () {
+    var menu = document.getElementById("siteMenu");
+    var open = menu.hidden;
+    menu.hidden = !open;
+    this.setAttribute("aria-expanded", open ? "true" : "false");
+    this.textContent = open ? "Close" : "Menu";
+  });
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(function () {});
+  }
+  </script>
 </body>
 </html>
