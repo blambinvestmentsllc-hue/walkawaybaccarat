@@ -599,7 +599,7 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
     }else if(st.signedIn){
       who='<p class="note">Signed in as <b>'+esc(st.email)+'</b>. The demo is finished on this account. Checkout uses that email.</p>';
     }else{
-      who='<form class="signrow" id="paySign"><label>Email<input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label><button class="pill primary" type="submit">Email me a sign-in link</button><p class="note" id="paySignMsg">The '+freeLimit()+'-hand demo needs no account. Sign in to keep a purchase, your hand count, and your badges.</p></form>';
+      who='<form class="signrow" id="paySign"><label>Email<input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label><button class="pill primary" type="submit">Email me a sign-in link</button><p class="note" id="paySignMsg">The '+freeLimit().toLocaleString()+'-hand demo needs no account. Sign in to keep a purchase, your hand count, and your badges.</p></form>';
     }
     openSheet('<h2>The full game <button class="pill" data-act="close">Close</button></h2>'
       +'<p class="note">Free play stays the table. A book strategy is optional, and it never tells you what to bet.</p>'
