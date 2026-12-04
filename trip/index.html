@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trip mode — Walk Away Baccarat</title>
+  <meta name="description" content="Set a casino trip date, bankroll, and strategy. Practice a night or two a day until the trip, then walk away on the plan.">
+  <link rel="canonical" href="https://walkawaybaccarat.com/trip/">
+  <meta name="theme-color" content="#143322">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css?v=nav29">
+  <style>
+    body.page-trip{background:#143322; color:#f4f1e4}
+    .trip-wrap{max-width:640px; margin:0 auto; padding:24px 16px 64px}
+    .trip-wrap h1{font-family:Fraunces, Georgia, serif; font-weight:600; font-size:2.1rem; margin:0 0 8px}
+    .trip-wrap h2{font-family:Fraunces, Georgia, serif; font-size:1.4rem; margin:1.4rem 0 .4rem}
+    .lede{color:#d6cfae; font-size:1.05rem}
+    form.trip{display:grid; gap:10px; margin-top:16px}
+    .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    label{display:grid; gap:4px; font-size:.9rem; color:#efe2b8}
+    input,select{background:#10261c; color:#f4f1e4; border:1.5px solid #cbb98a; border-radius:10px; padding:10px 12px; font:600 16px "Source Sans 3", system-ui, sans-serif}
+    button.save{background:linear-gradient(180deg,#59b368,#1e6a34); color:#f4f1e4; border:2px solid #cbb98a; border-radius:12px; padding:12px 16px; font:700 18px Fraunces, Georgia, serif; cursor:pointer}
+    .count{font-family:Fraunces, Georgia, serif; font-size:1.8rem; color:#efe2b8; margin:18px 0 6px}
+    .ready{color:#7cff9a}
+    .day{display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid rgba(203,185,138,.35); padding:8px 0}
+    .ticks{letter-spacing:.15em}
+    .note{color:#d6cfae; font-size:.95rem}
+    a{color:#efe2b8}
+  </style>
+</head>
+<body class="page-trip">
+  <header class="site-header">
+    <div class="bar">
+      <a class="wordmark" href="/"><span>Walk Away</span> Baccarat</a>
+      <nav aria-label="Primary"><a href="/play/">Play</a><a href="/trip/" aria-current="page">Trip</a><a href="/card/">Card</a></nav>
+    </div>
+  </header>
+  <main class="trip-wrap">
+    <p class="kicker">Before you fly</p>
+    <h1>Trip mode</h1>
+    <p class="lede">Name the date, the bankroll, and the strategy. Practice a night or two a day. The checkmarks come from nights you actually finished on the plan.</p>
+    <form class="trip" id="tripForm">
+      <label>Trip date<input type="date" name="date" required></label>
+      <div class="row2">
+        <label>Bankroll<input name="bankroll" type="number" min="50" step="1" value="1000" required></label>
+        <label>Unit size<input name="unit" type="number" min="1" step="1" value="25" required></label>
+      </div>
+      <label>Strategy
+        <select name="strategy" id="strategy"></select>
+      </label>
+      <div class="row2">
+        <label>Win goal %<input name="goalPct" type="number" min="1" max="100" value="10"></label>
+        <label>Stop-loss %<input name="stopPct" type="number" min="1" max="100" value="50"></label>
+      </div>
+      <label>Practice nights per day
+        <select name="perDay"><option value="1">1</option><option value="2" selected>2</option></select>
+      </label>
+      <button class="save" type="submit">Save the trip</button>
+    </form>
+    <p class="count" id="count" hidden></p>
+    <p class="note" id="targets" hidden></p>
+    <h2 id="planTitle" hidden>Practice plan</h2>
+    <div id="days"></div>
+    <p class="note" id="remind" hidden>Sign in to get a night-before email. Sign-in is not connected yet, so the trip stays on this device and is stored with your account payload for when it is.</p>
+    <p><a href="/play/">Practice on the table</a> · <a href="/card/">Walk-away card</a> · <a href="/play/?daily=1">Daily shoe</a></p>
+    <p class="note">Play money. 21+. <a href="tel:18004262537">1-800-GAMBLER</a></p>
+  </main>
+  <script src="/js/stick.js?v=nav29"></script>
+  <script>
+    (function () {
+      var S = window.WabStick;
+      var form = document.getElementById("tripForm");
+      var sel = document.getElementById("strategy");
+      sel.innerHTML = S.STRATS.map(function (s) {
+        return '<option value="' + s.id + '">' + s.name + "</option>";
+      }).join("");
+      var saved = S.loadTrip();
+      if (saved) {
+        form.date.value = saved.date;
+        form.bankroll.value = saved.bankroll;
+        form.unit.value = saved.unit;
+        form.strategy.value = saved.strategy;
+        form.goalPct.value = saved.goalPct;
+        form.stopPct.value = saved.stopPct;
+        form.perDay.value = String(saved.perDay || 2);
+        paint(saved);
+      } else {
+        var day = S.chicagoDate();
+        form.date.value = S.addDays(day, 9);
+      }
+      form.onsubmit = function (ev) {
+        ev.preventDefault();
+        var prev = S.loadTrip();
+        var trip = {
+          date: form.date.value,
+          bankroll: Number(form.bankroll.value),
+          unit: Number(form.unit.value),
+          strategy: form.strategy.value,
+          goalPct: Number(form.goalPct.value) || 10,
+          stopPct: Number(form.stopPct.value) || 50,
+          perDay: Number(form.perDay.value) || 1,
+          created: prev && prev.strategy === form.strategy.value ? prev.created : Date.now()
+        };
+        paint(S.saveTrip(trip));
+      };
+      function paint(trip) {
+        var today = S.chicagoDate();
+        var left = S.daysUntil(trip.date, today);
+        var t = S.targets(trip);
+        var days = S.planDays(trip, today);
+        var slots = days.reduce(function (n, d) { return n + d.nights; }, 0);
+        var done = S.nightsDone(trip, S.loadHistory());
+        var count = document.getElementById("count");
+        count.hidden = false;
+        if (left > 1) count.textContent = "Your trip is in " + left + " days";
+        else if (left === 1) count.textContent = "Your trip is tomorrow";
+        else if (left === 0) count.textContent = "Your trip is today";
+        else count.textContent = "Your trip was " + Math.abs(left) + " days ago";
+        if (slots > 0 && done >= slots) {
+          count.textContent += " · Trip ready";
+          count.className = "count ready";
+        } else count.className = "count";
+        var box = document.getElementById("targets");
+        box.hidden = false;
+        box.textContent = S.nameOf(trip.strategy) + " · unit " + S.money(t.unit) + " · stop at +" + S.money(t.goal) + " · walk at −" + S.money(t.stop) + ". Once you are up the goal, leave if you fall " + S.money(t.trail) + " below your best.";
+        document.getElementById("planTitle").hidden = false;
+        document.getElementById("remind").hidden = false;
+        var html = "";
+        var cursor = 0;
+        if (!days.length) {
+          html = "<p class=\"note\">No practice days are left before that date. " + (done ? "You logged " + done + " on-plan night" + (done === 1 ? "" : "s") + "." : "Play a night on the plan if you still want the reps.") + "</p>";
+        }
+        days.forEach(function (d) {
+          var marks = "";
+          for (var i = 0; i < d.nights; i++) {
+            marks += cursor < done ? "✓ " : "○ ";
+            cursor += 1;
+          }
+          html += '<div class="day"><span>' + S.pretty(d.date) + "</span><span class=\"ticks\">" + marks.trim() + "</span></div>";
+        });
+        document.getElementById("days").innerHTML = html;
+      }
+    })();
+  </script>
+</body>
+</html>

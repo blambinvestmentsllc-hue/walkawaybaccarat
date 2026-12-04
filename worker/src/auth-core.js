@@ -3,7 +3,7 @@
 
 var MAGIC_TTL = 15 * 60;
 var SESSION_TTL = 30 * 24 * 60 * 60;
-var ENTITLEMENT_KEYS = ["wallet", "xp", "demoHands", "demoWarned", "mastery", "stats", "achievements"];
+var ENTITLEMENT_KEYS = ["wallet", "xp", "demoHands", "demoWarned", "mastery", "stats", "achievements", "trip"];
 
 function json(env, request, status, body, extra) {
   var headers = corsHeaders(request, env);
@@ -95,7 +95,26 @@ function sanitizeProgress(input) {
   out.stats = out.stats && typeof out.stats === "object" ? out.stats : {};
   out.mastery = out.mastery && typeof out.mastery === "object" ? out.mastery : {};
   out.achievements = out.achievements && typeof out.achievements === "object" ? out.achievements : {};
+  if (out.trip && typeof out.trip === "object") {
+    out.trip = {
+      date: String(out.trip.date || ""),
+      bankroll: Math.max(0, Math.round(num(out.trip.bankroll))),
+      unit: Math.max(0, Math.round(num(out.trip.unit))),
+      strategy: String(out.trip.strategy || ""),
+      goalPct: num(out.trip.goalPct) || 10,
+      stopPct: num(out.trip.stopPct) || 50,
+      perDay: Math.max(1, Math.min(2, Math.round(num(out.trip.perDay) || 1))),
+      created: num(out.trip.created),
+      updated: num(out.trip.updated)
+    };
+  } else delete out.trip;
   return out;
+}
+
+function mergeTrip(a, b) {
+  if (!a || !a.date) return b && b.date ? b : null;
+  if (!b || !b.date) return a;
+  return num(a.updated) >= num(b.updated) ? a : b;
 }
 
 function mergeMastery(a, b) {
@@ -143,7 +162,8 @@ function mergeProgress(server, local) {
     demoWarned: s.demoWarned || l.demoWarned,
     mastery: mergeMastery(s.mastery, l.mastery),
     stats: mergeStats(s.stats, l.stats),
-    achievements: Object.assign({}, s.achievements, l.achievements)
+    achievements: Object.assign({}, s.achievements, l.achievements),
+    trip: mergeTrip(s.trip, l.trip)
   });
 }
 
@@ -333,6 +353,10 @@ async function handle(request, env) {
     if (url.pathname === "/stripe/webhook" && request.method === "POST") return webhook(request, env, kv);
     if (url.pathname === "/progress" && request.method === "GET") return getProgress(request, env, kv);
     if (url.pathname === "/progress" && request.method === "PUT") return putProgress(request, env, kv);
+    /* TODO: global daily-shoe leaderboard. Scores are local until this stores them. */
+    if (url.pathname === "/leaderboard/daily" && request.method === "GET") {
+      return json(env, request, 501, { error: "leaderboard_pending" });
+    }
     return json(env, request, 404, { error: "not-found" });
   } catch (e) {
     if (e && e.code === "unconfigured") return json(env, request, 503, { error: "unconfigured" });

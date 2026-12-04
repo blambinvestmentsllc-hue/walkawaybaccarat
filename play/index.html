@@ -365,6 +365,7 @@ header{gap:2px; min-height:0}
 .title{display:flex; align-items:baseline; justify-content:center; gap:6px; min-width:0}
 .title h1{font-size:18px; white-space:nowrap}
 .title p,.demopill{margin:0; font-size:12px; letter-spacing:.06em; white-space:nowrap}
+.tripchip{margin-left:4px; border:1px solid var(--gold); border-radius:999px; padding:0 6px; font-size:11px; letter-spacing:0; color:var(--gold-hi)}
 .stratrow{gap:6px}
 .picker > button,.trophybtn{padding:5px 10px; font-size:15px}
 .medals{min-height:0; gap:6px}
@@ -497,7 +498,7 @@ header{gap:2px; min-height:0}
     </div>
     <div class="title">
       <h1>Baccarat</h1>
-      <p class="demopill" id="demoPill">Demo</p>
+      <p class="demopill" id="demoPill">Demo <span class="tripchip" id="tripChip" hidden></span></p>
     </div>
     <div class="icons">
       <button class="ib" id="statsBtn" aria-label="Session stats"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg></button>
@@ -512,6 +513,9 @@ header{gap:2px; min-height:0}
       <a href="/try/">Calculator</a>
       <a href="/lab/">Lab</a>
       <a href="/#book">Book</a>
+      <a href="/trip/">Trip mode</a>
+      <a href="/play/?daily=1">Daily shoe</a>
+      <a href="/card/">Walk-away card</a>
     </nav>
     <div class="btnrow">
       <button class="pill" type="button" data-act="shoe">Shuffle a new shoe</button>
@@ -595,12 +599,15 @@ header{gap:2px; min-height:0}
 <div class="alertfx" id="alertfx" hidden role="alertdialog" aria-modal="true" aria-labelledby="alertT"><div class="alertbox"><h2 id="alertT"></h2><div class="nightsum" id="alertSum"></div><p id="alertP"></p><p id="alertR"></p><div class="btnrow" id="alertB"></div></div></div>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 
-<script src="/js/config.js?v=nav28"></script>
-<script src="/js/play/engine.js?v=nav28"></script>
-<script src="/js/play/progress.js?v=nav28"></script>
-<script src="/js/auth.js?v=nav28"></script>
+<script src="/js/config.js?v=nav29"></script>
+<script src="/js/play/engine.js?v=nav29"></script>
+<script src="/js/play/progress.js?v=nav29"></script>
+<script src="/js/auth.js?v=nav29"></script>
+<script src="/js/stick.js?v=nav29"></script>
 <script>
 (function(){
+  const dailyMode = /(?:\?|&)daily=1(?:&|$)/.test(location.search);
+  let dailyClosed = false;
   const $=id=>document.getElementById(id);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const money=v=>(v<0?'−$':'$')+Math.abs(Math.round(v*100)/100).toLocaleString(undefined,{maximumFractionDigits:2});
@@ -767,6 +774,7 @@ header{gap:2px; min-height:0}
     };
   }
   function noteDemo(){
+    if(dailyMode) return;
     if(!prog || premium()) return;
     prog.demoHands=(prog.demoHands||0)+1;
     const warnAt=Math.max(1, freeLimit()-50);
@@ -1094,7 +1102,12 @@ header{gap:2px; min-height:0}
     const burn=cards[0], n=burn.v===0?10:burn.v; return {cards,pos:1+n,cut:cards.length-CUT_FROM_END,rc:0,burn,burnN:n}; }
   function newNight(){
     S={mainSheet:null,rounds:0,justDone:false,alert:null,broke:false,shoe:freshShoe(),hand:1,bet:10,cyc:0,night:0,peak:0,trailing:false,stopped:false,walked:false,stats:{n:0,nc:0,count:0,oscar:0,dragon:0,hands:0,dragonHits:0},phase:'bet',last:null,oscarWhy:null,bets:{banker:0,player:0,tie:0,dragon:0,panda:0}};
-    userCount=0; clearCards(); msg('Tap a chip, then a box. Then Deal.'); render(); }
+    userCount=0; clearCards(); msg(dailyMode?'Daily shoe. 40 hands, $500. These hands are not part of the demo.':'Tap a chip, then a box. Then Deal.'); render();
+    if(dailyMode && window.WabStick && window.WabEngine){
+      const day=WabStick.chicagoDate();
+      S.shoe=WabEngine.freshShoe(8, WabStick.rngFor(day));
+    }
+  }
   const decksLeft=()=>Math.max(.5,Math.round((S.shoe.cards.length-S.shoe.pos)/52*2)/2);
   const dragonFor=tc=>tc>=8?15:tc>=6?10:tc>=4?5:0;
   function draw(){ const c=S.shoe.cards[S.shoe.pos++]; S.shoe.rc+=tag(c.v); return c; }
@@ -1180,8 +1193,9 @@ header{gap:2px; min-height:0}
     $('alertP').textContent=cheerLine();
     $('alertR').textContent=nightRule();
     $('alertR').hidden=!nightRule();
-    if(mode==='cash' || mode==='broke') $('alertB').innerHTML='<button class="pill primary" data-act="walknight">Start a new night</button>';
-    else $('alertB').innerHTML='<button class="pill primary" data-act="walknight">Walk away</button><button class="pill" data-act="dismiss">Keep playing</button>';
+    const cardLink='<p class="note"><a href="/card/?strategy='+encodeURIComponent(systemId)+'">Make a walk-away card</a></p>';
+    if(mode==='cash' || mode==='broke') $('alertB').innerHTML='<button class="pill primary" data-act="walknight">Start a new night</button>'+cardLink;
+    else $('alertB').innerHTML='<button class="pill primary" data-act="walknight">Walk away</button><button class="pill" data-act="dismiss">Keep playing</button>'+cardLink;
     box.hidden=false;
     if(up) SFX.cheer(); else SFX.sad();
     const f=box.querySelector('button'); if(f) f.focus();
@@ -1191,7 +1205,7 @@ header{gap:2px; min-height:0}
   function hidePanel(){ $('panel').hidden=true; $('panel').innerHTML=''; $('msg').hidden=false; $('betting').hidden=false; }
   function closeSheet(){ $('sheet').hidden=true; if(S.mainSheet&&S.phase!=='bet'){ openSheet(S.mainSheet); const o=$('sCount'); if(o) o.textContent=sign(userCount)||'0'; } }
   document.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a) return; const act=a.dataset.act;
-    if(act==='walknight'){ $('alertfx').hidden=true; closeSheet(); hidePanel(); finishStrategy(nightEnding()); newNight(); return; } if(act==='dismiss'){ $('alertfx').hidden=true; if(S) S.dismissed=true; stratClean=false; return; } if(act==='close') closeSheet(); if(act==='next') nextHand(); if(act==='minus') setCount(-1); if(act==='plus') setCount(1); if(act==='check') checkCount(); if(act==='night'){ closeSheet(); hidePanel(); finishStrategy(S&&S.night>0?'goal':'stop'); newNight(); } if(act==='shoe'){ closeSheet(); S.shoe=freshShoe(); S.last=null; userCount=0; clearCards(); msg('New shoe.'); render(); }
+    if(act==='walknight'){ $('alertfx').hidden=true; closeSheet(); hidePanel(); finishStrategy(nightEnding()); if(dailyMode){ endDaily(); return; } newNight(); return; } if(act==='dismiss'){ $('alertfx').hidden=true; if(S) S.dismissed=true; stratClean=false; return; } if(act==='close') closeSheet(); if(act==='next') nextHand(); if(act==='minus') setCount(-1); if(act==='plus') setCount(1); if(act==='check') checkCount(); if(act==='night'){ closeSheet(); hidePanel(); finishStrategy(S&&S.night>0?'goal':'stop'); newNight(); } if(act==='shoe'){ closeSheet(); S.shoe=freshShoe(); S.last=null; userCount=0; clearCards(); msg('New shoe.'); render(); }
     if(act==='dragon'){ closeSheet(); if($('playMenu')) $('playMenu').hidden=true; dragonParty(0); }
     if(act==='panda'){ closeSheet(); if($('playMenu')) $('playMenu').hidden=true; pandaParty(0); }
     if(act==='shoe' && $('playMenu')) $('playMenu').hidden=true; });
@@ -1285,18 +1299,71 @@ header{gap:2px; min-height:0}
       noteDemo();
       noteStrategy(h, B, START+S.night-net);
       for(const k in S.bets) S.bets[k]=0;
-      if(S.shoe.pos>=S.shoe.cut){ S.shoe=freshShoe(); msg('New shoe.'); }
+      if(!dailyMode && S.shoe.pos>=S.shoe.cut){ S.shoe=freshShoe(); msg('New shoe.'); }
       S.phase='bet';
       render();
+      if(dailyMode && (S.stats.hands>=40 || S.walked || S.stopped || S.broke)) endDaily();
       if(demoOver()) setTimeout(openPaywall, 700);
       if(S.alert){ const k=S.alert; S.alert=null; setTimeout(()=>showAlert(k), (h.dragon&&B.dragon)||(h.panda&&B.panda)?3300:900); }
     }, after*1000+120);
   };
   function checkCount(){}
   function nextHand(){ hidePanel(); S.phase='bet'; render(); }
+  function dailyRecord(){
+    const hands=S.stats.hands||0;
+    const pct=planTotal?Math.round(100*planHits/planTotal):0;
+    return { net:S.night, hands:hands, onPct:pct, walked:!!(S.walked||S.night>=100), strategy:systemId };
+  }
+  function shareDaily(text){
+    const url='https://walkawaybaccarat.com/play';
+    if(navigator.share){ navigator.share({title:'Daily shoe', text:text, url:url}).catch(function(){}); return; }
+    if(navigator.clipboard) navigator.clipboard.writeText(text).then(function(){ msg('Copied the daily result.'); });
+  }
+  function showDaily(rec, date){
+    const St=window.WabStick;
+    const text=St.shareLine(rec, date);
+    openSheet('<h2>Daily shoe <button class="pill" data-act="close">Done</button></h2>'
+      +'<p>'+St.pretty(date)+' · '+St.nameOf(rec.strategy||systemId)+'</p>'
+      +'<p><b>'+(rec.net>0?'+':'')+money(rec.net)+'</b> after '+rec.hands+' hands. '+(rec.walked?'You walked away at the goal. ':'You played the shoe out. ')+(rec.onPct==null?'':rec.onPct+'% on plan. ')+rec.streak+'-day streak.</p>'
+      +'<p class="note">Your best stays on this device. A global board is not connected yet.</p>'
+      +'<div class="btnrow"><button class="pill primary" type="button" id="dailyShare">Share</button></div>');
+    const btn=$('dailyShare');
+    if(btn) btn.onclick=function(){ shareDaily(text); };
+    $('dealBtn').disabled=true;
+  }
+  function endDaily(){
+    if(dailyClosed || !window.WabStick) return;
+    dailyClosed=true;
+    const St=window.WabStick;
+    const date=St.chicagoDate();
+    const box=St.loadDaily();
+    const prev=box.days[date];
+    const rec=prev || dailyRecord();
+    if(!prev){
+      box.days[date]=rec;
+      rec.streak=St.streakEnding(box.days, date);
+      St.saveDaily(box);
+    }
+    showDaily(box.days[date], date);
+  }
+  function paintTripChip(){
+    const el=$('tripChip');
+    if(!el || !window.WabStick) return;
+    const trip=WabStick.loadTrip();
+    if(!trip){ el.hidden=true; return; }
+    const left=WabStick.daysUntil(trip.date);
+    el.hidden=false;
+    el.textContent=left>0?('Trip '+left+'d'):left===0?'Trip today':'Trip';
+  }
   function boot(){
   bootProgress();
   newNight();
+  paintTripChip();
+  if(dailyMode && window.WabStick){
+    const date=WabStick.chicagoDate();
+    const prior=WabStick.loadDaily().days[date];
+    if(prior){ dailyClosed=true; showDaily(prior, date); }
+  }
   if ("serviceWorker" in navigator) {
     var reloaded = false;
     navigator.serviceWorker.addEventListener("controllerchange", function () {

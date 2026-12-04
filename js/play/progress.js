@@ -397,6 +397,7 @@
       profit: summary.profit,
       hands: summary.hands,
       ending: summary.ending,
+      disciplined: !!disciplined,
       badges: earned.map(function (b) { return b.tier; }),
       owned: ["bronze", "silver", "gold", "master"].filter(function (t) { return m.tiers[t]; })
     });

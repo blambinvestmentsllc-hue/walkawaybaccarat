@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Walk-away card — Walk Away Baccarat</title>
+  <meta name="description" content="A personal walk-away card: the bet ladder, the win goal, the stop-loss, and the trailing stop.">
+  <link rel="canonical" href="https://walkawaybaccarat.com/card/">
+  <meta name="theme-color" content="#143322">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css?v=nav29">
+  <style>
+    body.page-card{background:#143322; color:#f4f1e4}
+    .card-wrap{max-width:720px; margin:0 auto; padding:24px 16px 72px}
+    .card-wrap h1{font-family:Fraunces, Georgia, serif; font-weight:600; margin:0 0 8px}
+    form.pick{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0}
+    label{display:grid; gap:4px; font-size:.9rem; color:#efe2b8}
+    input,select{background:#10261c; color:#f4f1e4; border:1.5px solid #cbb98a; border-radius:10px; padding:10px; font:600 16px "Source Sans 3", system-ui, sans-serif}
+    .actions{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0}
+    .actions button{background:#10261c; color:#efe2b8; border:1.5px solid #cbb98a; border-radius:999px; padding:8px 14px; font:700 15px "Source Sans 3", system-ui, sans-serif; cursor:pointer}
+    .wcard{width:min(100%, 420px); margin:12px auto; background:radial-gradient(120% 80% at 50% 0%, #245c34, #143322 70%); border:3px solid #cbb98a; border-radius:16px; padding:22px 18px 18px; box-shadow:0 16px 40px rgba(0,0,0,.35)}
+    .wcard p{margin:0}
+    .kicker{letter-spacing:.16em; text-transform:uppercase; color:#cbb98a; font-size:.72rem}
+    .wcard h2{font-family:Fraunces, Georgia, serif; font-weight:600; font-size:1.7rem; margin:4px 0 8px; color:#efe2b8}
+    .ladder{color:#f4f1e4; font-size:1rem; line-height:1.4}
+    .nums{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0}
+    .nums div{border:1px solid rgba(203,185,138,.5); border-radius:10px; padding:8px}
+    .nums small{display:block; color:#d6cfae; letter-spacing:.08em; text-transform:uppercase; font-size:.68rem}
+    .nums b{font-family:Fraunces, Georgia, serif; font-size:1.25rem; color:#efe2b8}
+    .wcard ol{margin:8px 0 0; padding-left:1.1rem}
+    .wcard li{margin:4px 0}
+    #saved{display:block; max-width:100%; margin-top:12px; border-radius:12px}
+    a{color:#efe2b8}
+    @media print {
+      body *{visibility:hidden}
+      .wcard, .wcard *{visibility:visible}
+      .wcard{position:absolute; left:0; top:0; width:85.6mm; min-height:54mm; height:auto; box-shadow:none; background:#fff; color:#142; border-color:#8a7340}
+      .wcard h2, .nums b{color:#142}
+      .kicker, .nums small{color:#5c4a28}
+    }
+  </style>
+</head>
+<body class="page-card">
+  <header class="site-header no-print">
+    <div class="bar">
+      <a class="wordmark" href="/"><span>Walk Away</span> Baccarat</a>
+      <nav aria-label="Primary"><a href="/play/">Play</a><a href="/trip/">Trip</a><a href="/card/" aria-current="page">Card</a></nav>
+    </div>
+  </header>
+  <main class="card-wrap">
+    <p class="kicker no-print">Carry the exit</p>
+    <h1 class="no-print">Walk-away card</h1>
+    <form class="pick no-print" id="cardForm">
+      <label>Bankroll<input name="bankroll" type="number" min="50" step="1" value="1000"></label>
+      <label>Unit<input name="unit" type="number" min="1" step="1" value="25"></label>
+      <label>Strategy<select name="strategy" id="strategy"></select></label>
+      <label>Trip date<input name="date" type="date"></label>
+    </form>
+    <article class="wcard" id="wcard" aria-label="Walk-away card"></article>
+    <div class="actions no-print">
+      <button type="button" id="printBtn">Print</button>
+      <button type="button" id="saveBtn">Save image</button>
+    </div>
+    <img id="saved" alt="" hidden>
+    <p class="no-print"><a href="/play/">Back to the table</a></p>
+    <canvas id="paint" hidden></canvas>
+  </main>
+  <script src="/js/stick.js?v=nav29"></script>
+  <script>
+    (function () {
+      var S = window.WabStick;
+      var form = document.getElementById("cardForm");
+      var sel = document.getElementById("strategy");
+      sel.innerHTML = S.STRATS.map(function (s) {
+        return '<option value="' + s.id + '">' + s.name + "</option>";
+      }).join("");
+      var q = new URLSearchParams(location.search);
+      var trip = S.loadTrip();
+      if (trip) {
+        form.bankroll.value = trip.bankroll;
+        form.unit.value = trip.unit;
+        form.strategy.value = trip.strategy;
+        form.date.value = trip.date;
+      }
+      if (q.get("strategy")) form.strategy.value = q.get("strategy");
+      if (q.get("bankroll")) form.bankroll.value = q.get("bankroll");
+      if (q.get("unit")) form.unit.value = q.get("unit");
+      function model() {
+        return {
+          bankroll: Number(form.bankroll.value) || 1000,
+          unit: Number(form.unit.value) || 25,
+          strategy: form.strategy.value || "flat-banker",
+          date: form.date.value,
+          goalPct: trip && trip.goalPct || 10,
+          stopPct: trip && trip.stopPct || 50
+        };
+      }
+      function draw() {
+        var m = model();
+        var t = S.targets(m);
+        var when = m.date ? "Trip " + S.pretty(m.date) : "No date set";
+        var rules = S.rulesFor(m.strategy);
+        document.getElementById("wcard").innerHTML =
+          '<p class="kicker">Walk Away Baccarat · ' + when + "</p>" +
+          "<h2>" + S.nameOf(m.strategy) + "</h2>" +
+          '<p class="ladder">' + S.ladder(m.strategy, t.unit) + "</p>" +
+          '<div class="nums"><div><small>Stop at</small><b>+' + S.money(t.goal).replace("−", "") + "</b></div>" +
+          "<div><small>Walk at</small><b>−" + S.money(t.stop) + "</b></div></div>" +
+          "<p>Once you are up the goal, leave if you fall " + S.money(t.trail) + " below your best.</p>" +
+          "<ol>" + rules.map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ol>";
+      }
+      form.onchange = draw;
+      form.oninput = draw;
+      draw();
+      document.getElementById("printBtn").onclick = function () { window.print(); };
+      document.getElementById("saveBtn").onclick = function () {
+        var card = document.getElementById("wcard");
+        var canvas = document.getElementById("paint");
+        var w = 750, h = 1050;
+        canvas.width = w; canvas.height = h;
+        var g = canvas.getContext("2d");
+        g.fillStyle = "#143322";
+        g.fillRect(0, 0, w, h);
+        g.strokeStyle = "#cbb98a";
+        g.lineWidth = 10;
+        g.strokeRect(24, 24, w - 48, h - 48);
+        g.fillStyle = "#efe2b8";
+        g.font = "600 28px Georgia, serif";
+        var text = card.innerText.replace(/\n+/g, "\n").split("\n");
+        var y = 80;
+        text.forEach(function (line) {
+          var size = y < 140 ? 40 : 26;
+          g.font = (y < 140 ? "600 " : "500 ") + size + "px Georgia, serif";
+          var words = line.split(" ");
+          var row = "";
+          words.forEach(function (word) {
+            var next = row ? row + " " + word : word;
+            if (g.measureText(next).width > w - 100) {
+              g.fillText(row, 56, y);
+              y += size + 10;
+              row = word;
+            } else row = next;
+          });
+          if (row) { g.fillText(row, 56, y); y += size + 16; }
+        });
+        var img = document.getElementById("saved");
+        img.src = canvas.toDataURL("image/png");
+        img.hidden = false;
+        img.alt = "Walk-away card. Long-press to save on iPhone.";
+        canvas.toBlob(function (blob) {
+          var file = new File([blob], "walk-away-card.png", { type: "image/png" });
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: "Walk-away card" }).catch(function () {});
+          } else {
+            var a = document.createElement("a");
+            a.href = img.src;
+            a.download = "walk-away-card.png";
+            a.click();
+          }
+        });
+      };
+    })();
+  </script>
+</body>
+</html>
