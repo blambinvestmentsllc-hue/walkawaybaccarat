@@ -22,7 +22,7 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="/css/styles.css?v=nav19">
+  <link rel="stylesheet" href="/css/styles.css?v=nav20">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -68,6 +68,7 @@
       <a href="/play/?s=fibonacci">Fibonacci</a>
       <a href="/play/?s=1326">1-3-2-6</a>
       <a href="/play/?s=dalembert">D'Alembert</a>
+      <a href="/play/?s=oscar">Oscar's Grind</a>
       <a href="/play/?s=walkaway">Walk-away</a>
     </nav>
     <div class="site-menu" id="siteMenu" hidden>
@@ -88,6 +89,7 @@
         <a href="/play/?s=fibonacci">Fibonacci</a>
         <a href="/play/?s=1326">1-3-2-6</a>
         <a href="/play/?s=dalembert">D'Alembert</a>
+        <a href="/play/?s=oscar">Oscar's Grind</a>
         <a href="/play/?s=walkaway">Walk-away</a>
       </nav>
     </div>
@@ -131,6 +133,7 @@
             <li>Fibonacci</li>
             <li>1-3-2-6</li>
             <li>D'Alembert</li>
+            <li>Oscar's Grind</li>
             <li>Walk-away</li>
             <li>Bronze</li>
             <li>Silver</li>
@@ -147,6 +150,7 @@
             <li>Fibonacci</li>
             <li>1-3-2-6</li>
             <li>D'Alembert</li>
+            <li>Oscar's Grind</li>
             <li>Walk-away</li>
             <li>Bronze</li>
             <li>Silver</li>
@@ -189,10 +193,15 @@
           <article class="case-card warn">
             <strong>About 89%</strong>
             <h3>Martingale</h3>
-            <p>With a +10% goal, about 89% of trips leave ahead. The trips that miss lose nearly the whole $1,000. That is the risk to weigh, not a reason to skip the stop.</p>
+            <p>With a +10% goal, about 89% of trips leave ahead. The trips that miss lose nearly the whole $1,000.</p>
+          </article>
+          <article class="case-card">
+            <strong>81%</strong>
+            <h3>Oscar's Grind</h3>
+            <p>Same +10% goal and −50% stop. About 81% of trips leave ahead, and the bad trips are smaller than Martingale’s. It still loses on average.</p>
           </article>
         </div>
-        <p class="study-line">Flat Banker is the steadier lesson. Martingale leaves ahead more often, and it can hand back the bankroll in one bad run. The practice is choosing which risk you are willing to sit with. <a href="/results/">The study</a> · <a href="/try/">the calculator</a>.</p>
+        <p class="study-line">Flat Banker is the steadier lesson. Martingale leaves ahead most often, and one bad run can take the $1,000. Oscar’s Grind sits between them. The practice is choosing which risk you will sit with. <a href="/results/">The study</a> · <a href="/try/">the calculator</a>.</p>
       </div>
     </section>
 
@@ -238,6 +247,7 @@
           <a href="#s-fibonacci">Fibonacci</a>
           <a href="#s-1326">1-3-2-6</a>
           <a href="#s-dalembert">D'Alembert</a>
+          <a href="#s-oscar">Oscar's Grind</a>
           <a href="#s-walkaway">Walk-away</a>
         </nav>
         <div class="strat-snap" id="stratSnap">
@@ -275,6 +285,11 @@
             <h3>D'Alembert</h3>
             <p>Add one unit after a loss. Take one unit off after a win. Never below the base.</p>
             <a class="play-link" href="/play/?s=dalembert">Play D'Alembert</a>
+          </article>
+          <article class="scard" id="s-oscar">
+            <h3>Oscar's Grind</h3>
+            <p>One unit of profit ends the cycle. A loss repeats. A win raises one unit, and never past what the cycle still needs.</p>
+            <a class="play-link" href="/play/?s=oscar">Play Oscar's Grind</a>
           </article>
           <article class="scard" id="s-walkaway">
             <h3>Walk-away</h3>
@@ -397,8 +412,8 @@
     <a class="cta-book" href="#book">The book</a>
   </div>
 
-  <script src="/js/config.js?v=nav19"></script>
-  <script src="/js/auth.js?v=nav19"></script>
+  <script src="/js/config.js?v=nav20"></script>
+  <script src="/js/auth.js?v=nav20"></script>
   <script src="/js/cta.js"></script>
   <script>
   document.getElementById("menuBtn").addEventListener("click", function () {

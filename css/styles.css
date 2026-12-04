@@ -1177,7 +1177,7 @@ code.ref {
   .seal { grid-row: auto; }
   .seals p { grid-column: auto; }
   .steps { grid-template-columns: repeat(3, 1fr); }
-  .case-cards { grid-template-columns: 1fr 1fr; align-items: stretch; }
+  .case-cards { grid-template-columns: repeat(3, 1fr); align-items: stretch; }
   .offer-row { grid-template-columns: 1fr 1fr; max-width: 40rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
