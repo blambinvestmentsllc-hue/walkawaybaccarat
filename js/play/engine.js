@@ -946,9 +946,14 @@ function capAmount(wanted, ctx, bank) {
     if ((bets[suggestion.side] || 0) !== suggestion.amount) return false;
     var other = suggestion.side === "banker" ? "player" : "banker";
     if ((bets[other] || 0) !== 0) return false;
-    if (suggestion.dragon != null && (bets.dragon || 0) !== suggestion.dragon) return false;
-    if (suggestion.tie != null && (bets.tie || 0) !== suggestion.tie) return false;
-    if (suggestion.panda != null && (bets.panda || 0) !== suggestion.panda) return false;
+    /* A null side means the strategy does not allow that bet. Round names an exact amount. */
+    if (suggestion.dragon == null) {
+      if ((bets.dragon || 0) || (bets.tie || 0) || (bets.panda || 0)) return false;
+    } else {
+      if ((bets.dragon || 0) !== suggestion.dragon) return false;
+      if ((bets.tie || 0) !== (suggestion.tie || 0)) return false;
+      if ((bets.panda || 0) !== (suggestion.panda || 0)) return false;
+    }
     return true;
   }
 

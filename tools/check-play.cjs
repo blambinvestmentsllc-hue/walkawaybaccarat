@@ -180,6 +180,13 @@ assert(st.cyc === -10 && E.suggest("oscar", st, ctx, 500, null).amount === 20, "
 const oFlags = E.freshFlags();
 oFlags.oscarCycles = 3;
 assert(E.challengeMet("oscar", oFlags, "goal"), "oscar master is three cycles and the goal");
+const flatSug = E.suggest("flat-banker", {}, ctx, 500, null);
+assert(E.betsMatch(flatSug, { banker: 10, player: 0, tie: 0, dragon: 0, panda: 0 }), "flat accepts the unit on Banker only");
+assert(!E.betsMatch(flatSug, { banker: 10, player: 0, tie: 5, dragon: 0, panda: 0 }), "flat rejects a Tie beside the unit");
+assert(!E.betsMatch(flatSug, { banker: 20, player: 0, tie: 0, dragon: 0, panda: 0 }), "flat rejects the wrong amount");
+const martSug = E.suggest("martingale", E.initialState("martingale", ctx), ctx, 500, null);
+assert(!E.betsMatch(martSug, { banker: 10, player: 10, tie: 0, dragon: 0, panda: 0 }), "martingale rejects a Player bet");
+assert(E.betsMatch(E.suggest("walkaway", {}, ctx, 500, null), { banker: 0, player: 25, tie: 5, dragon: 0, panda: 0 }), "walk-away allows any stake");
 
 /* quizzes agree with the engine */
 E.SYSTEMS.forEach((system) => {
