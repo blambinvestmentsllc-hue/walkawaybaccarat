@@ -12,17 +12,18 @@ html,body{min-height:100%; overflow-x:hidden; overflow-y:auto}
 .table{min-height:100dvh; height:auto; max-height:none; overflow:visible; gap:6px; padding-top:max(6px, env(safe-area-inset-top)); padding-bottom:env(safe-area-inset-bottom)}
 .table > header,.table > .tabs,.table > .blurb,.table > .status,.table > .msg,.table > .betting,.table > .rail,.table > .legal{flex-shrink:0}
 .hands{min-height:0}
+.home{display:inline-flex; align-items:center; color:var(--gold-hi); font:700 16px var(--f-body); text-decoration:none; padding:4px 2px 4px 0}
 .demopill{margin:2px 0 0; font:600 12px var(--f-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--gold)}
 .legal{margin:0; padding:0 10px 6px; text-align:center; font-size:11px; line-height:1.35; color:var(--muted)}
 .legal a{color:var(--gold)}
 .stratrow{display:flex; align-items:center; gap:8px}
 .picker{position:relative; flex:1; min-width:0}
-.picker > button{width:100%; text-align:left; border:1.5px solid var(--gold); background:rgba(0,0,0,.25); color:var(--gold-hi); border-radius:999px; padding:6px 12px; font:600 14px var(--f-body); cursor:pointer}
+.picker > button{width:100%; text-align:left; border:1.5px solid var(--gold); background:rgba(0,0,0,.25); color:var(--gold-hi); border-radius:999px; padding:6px 12px; font:600 16px var(--f-body); cursor:pointer; white-space:nowrap}
 .picker ul{position:absolute; z-index:20; left:0; right:0; top:calc(100% + 4px); margin:0; padding:6px; list-style:none; background:#173a20; border:2px solid var(--gold); border-radius:12px; max-height:340px; overflow:auto}
 .picker li{padding:8px 10px; border-radius:8px; color:var(--ink); font-weight:600}
 .picker li{cursor:pointer}
 .picker li:hover,.picker li:focus{background:rgba(240,215,140,.15)}
-.trophybtn{flex:none; border:1.5px solid var(--gold); background:var(--gold); color:var(--gold-ink); border-radius:999px; padding:6px 10px; font:700 13px var(--f-body); cursor:pointer}
+.trophybtn{flex:none; border:1.5px solid var(--gold); background:var(--gold); color:var(--gold-ink); border-radius:999px; padding:6px 8px; font:700 15px var(--f-body); cursor:pointer}
 .medals{display:flex; align-items:center; gap:8px; min-height:28px}
 .medal{width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font:700 11px var(--f-display); border:1px solid rgba(203,185,138,.45); color:var(--muted); background:rgba(0,0,0,.25)}
 .medal.on.bronze{background:#a8642f; color:#fff; border-color:#f3d0ae}
@@ -47,7 +48,7 @@ html,body{min-height:100%; overflow-x:hidden; overflow-y:auto}
 .tcard{background:rgba(0,0,0,.25); border-radius:12px; padding:8px; display:grid; gap:6px}
 .tcard b{font:600 13px var(--f-body)}
 @media (max-height:700px){
-  .blurb{display:none !important}
+  .blurb{display:block !important}
   .medal{width:22px; height:22px}
   .picker > button,.trophybtn{padding:4px 10px; font-size:13px}
 }
@@ -326,10 +327,10 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
 .msg{font-size:18px}
 .c .r{font-size:20px}
 .c .s{font-size:24px}
-.table{gap:4px; padding-top:calc(max(env(safe-area-inset-top), 0px) + 72px)}
-.zone{min-height:0; padding:4px 4px}
-.cards{min-height:44px}
-.blurb{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.table{gap:3px; padding-top:calc(max(env(safe-area-inset-top), 0px) + 72px)}
+.zone{min-height:0; padding:2px 4px}
+.cards{min-height:20px}
+.blurb{white-space:normal; overflow:visible; text-overflow:clip; display:block; text-align:left; line-height:1.35; min-height:0; margin:0; padding:2px 2px 0}
 .st{padding:3px 6px}
 .status{gap:4px}
 @media (max-height:700px){
@@ -351,6 +352,7 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
 <main class="table" id="app">
   <header>
     <div class="icons">
+      <a class="home" id="homeBtn" href="/">Home</a>
       <button class="ib" id="gearBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5l1.6 2.3 2.7-.7.6 2.7 2.6 1-.9 2.6 1.7 2.1-2.2 1.7.4 2.8-2.8.4-1.2 2.5-2.5-1.2L10 21.5l-1.5-2.3-2.8-.1-.1-2.8L3.3 15l1.4-2.4-1.3-2.4 2.3-1.5-.1-2.8 2.8-.2L10 3.4z"/></svg></button>
       <button class="ib" id="soundBtn" aria-label="Sound on"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path id="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path id="mute" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button>
     </div>
@@ -385,6 +387,7 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
       <button type="button" id="pickerBtn" aria-haspopup="listbox" aria-expanded="false">Strategy: Free play</button>
       <ul id="pickerList" role="listbox" hidden></ul>
     </div>
+    <button class="trophybtn" id="rulesBtn" type="button">Rules</button>
     <button class="trophybtn" id="trophyBtn" type="button">Trophies</button>
   </div>
   <div class="medals" id="medals" aria-label="Badges"></div>
@@ -442,9 +445,9 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
 <div class="alertfx" id="alertfx" hidden role="alertdialog" aria-modal="true" aria-labelledby="alertT"><div class="alertbox"><h2 id="alertT"></h2><p id="alertP"></p><div class="btnrow" id="alertB"></div></div></div>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 
-<script src="/js/config.js?v=nav13"></script>
-<script src="/js/play/engine.js?v=nav13"></script>
-<script src="/js/play/progress.js?v=nav13"></script>
+<script src="/js/config.js?v=nav14"></script>
+<script src="/js/play/engine.js?v=nav14"></script>
+<script src="/js/play/progress.js?v=nav14"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -633,13 +636,61 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
     clearTimeout(mile._t);
     mile._t=setTimeout(function(){ el.hidden=true; }, 2400);
   }
+  var RULES={
+    free:{
+      box:'Bet any box, any amount. Nothing tells you the side or the size. Once you are up $100, leave if you fall $50 below your best. Stop at −$300.',
+      steps:['Bet Player, Banker, Tie, Dragon 7, or Panda 8 in any mix.','There is no required amount. The unit on this table is $10 if you want a starting size.','Medals are for a chosen strategy. Free play does not light them.']
+    },
+    'flat-banker':{
+      box:'Bet $10 on Banker every hand. Do not raise after a win and do not double after a loss. Leave once you are up $100, or if you then fall $50 under your best. Stop at −$300.',
+      steps:['The unit is $10.','Every hand: Banker $10.','A win, a loss, and a tie all leave the next bet at $10.','Do not add a Player bet. Tie, Dragon 7, and Panda 8 are extra and do not replace the Banker unit.']
+    },
+    martingale:{
+      box:'Start at $10 on Banker. Double after a loss. A win returns to $10. If the double would pass the $100 table max, bet $100. Leave at +$100, then if you fall $50 under your best. Stop at −$300.',
+      steps:['The unit is $10 on Banker.','After a loss, double: $10, $20, $40, $80.','After a win, go back to $10.','A tie repeats the same bet.','The table max is $100. When the double would be $160, bet $100 instead.']
+    },
+    paroli:{
+      box:'Start at $10 on Banker. Press a win to $20, then to $40. The third win goes back to $10. A loss also goes back to $10. Leave at +$100, then if you fall $50 under your best. Stop at −$300.',
+      steps:['The unit is $10 on Banker.','Win one: bet $20. Win two: bet $40. Win three: back to $10.','A loss at any step returns to $10.','A tie repeats the current step.']
+    },
+    fibonacci:{
+      box:'Bet the Fibonacci units on Banker: 1, 1, 2, 3, 5, 8, with $10 as one unit. A loss moves one step forward. A win moves two steps back. Leave at +$100, then if you fall $50 under your best. Stop at −$300.',
+      steps:['One unit is $10 on Banker. The ladder is 1, 1, 2, 3, 5, 8, 13 units.','A loss moves one step forward.','A win moves two steps back, and never below the first 1.','A tie stays on the same step.','This is not a double. $10 becomes $10, then $20, then $30.']
+    },
+    '1326':{
+      box:'Bet the ladder 1, 3, 2, 6 on Banker, with $10 as one unit. Any loss returns to $10. Winning the 6 also returns to $10. Leave at +$100, then if you fall $50 under your best. Stop at −$300.',
+      steps:['One unit is $10 on Banker.','The rungs are $10, then $30, then $20, then $60.','A win climbs one rung.','A loss, from any rung, returns to $10.','Winning the $60 rung finishes the ladder and the next bet is $10.']
+    },
+    dalembert:{
+      box:'Start at $10 on Banker. Add $10 after a loss. Take $10 off after a win. Never bet less than $10. Leave at +$100, then if you fall $50 under your best. Stop at −$300.',
+      steps:['The base is $10 on Banker.','A loss raises the bet by one unit.','A win lowers the bet by one unit.','At $10, a win stays at $10.','A tie repeats the same bet.']
+    },
+    walkaway:{
+      box:'Bet any side and any amount. The rule is the exit. Once you are up $100, leave if you fall $50 below your best. Stop at −$300 even if you have not hit the goal.',
+      steps:['There is no required bet. Player, Banker, Tie, Dragon 7, and Panda 8 are all allowed.','The discipline is leaving.','Up $100: walk away, or leave as soon as you are $50 under your best.','Down $300: the night is over.']
+    }
+  };
+  var MEDAL_COPY='<h3>Medals</h3><p>A night counts only when you follow that strategy, play at least 5 hands, and end by walking at the goal or hitting the stop. Five nights means five separate sittings, not five hands in a row.</p><ul><li><b>Bronze.</b> Five nights.</li><li><b>Silver.</b> Three of those nights walked away ahead.</li><li><b>Gold.</b> Ten nights, and the strategy quiz passed.</li><li><b>Master.</b> That strategy’s special challenge, named under the steps.</li></ul>';
+  var GAME_COPY='<h3>How a hand works</h3><ul><li>Tens and face cards count 0. Aces count 1. Every other card counts its number. Only the last digit is kept, so 15 is 5.</li><li>A natural is a two-card 8 or 9. A natural ends the hand. Nobody takes a third card.</li><li>If nobody has a natural, Player draws on 0 through 5 and stands on 6 or 7.</li><li>Banker then draws by the standard third-card table, using Player’s third card when there is one.</li></ul><h3>What the boxes pay</h3><ul><li><b>Player</b> pays 1 to 1. It pushes on a tie.</li><li><b>Banker</b> pays 1 to 1, and pushes when Banker wins with a three-card 7.</li><li><b>Tie</b> pays 8 to 1. Player and Banker both push.</li><li><b>Dragon 7</b> pays 40 to 1 when Banker wins with a three-card 7.</li><li><b>Panda 8</b> pays 25 to 1 when Player wins with a three-card 8. The Player bet still pays 1 to 1 on that hand.</li></ul><p>Play money only. No cash-out. 21+. <a href="tel:18004262537">1-800-GAMBLER</a></p>';
+  function esc(s){ return String(s==null?'':s).replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
+  function rulesFor(id){ return RULES[id] || RULES.free; }
   function renderBlurb(){
     const el=$('blurb');
     if(!el) return;
-    if(systemId==='free' || !window.WabEngine){ el.hidden=true; el.textContent=''; return; }
-    const def=WabEngine.systemDef(systemId);
     el.hidden=false;
-    el.textContent=def.name+'. '+def.blurb;
+    el.textContent=rulesFor(systemId).box;
+  }
+  function openRules(){
+    const pack=rulesFor(systemId);
+    const def=window.WabEngine && WabEngine.systemDef(systemId);
+    const name=def ? def.name : 'Free play';
+    const challenge=def && def.challenge ? '<p><b>Master challenge.</b> '+esc(def.challenge)+'</p>' : '';
+    openSheet('<h2>'+esc(name)+' <button class="pill" data-act="close">Done</button></h2>'
+      +'<ul>'+pack.steps.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('')+'</ul>'
+      +'<p><b>When to leave.</b> You start with $500. Once you are up $100, leave if you fall $50 below your best. Stop at −$300.</p>'
+      +challenge
+      +MEDAL_COPY
+      +GAME_COPY);
   }
   function setSystem(id){
     if(!window.WabEngine || !window.WabProgress) { systemId='free'; return; }
@@ -831,6 +882,7 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
     if(!e.target.closest('#picker')) { const list=$('pickerList'); if(list) list.hidden=true; }
   });
   $('trophyBtn').onclick=openTrophy;
+  $('rulesBtn').onclick=openRules;
   $('gearBtn').setAttribute('aria-label','Menu');
   $('gearBtn').setAttribute('aria-expanded','false');
   $('gearBtn').setAttribute('aria-controls','playMenu');
@@ -844,12 +896,7 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
   $('menuNight').onclick=function(){ $('playMenu').hidden=true; $('nightBtn').click(); };
   $('statsBtn').setAttribute('aria-label','Trophy case');
   $('statsBtn').onclick=openTrophy;
-  $('helpBtn').onclick=()=>openSheet('<h2>The table <button class="pill" data-act="close">Done</button></h2><ul>'
-    +'<li>Bet whatever you like. Tap a chip, then a box, then Deal.</li>'
-    +'<li><b>Payouts (EZ Baccarat):</b> Banker 1:1, but a Banker win with a three-card 7 pushes. Dragon 7 pays 40:1. Player 1:1, and a Player win with a three-card 8 still pays the Player bet. Panda 8 pays 25:1. Tie 8:1, and Banker and Player push on a tie.</li>'
-    +'<li>A book strategy in Settings is optional. It does not light up a box or name an amount.</li>'
-    +'<li><b>Leaving:</b> once up $100, leave when you drop $50 below your best. Stop at −$300.</li>'
-    +'<li>Play money only. No cash-out. 21+. <a href="tel:18004262537">1-800-GAMBLER</a></li></ul>');
+  $('helpBtn').onclick=openRules;
   $('nightBtn').onclick=()=>openSheet('<h2>Start a new night? <button class="pill" data-act="close">Cancel</button></h2><p class="note">Your bankroll resets to $500 and a fresh shoe is shuffled.</p><div class="btnrow"><button class="pill primary" data-act="night">New night</button></div>');
 
   /* ---------- deal + grade ---------- */
