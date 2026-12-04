@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://walkawaybaccarat.com/account/">
   <meta name="theme-color" content="#070b09">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/styles.css?v=nav45">
+  <link rel="stylesheet" href="/css/styles.css?v=nav46">
   <style>
     .account-card { max-width: 36rem; }
     .account-card form { display: grid; gap: 0.7rem; margin: 1rem 0; }
@@ -29,8 +29,35 @@
       box-sizing: border-box;
     }
     .pwrow { position: relative; }
-    .pwrow input { padding-right: 4.8rem; }
-    .account-card .showpw { position: absolute; right: 6px; bottom: 6px; width: auto; min-height: 36px; padding: 0 0.75rem; }
+    .account-card .pwrow input {
+      width: 100%;
+      box-sizing: border-box;
+      padding-right: 3rem;
+      position: relative;
+      z-index: 1;
+    }
+    .account-card .eye {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      width: 36px;
+      height: 36px;
+      margin: 0;
+      padding: 0;
+      z-index: 2;
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #1a1408;
+      cursor: pointer;
+    }
+    .account-card .eye .slash { display: none; }
+    .account-card .eye.on .slash { display: block; }
+    .account-card .eye.on .pupil { display: none; }
     .tabs { display: flex; gap: 0.45rem; margin-top: 0.8rem; }
     .tabs button { flex: 1; }
     .tabs button[aria-selected="true"] { background: var(--gold); color: #1a1408; }
@@ -68,7 +95,7 @@
           <label>Password
             <input id="signin-password" name="password" type="password" autocomplete="current-password" minlength="8" required>
           </label>
-          <button class="btn btn-felt showpw" type="button" data-for="signin-password" aria-pressed="false">Show</button>
+          <button class="eye" type="button" data-for="signin-password" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle class="pupil" cx="12" cy="12" r="2.5" fill="currentColor"/><path class="slash" d="M4 20L20 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
         </div>
         <button class="btn btn-gold" type="submit">Sign in</button>
         <button class="textbtn" type="button" id="forgot">Forgot password?</button>
@@ -81,7 +108,7 @@
           <label>Password
             <input id="create-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
           </label>
-          <button class="btn btn-felt showpw" type="button" data-for="create-password" aria-pressed="false">Show</button>
+          <button class="eye" type="button" data-for="create-password" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle class="pupil" cx="12" cy="12" r="2.5" fill="currentColor"/><path class="slash" d="M4 20L20 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
         </div>
         <button class="btn btn-gold" type="submit">Create account</button>
       </form>
@@ -97,7 +124,7 @@
             <label>New password
               <input id="reset-password" name="password" type="password" autocomplete="new-password" minlength="8">
             </label>
-            <button class="btn btn-felt showpw" type="button" data-for="reset-password" aria-pressed="false">Show</button>
+            <button class="eye" type="button" data-for="reset-password" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle class="pupil" cx="12" cy="12" r="2.5" fill="currentColor"/><path class="slash" d="M4 20L20 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
           </div>
         </div>
         <button class="btn btn-gold" type="submit" id="reset-submit">Email me a code</button>
@@ -109,10 +136,10 @@
       <p class="fine">21+. Play money. No cash-out. No system beats the house edge.</p>
     </article>
   </main>
-  <script src="/js/config.js?v=nav45"></script>
-  <script src="/js/play/engine.js?v=nav45"></script>
-  <script src="/js/play/progress.js?v=nav45"></script>
-  <script src="/js/auth.js?v=nav45"></script>
+  <script src="/js/config.js?v=nav46"></script>
+  <script src="/js/play/engine.js?v=nav46"></script>
+  <script src="/js/play/progress.js?v=nav46"></script>
+  <script src="/js/auth.js?v=nav46"></script>
   <script>
   (function () {
     var formIn = document.getElementById("form-in");
@@ -172,13 +199,15 @@
       say(result && result.message ? result.message : "That did not work. Try again.");
     }
 
-    document.querySelectorAll(".showpw").forEach(function (btn) {
+    document.querySelectorAll(".eye").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var field = document.getElementById(btn.getAttribute("data-for"));
         var show = field.type === "password";
         field.type = show ? "text" : "password";
-        btn.textContent = show ? "Hide" : "Show";
+        btn.classList.toggle("on", show);
+        btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
         btn.setAttribute("aria-pressed", show ? "true" : "false");
+        field.focus();
       });
     });
 
