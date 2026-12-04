@@ -20,7 +20,7 @@ html,body{min-height:100%; overflow-x:hidden; overflow-y:auto}
 .picker > button{width:100%; text-align:left; border:1.5px solid var(--gold); background:rgba(0,0,0,.25); color:var(--gold-hi); border-radius:999px; padding:6px 12px; font:600 14px var(--f-body); cursor:pointer}
 .picker ul{position:absolute; z-index:20; left:0; right:0; top:calc(100% + 4px); margin:0; padding:6px; list-style:none; background:#173a20; border:2px solid var(--gold); border-radius:12px; max-height:340px; overflow:auto}
 .picker li{padding:8px 10px; border-radius:8px; color:var(--ink); font-weight:600}
-.picker li.lock{opacity:.7}
+.picker li{cursor:pointer}
 .picker li:hover,.picker li:focus{background:rgba(240,215,140,.15)}
 .trophybtn{flex:none; border:1.5px solid var(--gold); background:var(--gold); color:var(--gold-ink); border-radius:999px; padding:6px 10px; font:700 13px var(--f-body); cursor:pointer}
 .medals{display:flex; align-items:center; gap:8px; min-height:28px}
@@ -442,9 +442,9 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
 <div class="alertfx" id="alertfx" hidden role="alertdialog" aria-modal="true" aria-labelledby="alertT"><div class="alertbox"><h2 id="alertT"></h2><p id="alertP"></p><div class="btnrow" id="alertB"></div></div></div>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 
-<script src="/js/config.js?v=nav12"></script>
-<script src="/js/play/engine.js?v=nav12"></script>
-<script src="/js/play/progress.js?v=nav12"></script>
+<script src="/js/config.js?v=nav13"></script>
+<script src="/js/play/engine.js?v=nav13"></script>
+<script src="/js/play/progress.js?v=nav13"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -557,7 +557,7 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
     const asked=q.get('s')||'';
     try{ systemId=localStorage.getItem('wab-system')||'free'; }catch(e){ systemId='free'; }
     if(TABS.some(t=>t.id===asked)) systemId=asked;
-    if(!window.WabEngine || !window.WabProgress || (systemId!=='free' && !WabProgress.strategyOpen(prog, systemId))) systemId='free';
+    if(!TABS.some(function(t){ return t.id===systemId; })) systemId='free';
     sys = window.WabEngine ? WabEngine.initialState(systemId, CTX) : null;
     stratFlags = window.WabEngine ? WabEngine.freshFlags() : null;
     stratClean = true;
@@ -590,15 +590,13 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
     if(!window.WabEngine) return [{id:'free', name:'Free play'}];
     return WabEngine.SYSTEMS.map(s=>({id:s.id, name:s.name}));
   }
-  function tabOpen(id){ return id==='free' || !!(window.WabProgress && WabProgress.strategyOpen(prog, id)); }
   function renderPicker(){
     const btn=$('pickerBtn'), list=$('pickerList');
     if(!btn || !list) return;
     const cur=TABS.filter(function(t){ return t.id===systemId; })[0] || TABS[0];
     btn.textContent='Strategy: '+cur.label+' ▾';
     list.innerHTML=TABS.map(function(t){
-      const open=tabOpen(t.id);
-      return '<li role="option" data-id="'+t.id+'" class="'+(open?'':'lock')+'">'+(open?'':'🔒 ')+t.label+'</li>';
+      return '<li role="option" data-id="'+t.id+'">'+t.label+'</li>';
     }).join('');
   }
   function medalState(id){
@@ -645,7 +643,6 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
   }
   function setSystem(id){
     if(!window.WabEngine || !window.WabProgress) { systemId='free'; return; }
-    if(id!=='free' && !WabProgress.strategyOpen(prog, id)){ openPaywall(); return; }
     systemId=id;
     sys=WabEngine.initialState(id, CTX);
     stratFlags=WabEngine.freshFlags();
@@ -828,7 +825,6 @@ header{display:grid; grid-template-columns:auto 1fr auto; align-items:center; ga
     audio();
     $('pickerList').hidden=true;
     $('pickerBtn').setAttribute('aria-expanded','false');
-    if(!tabOpen(li.dataset.id)){ openPaywall(); return; }
     setSystem(li.dataset.id);
   };
   document.addEventListener('click', function(e){

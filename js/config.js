@@ -8,7 +8,6 @@ window.WAB_CONFIG = {
   contactEmail: "hello@walkawaybaccarat.com",
   /* Free demo length. The heads-up fires 50 hands before this, the paywall at the end. */
   freeHands: 500,
-  previewStrategy: "flat-banker",
   stripe: {
     monthlyUrl: "https://buy.stripe.com/cNieV6aQda793Hfgh2bjW06",
     lifetimeUrl: "https://buy.stripe.com/fZudR2e2pcfhelT4ykbjW05",

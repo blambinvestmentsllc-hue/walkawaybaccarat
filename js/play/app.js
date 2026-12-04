@@ -1238,19 +1238,17 @@
   }
 
   function renderBadges() {
-    var html = '<p class="kicker">Mastery</p><h2 class="screen">Follow a strategy. Earn the seal.</h2><p class="muted">Free play is the default. Pick a book strategy when you want the badges: five disciplined sessions, three walk-aways, the quiz plus ten sessions, then the master challenge. The demo previews Flat bet.</p>';
+    var html = '<p class="kicker">Mastery</p><h2 class="screen">Follow a strategy. Earn the seal.</h2><p class="muted">Free play is the default. Pick a book strategy when you want the badges: five disciplined sessions, three walk-aways, the quiz plus ten sessions, then the master challenge.</p>';
     E.SYSTEMS.forEach(function (s) {
       if (s.kind === "free") return;
       var m = p.mastery[s.id];
-      var open = P.strategyOpen(p, s.id);
-      html += '<button type="button" class="sys" data-sys="' + s.id + '"><b>' + esc(s.name) + "</b> " + (open ? "" : '<span class="lock">Full game</span>') + '<div class="medals">' + ["bronze", "silver", "gold", "master"].map(function (t) {
+      html += '<button type="button" class="sys" data-sys="' + s.id + '"><b>' + esc(s.name) + "</b> " + '<div class="medals">' + ["bronze", "silver", "gold", "master"].map(function (t) {
         return '<i class="medal ' + t + (m.tiers[t] ? " on" : "") + '">' + t.slice(0, 1).toUpperCase() + "</i>";
       }).join("") + '</div><small class="muted">' + m.sessions + " disciplined · " + m.walks + " walk-aways" + (m.quiz ? " · quiz passed" : "") + "</small></button>";
     });
     $("view-badges").innerHTML = html;
     $("view-badges").querySelectorAll("[data-sys]").forEach(function (b) {
       b.onclick = function () {
-        if (!P.strategyOpen(p, b.dataset.sys)) { openPaywall("badges"); return; }
         openSystem(b.dataset.sys);
       };
     });
@@ -1264,7 +1262,6 @@
       '<p class="kicker">' + esc(s.name) + "</p><h2>" + esc(s.blurb) + "</h2><p>" + esc(s.challenge) + "</p><p class=\"fine\">" + m.sessions + "/5 bronze sessions · " + m.walks + "/3 silver walk-aways · " + m.sessions + "/10 gold sessions" + (m.quiz ? " · quiz passed" : " · quiz open") + (m.challenge ? " · challenge complete" : "") + '</p><div class="row"><button class="deal" type="button" id="useSys">Play this</button>' + (m.tiers.gold ? "" : '<button class="ghost" type="button" id="quizBtn">Gold quiz</button>') + (open ? "" : '<button class="ghost" type="button" id="lockBtn">Unlock coach</button>') + '<button class="ghost" type="button" data-act="close">Close</button></div>'
     );
     $("useSys").onclick = function () {
-      if (!P.strategyOpen(p, id)) { openPaywall("strategy"); return; }
       systemId = id;
       if (session) {
         sys = E.initialState(id, ctx());
@@ -1501,15 +1498,13 @@
   function openPicker() {
     var html = "<h2>How do you want to play?</h2><p class=\"fine\">Free play is the default. A book strategy is optional.</p><div class=\"systems\">";
     E.SYSTEMS.forEach(function (s) {
-      var open = P.strategyOpen(p, s.id);
       var chapter = s.book ? esc(s.book) + " · " : "";
-      html += '<button type="button" class="sys' + (s.id === systemId ? " on" : "") + '" data-pick="' + s.id + '"><b>' + esc(s.name) + "</b>" + (open ? "" : ' <span class="lock">Full game</span>') + '<small class="muted">' + chapter + esc(s.blurb) + "</small></button>";
+      html += '<button type="button" class="sys' + (s.id === systemId ? " on" : "") + '" data-pick="' + s.id + '"><b>' + esc(s.name) + "</b>" + '<small class="muted">' + chapter + esc(s.blurb) + "</small></button>";
     });
     html += '</div><div class="row"><button class="ghost" type="button" data-act="close">Done</button></div>';
     openModal(html);
     modal.querySelectorAll("[data-pick]").forEach(function (b) {
       b.onclick = function () {
-        if (!P.strategyOpen(p, b.dataset.pick)) { openPaywall("strategy"); return; }
         systemId = b.dataset.pick;
         if (session && session.hands === 0) {
           sys = E.initialState(systemId, ctx());

@@ -228,23 +228,14 @@
     return !!(c.free || isPremium(store));
   }
 
-  function previewStrategy() {
-    var cfg = typeof window !== "undefined" ? window.WAB_CONFIG : null;
-    return (cfg && cfg.previewStrategy) || "flat-banker";
-  }
-
   function freeHands() {
     var cfg = typeof window !== "undefined" ? window.WAB_CONFIG : null;
     var n = cfg && cfg.freeHands;
     return n || 500;
   }
 
-  function strategyOpen(p, id, store) {
-    if (!id || id === "free") return true;
-    if (isPremium(store)) return true;
-    var played = p && p.demoHands ? p.demoHands : 0;
-    if (played < freeHands()) return true;
-    return id === previewStrategy();
+  function strategyOpen() {
+    return true;
   }
 
   function systemCoachOpen(p, id, store) {
@@ -420,7 +411,6 @@
     casinoOpen: casinoOpen,
     strategyOpen: strategyOpen,
     systemCoachOpen: systemCoachOpen,
-    previewStrategy: previewStrategy,
     freeHands: freeHands,
     demoOver: demoOver,
     cosmeticOpen: cosmeticOpen,
