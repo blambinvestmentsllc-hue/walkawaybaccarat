@@ -3,26 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Free Baccarat Game: Practice Betting Systems, Play Money</title>
-<meta name="description" content="Play free play-money EZ Baccarat and practice betting systems like Oscar's Grind and Martingale, with a win goal and stop-loss. 1,000 hands free. 21+.">
+<title>Free Baccarat Simulator (Play Money) | Walk Away Baccarat</title>
+<meta name="description" content="Practice EZ Baccarat with play money. Learn the third-card rules, try betting systems, and test session limits. Free demo for adults 21+. No cash-out.">
 <link rel="canonical" href="https://walkawaybaccarat.com/play/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Walk Away Baccarat">
-<meta property="og:title" content="Free Baccarat Game: Practice Betting Systems, Play Money">
-<meta property="og:description" content="Play free play-money EZ Baccarat and practice betting systems like Oscar's Grind and Martingale, with a win goal and stop-loss. 1,000 hands free. 21+.">
+<meta property="og:title" content="Free Baccarat Simulator (Play Money) | Walk Away Baccarat">
+<meta property="og:description" content="Practice EZ Baccarat with play money. Learn the third-card rules, try betting systems, and test session limits. Free demo for adults 21+. No cash-out.">
 <meta property="og:url" content="https://walkawaybaccarat.com/play/">
-<meta property="og:image" content="https://walkawaybaccarat.com/assets/og.png">
+<meta property="og:image" content="https://walkawaybaccarat.com/assets/og-play.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Walk Away Baccarat: play-money EZ Baccarat practice table, adults 21 and over">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Free Baccarat Game: Practice Betting Systems, Play Money">
-<meta name="twitter:description" content="Play free play-money EZ Baccarat and practice betting systems like Oscar's Grind and Martingale, with a win goal and stop-loss. 1,000 hands free. 21+.">
-<meta name="twitter:image" content="https://walkawaybaccarat.com/assets/og.png">
+<meta name="twitter:title" content="Free Baccarat Simulator (Play Money) | Walk Away Baccarat">
+<meta name="twitter:description" content="Practice EZ Baccarat with play money. Learn the third-card rules, try betting systems, and test session limits. Free demo for adults 21+. No cash-out.">
+<meta name="twitter:image" content="https://walkawaybaccarat.com/assets/og-play.png">
+<meta name="twitter:image:alt" content="Walk Away Baccarat: play-money EZ Baccarat practice table, adults 21 and over">
 <link rel="manifest" href="/play/manifest.webmanifest">
 <meta name="theme-color" content="#2f6b3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23d0312d%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2230%22 fill=%22%23fff%22/%3E%3Ctext x=%2250%22 y=%2262%22 font-size=%2234%22 text-anchor=%22middle%22 font-family=%22serif%22 font-weight=%22700%22 fill=%22%23d0312d%22%3E7%3C/text%3E%3C/svg%3E">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}
 html,body{min-height:100%; overflow-x:hidden; overflow-y:auto}
-.play-intro{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .table{min-height:100dvh; height:auto; max-height:none; overflow:visible; gap:6px; padding-top:max(6px, env(safe-area-inset-top)); padding-bottom:env(safe-area-inset-bottom)}
 .table > header,.table > .tabs,.table > .blurb,.table > .status,.table > .msg,.table > .betting,.table > .rail,.table > .legal{flex-shrink:0}
 .hands{min-height:0}
@@ -54,6 +58,13 @@ html,body{min-height:100%; overflow-x:hidden; overflow-y:auto}
 @keyframes sealpop{from{transform:scale(.2) rotate(-14deg); opacity:0} to{transform:none; opacity:1}}
 .slidedown{display:grid; gap:8px; padding:8px 10px 10px; border:2px solid var(--gold); border-radius:12px; background:rgba(10,30,14,.96)}
 .slidedown[hidden]{display:none !important}
+.deal-settings{min-width:0;margin:0;padding:6px 10px 10px;border:1px solid var(--gold);border-radius:8px;display:flex;align-items:center;flex-wrap:wrap;gap:2px 16px}
+.deal-settings legend{padding:0 4px;color:var(--gold-hi);font-weight:700}
+.deal-settings label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.deal-settings select{min-height:44px;padding:3px 6px;font:inherit;color:var(--ink);background:var(--felt-dark);border:1px solid var(--gold);border-radius:6px}
+.deal-settings input{width:20px;height:20px;accent-color:var(--gold)}
+.deal-settings small{flex-basis:100%;color:var(--muted);line-height:1.35}
+@media(prefers-reduced-motion:reduce){#pCards .c,#bCards .c{animation:none}}
 .slidedown a{color:var(--gold-hi); margin-right:12px; font-weight:600}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none; border:1.5px solid var(--gold); background:transparent; color:var(--gold); border-radius:999px; padding:5px 11px; font:600 13px var(--f-body); cursor:pointer}
@@ -567,11 +578,121 @@ header{gap:2px; min-height:0}
   .blurb{font-size:13px}
 }
 </style>
+<style id="responsive-felt">
+/* Size the felt to the available window, not the device name. Let long
+   strategies, enlarged text and a phone keyboard extend the page naturally. */
+:root{padding:0;--felt-rim:rgba(232,213,166,.30)}
+html,body{height:auto;max-height:none;overflow:visible}
+html{background:#0b251f}
+body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellipse at 50% 10%,#245746,transparent 73%)}
+#app{
+  --edge:clamp(10px,2.7vw,32px);--space:clamp(6px,1.1vh,12px);
+  --card-w:clamp(44px,9vh,84px);
+  display:grid;grid-template-columns:minmax(0,1fr);align-content:start;
+  width:100%;max-width:68rem;height:auto;min-height:0;max-height:none;overflow:visible;
+  margin:0 auto;gap:var(--space);
+  padding:max(var(--edge),env(safe-area-inset-top)) max(var(--edge),env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(var(--edge),env(safe-area-inset-left));
+}
+#app>*{min-width:0}
+#app header{grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;border-bottom:1px solid var(--felt-rim);padding-bottom:4px}
+#app .title{justify-content:center;align-items:center;flex-wrap:wrap;gap:3px 8px}
+#app .title h1{font-size:clamp(20px,3.4vw,36px);line-height:1.1}
+#app .title .demopill{white-space:normal;text-align:center}
+#app .ib,#app .home{min-height:44px;min-width:44px;justify-content:center}
+#app .stratrow{gap:6px}
+#app .picker>button,#app .trophybtn,#app .walkpill{min-height:44px;border-width:1px;padding:6px 12px}
+#pickerBtn{white-space:normal}
+#app .picker ul{max-height:min(20rem,55vh);top:calc(100% + 3px)}
+#app .medals{flex-wrap:wrap}
+#app .medalcap{font-size:12px}
+#app .hands{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.5vw,16px);align-items:stretch}
+#app .zone{border:1px solid var(--felt-rim);border-radius:16px;gap:5px;padding:clamp(7px,1.2vh,14px) 5px;background:radial-gradient(ellipse at 50% 0,rgba(90,159,121,.16),transparent 78%),#173e32;box-shadow:inset 0 1px rgba(255,255,255,.05)}
+#app .zone.win{border-color:var(--gold-hi);box-shadow:inset 0 0 0 1px var(--gold)}
+#app .zone .label{font-size:clamp(17px,2.4vw,26px);letter-spacing:.07em}
+#app .cards{min-height:calc(var(--card-w)*1.4);max-width:22rem;gap:4px}
+#app .c{width:min(var(--card-w),calc(50% - 3px));max-width:none;height:auto;box-shadow:0 1px 0 #fff,0 3px 8px #061d1aa8}
+#app .c.third{width:min(calc(var(--card-w)*.82),40%);top:65%}
+#app .c .s{font-size:clamp(20px,3.5vh,32px)}
+#app .tot{font-size:14px;padding:2px 6px;line-height:1.2}
+#app .zone .box.panda,#app .zone .box.dragon{width:auto;min-width:82px;max-width:100%;height:auto;min-height:44px;border:1px solid #bcab72;border-radius:12px;padding:4px 10px;grid-template-rows:auto auto auto;align-content:center;background:#143529}
+#app .zone .box .nm .long{display:inline}
+#app .zone .box .nm .short{display:none}
+#app .zone .box.panda .nm,#app .zone .box.dragon .nm{font-size:11px;letter-spacing:.035em}
+#app .zone .box .py{font-size:11px}
+#app .zone .box.sel{border-color:var(--sel)}
+#app .status{grid-template-columns:repeat(3,minmax(0,.7fr)) minmax(9em,2fr) auto;align-items:stretch;gap:5px}
+#app .st{align-content:center;background:#102f28;border:1px solid var(--felt-rim);padding:4px 7px}
+#app .st small{font-size:11px}
+#app .st b,#app #bank{font-size:clamp(15px,2vw,21px);font-variant-numeric:tabular-nums}
+#app .bankline{flex-wrap:wrap}
+#app .nightline{font-size:11px;overflow-wrap:anywhere}
+#app .msg{line-height:1.35}
+#app .betting{grid-template-columns:minmax(0,1fr) minmax(0,.74fr) minmax(0,1fr);grid-template-rows:minmax(65px,auto);gap:6px}
+#app .betting .box{background:rgba(4,28,21,.32);border:1px solid var(--felt-rim);border-radius:10px;align-content:center;gap:2px;padding:5px}
+#app .betting .box.sel{border-color:var(--sel)}
+#app .betting .nm{font-size:clamp(17px,2.4vw,24px);color:var(--gold-hi)}
+#app .betting .py{font-size:12px;text-align:center;line-height:1.2}
+#app .actionrow{gap:8px}
+#app #dealBtn,#app #clearBtn{min-height:50px;border-radius:12px;border-width:1px}
+#app #dealBtn{border-color:#b5d79e;background:linear-gradient(165deg,#94c78c,#6fae7c);color:#10291b;text-shadow:none;font-size:22px}
+#app .rail{align-items:center;gap:clamp(8px,2vw,16px);padding:7px 8px;margin:0;border:1px solid var(--felt-rim);border-radius:14px;background:#123429}
+#app .chip{width:clamp(44px,5vw,52px);height:clamp(44px,5vw,52px);font-size:16px}
+#app .chip.sel{filter:none;outline:2px solid #fff0b1;outline-offset:2px;transform:translateY(-1px)}
+#app :focus-visible{outline:3px solid #fff0b1;outline-offset:2px}
+#app .legal{white-space:normal;line-height:1.4}
+#app #banner:empty,#app .blurb[hidden]{display:none!important}
+@media(max-width:639px){
+  #app .status{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #app #bankSt{grid-column:span 2;grid-template-columns:auto 1fr;align-items:center;gap:2px 8px}
+  #app #bankSt .nightline{grid-column:1/-1}
+  #app #bankSt .bankline{justify-content:flex-end}
+}
+@media(max-width:420px){
+  #app header{grid-template-columns:1fr auto;gap:0 4px}
+  #app .title{grid-column:1/-1;grid-row:1}
+  #app .icons{grid-row:2}
+  #app .picker>button,#app .trophybtn{padding-inline:8px;font-size:14px}
+}
+@media(min-width:700px){
+  #app{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:14px}
+  #app>*{grid-column:1/-1}
+  #app .actionrow{grid-column:1}
+  #app .rail{grid-column:2}
+  #app .st{padding:6px 10px}
+  #app .box.player,#app .box.tie,#app .box.banker{padding:8px}
+}
+@media(min-width:740px) and (max-height:520px) and (orientation:landscape){
+  #app{--edge:8px;--space:4px;--card-w:46px}
+  #app .hands{grid-column:1;grid-row:span 4}
+  #app .hands~.status,#app .hands~.panel,#app .hands~.coach,#app .hands~.msg,#app .hands~.betting{grid-column:2}
+  #app .status{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #app #bankSt{grid-column:span 2}
+}
+@media(max-height:700px){
+  #app{--space:5px;--card-w:clamp(44px,8vh,58px)}
+  #app .zone{padding-block:5px;gap:3px}
+}
+@media(prefers-reduced-motion:reduce){
+  #app .chip{transition:none}
+}
+</style>
+<style id="strategy-trophy-design">
+.mastery-room{color:#eeeade}.mastery-room .mastery-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin:.25rem 0 .5rem;font:700 clamp(22px,4vw,32px)/1.15 Georgia,serif;color:#f6e3af}.mastery-head:focus{outline:none}.mastery-head .pill{font:600 .85rem var(--f-body);white-space:nowrap;margin:0}
+.mastery-eyebrow,.mastery-count{color:#d8c394;font:700 .68rem/1.5 var(--f-body);letter-spacing:.13em;text-transform:uppercase}.mastery-deck{max-width:58ch;line-height:1.45}.mastery-room .mastery-count{margin:.85rem 0 .55rem}.mastery-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:8px;list-style:none;margin:0!important;padding:0!important}
+.mastery-tile{display:flex;align-items:center;gap:10px;min-width:0;margin:0!important;padding:12px 10px;border-radius:12px;border:1px solid #456156;background:linear-gradient(132deg,#1e3630,#152a24);box-shadow:inset 0 1px #ffffff0a}.mastery-tile.is-earned{border-color:#9b8556;background:linear-gradient(125deg,#374433,#1b3028 70%)}.mastery-room .mastery-tile h3{font:700 1rem/1.2 var(--f-body);color:#fbf5e8;margin:0 0 3px}.mastery-seal{width:54px;height:auto;flex:none;filter:drop-shadow(0 3px 2px #0005)}.mastery-status{font:500 .82rem/1.3 var(--f-body);color:#c3d1c6;display:block}.is-earned .mastery-status{color:#f1da99}.mastery-action{display:inline-block;border:0;background:transparent;padding:6px 1px;margin:2px 0 -4px;font:700 .86rem var(--f-body);color:#ffde9a;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.mastery-strip{border:0;background:none;color:#ecddb7;display:inline-flex;gap:6px;align-items:center;text-align:left;font:600 .82rem var(--f-body);cursor:pointer;padding:2px}.mastery-strip .mastery-seal{width:23px}.mastery-room button:focus-visible,.mastery-strip:focus-visible,.mastery-choice:focus-within{outline:2px solid #ffe09f;outline-offset:2px}
+#masteryForm fieldset{padding:0;border:0;margin:0 0 14px}#masteryForm legend{font:700 1.1rem/1.4 var(--f-body);margin-bottom:10px}.mastery-choice{display:flex;gap:10px;align-items:center;margin:6px 0;padding:11px;border:1px solid #536e60;border-radius:10px;background:#172c26;cursor:pointer}.mastery-choice input{width:1.1rem;height:1.1rem;accent-color:#e5c679}.mastery-award{text-align:center;padding:12px}.mastery-award .mastery-seal{width:104px}.mastery-award .mastery-head{justify-content:center}.mastery-award .mastery-eyebrow{display:block}.mastery-review li{margin:8px 0;line-height:1.4}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://walkawaybaccarat.com/play/","name":"Free Baccarat Simulator (Play Money) | Walk Away Baccarat","description":"Practice EZ Baccarat with play money. Learn the third-card rules, try betting systems, and test session limits. Free demo for adults 21+. No cash-out.","inLanguage":"en","isPartOf":{"@type":"WebSite","url":"https://walkawaybaccarat.com/","name":"Walk Away Baccarat"}}</script>
+<style id="practice-guide-style">
+.practice-guide{width:min(920px,calc(100% - 28px));margin:16px auto max(28px,env(safe-area-inset-bottom));padding:clamp(16px,3vw,28px);background:#102b24;color:#f5ead0;border:1px solid #6b684a;border-radius:18px;line-height:1.55;box-sizing:border-box}
+.practice-guide h2,.practice-guide h3{font-family:var(--f-display,Georgia,serif);color:#ffedbd;line-height:1.15;margin:0 0 .45em}
+.practice-guide h2{font-size:clamp(24px,4vw,34px)}.practice-guide h3{font-size:19px}
+.practice-guide p{margin:0;max-width:68ch}
+.practice-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px;margin-top:20px}
+.practice-guide a{color:#ffe0a2;text-underline-offset:.22em}
+</style>
 </head>
 <body>
-<p class="play-intro">Free play-money EZ Baccarat for practicing a betting system before a trip. Deal the shoe, set a win goal and a stop-loss, and try systems such as Oscar's Grind and Martingale. The first 1,000 hands are free. 21+.</p>
-
-
 <canvas id="fx" aria-hidden="true"></canvas>
 <main class="table" id="app">
   <header>
@@ -582,7 +703,7 @@ header{gap:2px; min-height:0}
       <button class="ib" id="soundBtn" aria-label="Sound on"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path id="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path id="mute" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button>
     </div>
     <div class="title">
-      <h1>Baccarat</h1>
+      <h1>EZ Baccarat</h1>
       <p class="demopill" id="demoPill">Demo <span class="tripchip" id="tripChip" hidden></span></p>
     </div>
     <div class="icons">
@@ -592,6 +713,18 @@ header{gap:2px; min-height:0}
     </div>
   </header>
   <div class="slidedown" id="playMenu" hidden>
+    <fieldset class="deal-settings">
+      <legend>Dealing preferences</legend>
+      <label for="dealSpeed">Deal speed
+        <select id="dealSpeed">
+          <option value="normal">Normal</option>
+          <option value="slow">Slow</option>
+          <option value="extraSlow">Extra slow</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="thirdCardPause"> Third-card anticipation</label>
+      <small>Pause briefly before the first third card, if one is drawn. Changes apply to the next hand.</small>
+    </fieldset>
     <nav aria-label="Site">
       <a href="/">Home</a>
       <a class="js-signin" href="/account/#signin">Sign in</a>
@@ -623,8 +756,7 @@ header{gap:2px; min-height:0}
     <button class="trophybtn" id="trophyBtn" type="button">Trophies</button>
   </div>
   <div class="medalrow">
-    <div class="medals" id="medals" aria-label="Badges"></div>
-    <div class="medalpop" id="medalPop" hidden></div>
+    <div class="medals" id="medals" aria-label="Strategy trophy"></div>
   </div>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
     <linearGradient id="mdBronze" x1="15%" y1="0%" x2="85%" y2="100%"><stop offset="0" stop-color="#ffe7c4"/><stop offset=".4" stop-color="#e0a06a"/><stop offset=".72" stop-color="#a8642f"/><stop offset="1" stop-color="#6b3a18"/></linearGradient>
@@ -656,7 +788,7 @@ header{gap:2px; min-height:0}
     <div class="st"><small>Decks</small><b id="dVal">8</b></div>
     <div class="st"><small>Hands</small><b id="handsFig">0</b></div>
     <div class="st"><small id="demoLab">Demo</small><b id="demoFig">1000</b></div>
-    <div class="st" id="bankSt"><small>Bank <span id="nightP">+$0</span></small><span class="bankline"><b id="bank">$500</b><span id="streak" class="streak" hidden></span></span><span id="nightLine" class="nightline">Tonight +$0 · All-time +$0</span></div>
+    <div class="st" id="bankSt"><small>Bankroll<span id="nightP" hidden>+$0</span></small><span class="bankline"><b id="bank">$500</b><span id="streak" class="streak" hidden></span></span><span id="nightLine" class="nightline">Tonight +$0 · All-time +$0</span></div>
     <button class="walkpill" id="walkBtn" type="button">Walk away</button>
   </div>
 
@@ -681,6 +813,15 @@ header{gap:2px; min-height:0}
   </div>
   <p class="legal">Play money. No cash-out. <strong>21+</strong>. <a href="tel:18004262537">1-800-GAMBLER</a></p>
 </main>
+  <section class="practice-guide" aria-labelledby="practice-guide-title">
+    <h2 id="practice-guide-title">About this baccarat simulator</h2>
+    <p>Practice EZ Baccarat at your own pace. This is a browser demo for adults 21 and over. It uses virtual chips only: no deposits, wagers of real money, or cash-outs.</p>
+    <div class="practice-guide-grid">
+      <div><h3>Learn how hands are dealt</h3><p>The table draws third cards automatically. In Settings, slow down the deal or pause briefly before the first third card. See the <a href="/help/">rules and game help</a>.</p></div>
+      <div><h3>Compare systems with play money</h3><p>Try flat betting or a progression to see how session swings differ. A betting system does not remove the house edge. Compare results with the <a href="/try/">free baccarat calculator</a>.</p></div>
+    </div>
+  </section>
+
 
 <div class="mile" id="mile" hidden></div>
 <div id="fxbanner" class="fxbanner" hidden></div>
@@ -909,6 +1050,27 @@ header{gap:2px; min-height:0}
   try{ Object.assign(prefs, JSON.parse(localStorage.getItem('dct-prefs')||'{}')); }catch(e){}
   prefs.hint=false; prefs.tags=false; prefs.coach=false;
   const savePrefs=()=>{ try{localStorage.setItem('dct-prefs',JSON.stringify(prefs));}catch(e){} };
+  const dealSteps={normal:180,slow:450,extraSlow:800};
+  const validSpeed=value=>Object.prototype.hasOwnProperty.call(dealSteps,value) ? value : 'normal';
+  prefs.dealSpeed=validSpeed(prefs.dealSpeed);
+  prefs.thirdCardPause=prefs.thirdCardPause===true;
+  $('dealSpeed').value=prefs.dealSpeed;
+  $('thirdCardPause').checked=prefs.thirdCardPause;
+  $('dealSpeed').onchange=function(){ prefs.dealSpeed=validSpeed(this.value); savePrefs(); };
+  $('thirdCardPause').onchange=function(){ prefs.thirdCardPause=this.checked; savePrefs(); };
+
+  // One pending timeout per hand. Never expose an undealt card to assistive technology.
+  function presentDeal(order, step, pause, active, show, finish){
+    let i=0;
+    function next(){
+      if(!active()) return;
+      if(i===order.length){ finish(); return; }
+      show(order[i++]);
+      const firstThird=i<order.length && order[i][2]===2 && order[i-1][2]!==2;
+      setTimeout(next,step+(firstThird && pause ? 800 : 0)+(i===order.length ? 120 : 0));
+    }
+    next();
+  }
 
 
   /* Play-money demo, paywall, and an optional book strategy. Nothing here tells you what to bet. */
@@ -994,78 +1156,34 @@ header{gap:2px; min-height:0}
       return '<li role="option" data-id="'+t.id+'"'+(locked?' class="locked" data-locked="1" aria-label="'+t.label+', locked"':'')+'>'+t.label+(locked?LOCK_SVG:'')+'</li>';
     }).join('');
   }
-  const MARKS={'flat-banker':'F', martingale:'M', paroli:'P', fibonacci:'F', '1326':'1', dalembert:'D', oscar:'O', walkaway:'W', round:'R'};
-  function medalInk(tier){ return tier==='silver' || tier==='gold' ? '#2a2416' : '#f6edd4'; }
-  function medalFill(tier, on){
-    if(!on) return 'url(#mdSteel)';
-    if(tier==='bronze') return 'url(#mdBronze)';
-    if(tier==='silver') return 'url(#mdSilver)';
-    if(tier==='gold') return 'url(#mdGold)';
-    return 'url(#mdMaster)';
+  const MASTER_SEALS={
+    martingale:['#753b4a','M22 39l10-13 10 13M25 29l7-9 7 9'],
+    'flat-banker':['#216968','M21 36h22M21 30h22M21 24h22'],
+    paroli:['#526739','M21 38l8-8 4 4 10-13m-8 0h8v8'],
+    fibonacci:['#524e80','M42 39c6-12-3-21-12-19-10 2-12 15-4 19 7 4 13-2 11-7-2-5-8-4-8 0 0 2 2 3 4 2'],
+    '1326':['#85521e','M20 39v-5h6v-6h7v4h6V21h5'],
+    dalembert:['#33577a','M20 26h11m-5.5-5.5v11M33 36h11'],
+    oscar:['#683f6a','M22 29a11 11 0 0 1 19-5l2 3m0-7v7h-7M42 34a11 11 0 0 1-19 5l-2-3m0 7v-7h7']
+  };
+  let sealNo=0;
+  function masterySeal(id,earned){
+    const art=MASTER_SEALS[id], k='wabSeal'+(++sealNo), metal=earned?['#fff5cf','#dcb875','#8e6839','#fee8ad']:['#e0dbcc','#a9ada0','#606d67','#c8ccbc'];
+    return '<svg class="mastery-seal" viewBox="0 0 64 74" aria-hidden="true" focusable="false"><defs><linearGradient id="'+k+'" x2=".75" y2="1"><stop stop-color="'+metal[0]+'"/><stop offset=".35" stop-color="'+metal[1]+'"/><stop offset=".68" stop-color="'+metal[2]+'"/><stop offset="1" stop-color="'+metal[3]+'"/></linearGradient></defs>'
+      +'<path d="M18 48l-4 21 10-4 6 5 2-19m1 0 3 19 7-6 8 3-6-21" fill="'+(earned?art[0]:'#344340')+'" stroke="'+metal[2]+'" stroke-width="1.25"/>'
+      +'<circle cx="32" cy="31" r="27" fill="url(#'+k+')" stroke="#111f1c" stroke-width="2"/><circle cx="32" cy="31" r="23" fill="'+(earned?art[0]:'#344340')+'" stroke="'+metal[0]+'"/>'
+      +'<circle cx="32" cy="31" r="20" fill="none" stroke="'+metal[1]+'" stroke-width="1" stroke-dasharray="1 3"/>'
+      +'<g fill="none" stroke="'+metal[0]+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+art[1]+'"/></g><path d="m32 11 1.5 2.5L32 16l-1.5-2.5zM32 47l1.5 2.5L32 52l-1.5-2.5z" fill="'+metal[0]+'"/></svg>';
   }
-  function medalSVG(tier, on, mark, frac){
-    const ring=!on
-      ? '<circle cx="32" cy="22" r="20" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="3"/>'
-        +'<circle cx="32" cy="22" r="20" fill="none" stroke="#efe2b8" stroke-width="3" stroke-linecap="round" stroke-dasharray="'+(Math.max(0,Math.min(1,frac))*126).toFixed(1)+' 126" transform="rotate(-90 32 22)"/>'
-      : '';
-    const icon=on
-      ? '<text x="32" y="27" text-anchor="middle" font-size="15" font-family="Georgia,serif" font-weight="700" fill="'+medalInk(tier)+'">'+mark+'</text>'
-      : '<path d="M27.2 21.2v-2.2a4.8 4.8 0 0 1 9.6 0v2.2" fill="none" stroke="#d7dee4" stroke-width="1.7"/><rect x="25.6" y="21" width="12.8" height="8" rx="1.5" fill="#c5ced6"/>';
-    const rib=on
-      ? (tier==='master'?'#e0b44a':tier==='gold'?'#e0b44a':tier==='silver'?'#c5ced6':'#d08a52')
-      : '#4e565c';
-    const rim=tier==='master' && on ? 'url(#mdRim)' : 'rgba(255,255,255,.4)';
-    const laurel=on ? '<path d="M13 24c2.2-6 6.5-10 13-12M51 24c-2.2-6-6.5-10-13-12" fill="none" stroke="'+(tier==='master'?'#e0b44a':'rgba(255,255,255,.6)')+'" stroke-width="1.5" stroke-linecap="round"/>' : '';
-    return '<svg viewBox="0 0 64 52" aria-hidden="true">'+ring
-      +'<path d="M23 36 l-3.4 10 5.4-2.8 3.2 6.4 3.2-6.4 5.4 2.8-3.4-10z" fill="'+rib+'"/>'
-      +'<circle cx="32" cy="22" r="15.5" fill="'+medalFill(tier,on)+'" stroke="'+rim+'" stroke-width="'+(tier==='master'&&on?2.2:1.2)+'"/>'
-      +laurel+icon+'</svg>';
-  }
-  function medalInfo(id, tier, m){
-    const def=window.WabEngine && WabEngine.systemDef(id);
-    const challenge=def && def.challenge ? def.challenge : 'Finish that strategy’s own challenge.';
-    if(tier==='bronze') return {name:'Bronze', how:'Three disciplined nights. At least 3 hands, ending at the goal or a stop, with at most one off-plan hand.', prog:(m.sessions||0)+' of 3 nights'};
-    if(tier==='silver') return {name:'Silver', how:'Two nights walked away up at the goal.', prog:(m.walks||0)+' of 2 walks'};
-    if(tier==='gold') return {name:'Gold', how:'Five disciplined nights, and the strategy quiz passed.', prog:(m.sessions||0)+' of 5 nights'+(m.quiz?' · quiz passed':' · quiz still open')};
-    return {name:'Master', how:challenge, prog:m.challenge?'Challenge done':'Not yet'};
-  }
-  function medalState(id){
-    const m=(prog && prog.mastery && prog.mastery[id]) || {sessions:0, walks:0, quiz:false, challenge:false, tiers:{}};
-    const owned=m.tiers||{};
-    const order=['bronze','silver','gold','master'];
-    let next=null, frac=0, goal='';
-    if(!owned.bronze){ next='bronze'; frac=Math.min(1,(m.sessions||0)/3); goal=(m.sessions||0)+' of 3 nights'; }
-    else if(!owned.silver){ next='silver'; frac=Math.min(1,(m.walks||0)/2); goal=(m.walks||0)+' of 2 walks'; }
-    else if(!owned.gold){ next='gold'; frac=Math.min(1,(m.sessions||0)/5); goal=(m.sessions||0)+' of 5 nights'+(m.quiz?'':' · quiz open'); }
-    else if(!owned.master){ next='master'; frac=m.challenge?1:0; goal=m.challenge?'Challenge done':'Master challenge'; }
-    return {owned:owned, next:next, frac:frac, goal:goal, m:m, order:order};
+  function masteryEarned(id){
+    const m=prog && prog.mastery && prog.mastery[id];
+    return !!(m && (m.quiz || (m.tiers && m.tiers.gold)));
   }
   function renderMedals(){
-    const box=$('medals');
-    const pop=$('medalPop');
-    if(pop) pop.hidden=true;
-    if(!box) return;
-    if(systemId==='free'){
-      box.innerHTML='<span class="medalcap">Pick a strategy to light the medals.</span>';
-      return;
-    }
-    const st=medalState(systemId);
-    const mark=MARKS[systemId]||'•';
-    box.innerHTML=st.order.map(function(tier){
-      const on=!!st.owned[tier];
-      const frac=!on && st.next===tier ? st.frac : 0;
-      return '<button type="button" class="medal '+tier+(on?' on':'')+(st.next===tier?' next':'')+'" data-tier="'+tier+'" aria-label="'+tier+(on?' earned':' locked')+'">'+medalSVG(tier,on,mark,frac)+'</button>';
-    }).join('')+'<span class="medalcap">'+(st.goal||'Set complete')+'</span>';
-  }
-  function showMedalPop(tier){
-    const pop=$('medalPop');
-    if(!pop || systemId==='free') return;
-    const st=medalState(systemId);
-    const info=medalInfo(systemId, tier, st.m);
-    if(!pop.hidden && pop.dataset.tier===tier){ pop.hidden=true; return; }
-    pop.dataset.tier=tier;
-    pop.innerHTML='<b>'+esc(info.name)+'</b><p>'+esc(info.how)+'</p><p class="fine">'+esc(info.prog)+'</p>';
-    pop.hidden=false;
+    const box=$('medals'); if(!box) return;
+    if(!MASTER_SEALS[systemId]){box.innerHTML=''; box.parentElement.hidden=true; return;}
+    box.parentElement.hidden=false;
+    const earned=masteryEarned(systemId);
+    box.innerHTML='<button type="button" class="mastery-strip">'+masterySeal(systemId,earned)+'<span>'+(earned?'Strategy trophy earned':'Take the strategy check')+'</span></button>';
   }
   function mile(text){
     const el=$('mile');
@@ -1078,7 +1196,7 @@ header{gap:2px; min-height:0}
   var RULES={
     free:{
       box:'Bet any box, any amount. Nothing tells you the side or the size. Once you are up $100, leave if you fall $50 below your best. Stop at −$300.',
-      steps:['Bet Player, Banker, Tie, Dragon 7, or Panda 8 in any mix.','There is no required amount. The unit on this table is $10 if you want a starting size.','Medals are for a chosen strategy. Free play does not light them.']
+      steps:['Bet Player, Banker, Tie, Dragon 7, or Panda 8 in any mix.','There is no required amount. The unit on this table is $10 if you want a starting size.','Free play has no strategy trophy.']
     },
     'flat-banker':{
       box:'Bet $10 on Banker every hand. Do not raise after a win and do not double after a loss. Leave once you are up $100, or if you then fall $50 under your best. Stop at −$300.',
@@ -1113,7 +1231,7 @@ header{gap:2px; min-height:0}
       steps:['There is no required bet. Player, Banker, Tie, Dragon 7, and Panda 8 are all allowed.','The discipline is leaving.','Up $100: walk away, or leave as soon as you are $50 under your best.','Down $300: the night is over.']
     }
   };
-  var MEDAL_COPY='<h3>Medals</h3><p>A night counts when you play at least 3 hands and end by walking at the goal or hitting the stop. One off-plan hand is allowed. A second miss keeps the night off the medals. Three nights means three separate sittings, not three hands in a row.</p><ul><li><b>Bronze.</b> Three disciplined nights.</li><li><b>Silver.</b> Two of those nights walked away ahead.</li><li><b>Gold.</b> Five nights, and the strategy quiz passed.</li><li><b>Master.</b> That strategy’s special challenge, named under the steps. Hand challenges are 12 on-plan hands.</li></ul>';
+  var MEDAL_COPY='<h3>Strategy trophy</h3><p>Answer all three questions about a strategy to earn its trophy. No wins or nights played are required.</p>';
   var GAME_COPY='<h3>How a hand works</h3><ul><li>Tens and face cards count 0. Aces count 1. Every other card counts its number. Only the last digit is kept, so 15 is 5.</li><li>A natural is a two-card 8 or 9. A natural ends the hand. Nobody takes a third card.</li><li>If nobody has a natural, Player draws on 0 through 5 and stands on 6 or 7.</li><li>Banker then draws by the standard third-card table, using Player’s third card when there is one.</li></ul><h3>What the boxes pay</h3><ul><li><b>Player</b> pays 1 to 1. It pushes on a tie.</li><li><b>Banker</b> pays 1 to 1, and pushes when Banker wins with a three-card 7.</li><li><b>Tie</b> pays 8 to 1. Player and Banker both push.</li><li><b>Dragon 7</b> pays 40 to 1 when Banker wins with a three-card 7.</li><li><b>Panda 8</b> pays 25 to 1 when Player wins with a three-card 8. The Player bet still pays 1 to 1 on that hand.</li></ul><p>Play money only. No cash-out. 21+. <a href="tel:18004262537">1-800-GAMBLER</a></p>';
   function esc(s){ return String(s==null?'':s).replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
   function rulesFor(id){ return RULES[id] || RULES.free; }
@@ -1135,11 +1253,9 @@ header{gap:2px; min-height:0}
     const pack=rulesFor(systemId);
     const def=window.WabEngine && WabEngine.systemDef(systemId);
     const name=def ? def.name : 'Free play';
-    const challenge=def && def.challenge ? '<p><b>Master challenge.</b> '+esc(def.challenge)+'</p>' : '';
     openSheet('<h2>'+esc(name)+' <button class="pill" data-act="close">Done</button></h2>'
       +'<ul>'+pack.steps.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('')+'</ul>'
       +'<p><b>When to leave.</b> You start with $500. Once you are up $100, leave if you fall $50 below your best. Stop at −$300.</p>'
-      +challenge
       +MEDAL_COPY
       +GAME_COPY);
   }
@@ -1163,56 +1279,69 @@ header{gap:2px; min-height:0}
     renderBlurb();
     renderPlan();
   }
-  function badgeSound(tier){
-    if(tier==='master'){ SFX.cheer(); setTimeout(function(){ SFX.perfect(); }, 180); }
-    else if(tier==='gold') SFX.boom();
-    else if(tier==='silver') SFX.perfect();
-    else SFX.cheer();
+  let masteryRun=null;
+  function masterySheet(body){
+    openSheet('<div class="mastery-room">'+body+'</div>');
+    const heading=$('sheetIn').querySelector('.mastery-head');
+    if(heading) heading.focus();
   }
-  function showBadge(list){
-    if(!list || !list.length) return;
-    const b=list[0];
-    const def=window.WabEngine && WabEngine.systemDef(b.systemId);
-    const name=def ? def.name : b.systemId;
-    const label={bronze:'Bronze', silver:'Silver', gold:'Gold', master:'Master'}[b.tier] || b.tier;
-    const mark=MARKS[b.systemId]||'•';
-    const box=$('badgefx');
-    box.hidden=false;
-    box.innerHTML='<div class="badgecard"><div class="sealbig">'+medalSVG(b.tier,true,mark,1)+'</div><h2>'+esc(label)+'</h2><p>'+esc(name)+'</p>'+shareNameField()+shareControls(b.systemId, b.tier)+'<button class="pill primary" type="button" id="badgeOk">Collected</button></div>';
-    badgeSound(b.tier);
-    burst(innerWidth/2, innerHeight*0.38, 110, 'coin');
-    setTimeout(function(){ burst(innerWidth*0.28, innerHeight*0.32, 50, 'coin'); burst(innerWidth*0.72, innerHeight*0.32, 50, 'coin'); }, 160);
-    setTimeout(function(){ burst(innerWidth/2, innerHeight*0.22, 70, 'coin'); }, 420);
-    $('badgeOk').onclick=function(){ box.hidden=true; box.innerHTML=''; if(list.length>1) showBadge(list.slice(1)); };
+  function masteryHeader(title,tool){
+    return '<span class="mastery-eyebrow">Walk Away · Strategy collection</span><h2 class="mastery-head" tabindex="-1">'+esc(title)+tool+'</h2>';
   }
   function openTrophy(){
-    const rows='<div class="trophygrid">'+TABS.filter(function(t){ return t.id!=='free'; }).map(function(t){
-      const st=medalState(t.id);
-      const mark=MARKS[t.id]||'•';
-      const seals=st.order.map(function(tier){
-        const on=!!st.owned[tier];
-        return '<span class="medal '+tier+(on?' on':'')+'">'+medalSVG(tier,on,mark,on?1:(st.next===tier?st.frac:0))+'</span>';
-      }).join('');
-      const bars=[
-        ['Bronze', (st.m.sessions||0)/3],
-        ['Silver', (st.m.walks||0)/2],
-        ['Gold', (st.m.sessions||0)/5],
-        ['Master', st.m.challenge?1:0]
-      ].map(function(row){
-        const w=Math.max(0, Math.min(100, Math.round(row[1]*100)));
-        return '<div class="tbar" title="'+row[0]+'"><i style="width:'+w+'%"></i></div>';
-      }).join('');
-      const shares=st.order.filter(function(tier){ return st.owned[tier]; }).map(function(tier){
-        const name={bronze:'Bronze', silver:'Silver', gold:'Gold', master:'Master'}[tier];
-        return '<div class="tshares"><span>'+name+'</span>'+shareControls(t.id, tier)+'</div>';
-      }).join('');
-      return '<div class="tcard"><b>'+t.label+'</b><span class="tmedals">'+seals+'</span><div class="tbars">'+bars+'</div><small>'+esc(st.goal||'Set complete')+'</small>'+shares+'</div>';
-    }).join('')+'</div>';
-    const st=S && S.stats;
-    const night=st ? '<p class="note">Tonight '+money(S.night)+' · '+st.hands+' hands</p>' : '';
-    const named=rows.indexOf('data-share')>=0 ? shareNameField() : '';
-    openSheet('<h2>Trophy case <button class="pill" data-act="close">Done</button></h2>'+night+named+rows);
+    masteryRun=null;
+    const tabs=TABS.filter(t=>Object.hasOwn(MASTER_SEALS,t.id)), count=tabs.filter(t=>masteryEarned(t.id)).length;
+    const items=tabs.map(function(t){
+      const earned=masteryEarned(t.id), allowed=strategyAllowed(t.id);
+      return '<li class="mastery-tile'+(earned?' is-earned':'')+'">'+masterySeal(t.id,earned)+'<div><h3>'+esc(t.label)+'</h3><span class="mastery-status">'+(earned?'✓ Trophy earned':allowed?'Not earned yet':'Full table strategy')+'</span>'
+        +(!earned && allowed?'<button type="button" class="mastery-action" data-check="'+t.id+'" aria-label="Take the '+esc(t.label)+' check">Take check <span aria-hidden="true">›</span></button>':'')+'</div></li>';
+    }).join('');
+    masterySheet(masteryHeader('Strategy trophies','<button class="pill" type="button" data-act="close">Done</button>')+'<p class="mastery-deck">Earn one trophy per strategy by answering all three questions. No wins or nights played are required.</p><p class="mastery-count">'+count+' of '+tabs.length+' earned</p><ul class="mastery-gallery">'+items+'</ul>');
   }
+  function startMastery(id){
+    if(!Object.hasOwn(MASTER_SEALS,id) || !strategyAllowed(id)) return;
+    if(masteryEarned(id)) {openTrophy();return;}
+    const def=window.WabEngine && WabEngine.systemDef(id);
+    if(!def || !window.WabProgress || !prog || !def.quiz || def.quiz.length!==3){masteryUnavailable();return;}
+    const list=def.quiz.map(q=>({q:q, key:WabEngine.quizCorrect(id,q).index}));
+    if(list.some(row=>!Number.isInteger(row.key) || !row.q.choices[row.key])){masteryUnavailable();return;}
+    masteryRun={id:id,label:(TABS.find(t=>t.id===id)).label, list:list, pos:0, hits:0, misses:[]};
+    showMasteryQuestion();
+  }
+  function masteryUnavailable(){
+    masterySheet(masteryHeader('Check unavailable','')+'<p>The questions didn’t load. Refresh the page and try again.</p><button type="button" class="pill" data-case>Back to trophies</button>');
+  }
+  function showMasteryQuestion(){
+    const run=masteryRun; if(!run) return;
+    const row=run.list[run.pos], order=row.q.choices.map((_,i)=>i);
+    for(let j=order.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[order[j],order[k]]=[order[k],order[j]];}
+    const answers=order.map(i=>'<label class="mastery-choice"><input type="radio" required name="answer" value="'+i+'"><span>'+esc(row.q.choices[i].t)+'</span></label>').join('');
+    masterySheet(masteryHeader(run.label,'<button type="button" class="pill" data-case>Exit check</button>')+'<p class="mastery-count">Question '+(run.pos+1)+' of 3</p><form id="masteryForm"><fieldset><legend>'+esc(row.q.prompt)+'</legend>'+answers+'</fieldset><button type="submit" class="pill primary">'+(run.pos===2?'See result':'Next question')+'</button></form>');
+    const form=$('masteryForm');
+    form.onsubmit=function(e){
+      e.preventDefault(); const input=form.querySelector('input:checked');
+      if(!input || masteryRun!==run || run.list[run.pos]!==row || !strategyAllowed(run.id)) return;
+      if(Number(input.value)===row.key) run.hits++;
+      else run.misses.push(row);
+      if(++run.pos<run.list.length) showMasteryQuestion(); else finishMastery();
+    };
+  }
+  function finishMastery(){
+    const run=masteryRun; if(!run || run.pos!==3 || !strategyAllowed(run.id)) return;
+    masteryRun=null;
+    if(run.hits===3){
+      if(!masteryEarned(run.id)){ WabProgress.passQuiz(prog,run.id); WabProgress.save(prog); }
+      renderMedals();
+      masterySheet('<div class="mastery-award">'+masterySeal(run.id,true)+masteryHeader(run.label+' trophy','')+'<p>All three answers correct. You know how this strategy works.</p><button type="button" class="pill primary" data-case>View trophy case</button></div>');
+    }else{
+      const feedback=run.misses.map(row=>'<li>'+esc(row.q.prompt)+'<br><strong>'+esc(row.q.choices[row.key].t)+'</strong></li>').join('');
+      masterySheet(masteryHeader(run.label+' check','')+'<p>You got '+run.hits+' of 3. Review the missed answers, then try again when you’re ready.</p><ul class="mastery-review">'+feedback+'</ul><div class="btnrow"><button type="button" class="pill primary" data-check="'+run.id+'">Try again</button><button type="button" class="pill" data-case>Back to trophies</button></div>');
+    }
+  }
+  $('sheetIn').addEventListener('click',function(e){
+    const b=e.target.closest('[data-check],[data-case]'); if(!b) return;
+    if(b.hasAttribute('data-case')) openTrophy(); else startMastery(b.dataset.check);
+  });
   function moneyAmt(n){ return '$'+Math.abs(Math.round(n)); }
   function describeBet(B){
     const bits=[];
@@ -1347,18 +1476,12 @@ header{gap:2px; min-height:0}
     if(!window.WabProgress || !prog || systemId==='free' || !S || !S.stats.hands) return;
     const def=window.WabEngine && WabEngine.systemDef(systemId);
     const challenge=!!(def && stratFlags && WabEngine.challengeMet(systemId, stratFlags, 'play'));
-    const rec=WabProgress.recordSession(prog, {
+    WabProgress.recordSession(prog, {
       systemId: systemId, casinoId:'vegas', clean: planMisses===0 && !S.dismissed,
       offPlan: planMisses + (S.dismissed ? 2 : 0),
       hands: S.stats.hands, ending: ending, profit: S.night, challenge: challenge
     });
-    const more=challenge ? (WabProgress.markChallenge(prog, systemId)||[]) : [];
-    const earned=(rec.earned||[]).concat(more);
-    if(earned.length) showBadge(earned);
-    else {
-      const st=medalState(systemId);
-      if(st.next) mile( (TABS.filter(function(t){return t.id===systemId;})[0]||{}).label+' · '+st.goal );
-    }
+    if(challenge) WabProgress.markChallenge(prog,systemId);
     renderMedals();
     WabProgress.save(prog);
     stratClean=true;
@@ -1372,7 +1495,7 @@ header{gap:2px; min-height:0}
     const burn=cards[0], n=burn.v===0?10:burn.v; return {cards,pos:1+n,cut:cards.length-CUT_FROM_END,rc:0,burn,burnN:n}; }
   function newNight(){
     S={mainSheet:null,rounds:0,justDone:false,alert:null,broke:false,shoe:freshShoe(),hand:1,bet:10,cyc:0,night:0,peak:0,trailing:false,stopped:false,walked:false,streak:0,bestStreak:0,bestHand:0,stats:{n:0,nc:0,count:0,oscar:0,dragon:0,hands:0,dragonHits:0},phase:'bet',last:null,oscarWhy:null,bets:{banker:0,player:0,tie:0,dragon:0,panda:0}};
-    userCount=0; clearCards(); msg(dailyMode?'Daily shoe. 40 hands, $500. These hands are not part of the demo.':'Tap a chip, then a box. Then Deal.'); render();
+    skipSettle=null; userCount=0; clearCards(); msg(dailyMode?'Daily shoe. 40 hands, $500. These hands are not part of the demo.':'Tap a chip, then a box. Then Deal.'); render();
     if(dailyMode && window.WabStick && window.WabEngine){
       const day=WabStick.chicagoDate();
       S.shoe=WabEngine.freshShoe(8, WabStick.rngFor(day));
@@ -1455,7 +1578,7 @@ header{gap:2px; min-height:0}
     host.appendChild(d);
     setTimeout(function(){ d.remove(); }, 900);
   }
-  function cardEl(c,order,third){ const d=document.createElement('div'); d.className='c'+(c.s==='♥'||c.s==='♦'?' red':'')+(third?' third':''); d.style.animationDelay=(order*.18)+'s';
+  function cardEl(c,third){ const d=document.createElement('div'); d.className='c'+(c.s==='♥'||c.s==='♦'?' red':'')+(third?' third':'');
     d.setAttribute('aria-label',c.r+' of '+{'♠':'spades','♥':'hearts','♦':'diamonds','♣':'clubs'}[c.s]);
     d.innerHTML='<span class="r">'+c.r+'<i>'+c.s+'</i></span><span class="s">'+c.s+'</span>'; return d; }
 
@@ -1485,9 +1608,6 @@ header{gap:2px; min-height:0}
     if(S.walked) return 'You followed the walk-away rule: you were up $100, then you hit the trailing stop.';
     if(S.night>=100) return 'You followed the walk-away rule: you hit the +$100 target.';
     var early='You left before the +$100 target, the trailing stop, or the −$300 stop.';
-    if(S.dismissed) return early+' Keeping on after the walk prompt keeps this night off the medals.';
-    if(planMisses>1) return early+' More than one hand left the plan, so this night stays off the medals.';
-    if((S.stats.hands||0)<3) return early+' A counted night is at least 3 hands.';
     return early;
   }
   function cheerLine(){
@@ -1518,7 +1638,7 @@ header{gap:2px; min-height:0}
   function hidePanel(){ $('panel').hidden=true; $('panel').innerHTML=''; $('msg').hidden=false; $('betting').hidden=false; }
   function closeSheet(){ $('sheet').hidden=true; if(S.mainSheet&&S.phase!=='bet'){ openSheet(S.mainSheet); const o=$('sCount'); if(o) o.textContent=sign(userCount)||'0'; } }
   document.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a) return; const act=a.dataset.act;
-    if(act==='walknight'){ $('alertfx').hidden=true; closeSheet(); hidePanel(); finishStrategy(nightEnding()); if(dailyMode){ endDaily(); return; } newNight(); return; } if(act==='dismiss'){ $('alertfx').hidden=true; if(S) S.dismissed=true; stratClean=false; return; } if(act==='close') closeSheet(); if(act==='next') nextHand(); if(act==='minus') setCount(-1); if(act==='plus') setCount(1); if(act==='check') checkCount(); if(act==='night'){ closeSheet(); hidePanel(); finishStrategy(S&&S.night>0?'goal':'stop'); newNight(); } if(act==='shoe'){ closeSheet(); S.shoe=freshShoe(); S.last=null; userCount=0; clearCards(); msg('New shoe.'); render(); }
+    if(act==='walknight'){ $('alertfx').hidden=true; closeSheet(); hidePanel(); finishStrategy(nightEnding()); if(dailyMode){ endDaily(); return; } newNight(); return; } if(act==='dismiss'){ $('alertfx').hidden=true; if(S) S.dismissed=true; stratClean=false; return; } if(act==='close') closeSheet(); if(act==='next') nextHand(); if(act==='minus') setCount(-1); if(act==='plus') setCount(1); if(act==='check') checkCount(); if(act==='night'){ closeSheet(); hidePanel(); finishStrategy(S&&S.night>0?'goal':'stop'); newNight(); } if(act==='shoe'){ if(S.phase!=='bet'){ msg('Finish this hand before shuffling.'); return; } closeSheet(); S.shoe=freshShoe(); S.last=null; userCount=0; clearCards(); msg('New shoe.'); render(); }
     if(act==='dragon'){ closeSheet(); if($('playMenu')) $('playMenu').hidden=true; dragonParty(0); }
     if(act==='panda'){ closeSheet(); if($('playMenu')) $('playMenu').hidden=true; pandaParty(0); }
     if(act==='shoe' && $('playMenu')) $('playMenu').hidden=true; });
@@ -1529,16 +1649,8 @@ header{gap:2px; min-height:0}
     $('pickerBtn').setAttribute('aria-expanded', open?'true':'false');
   };
   $('medals').onclick=function(e){
-    const btn=e.target.closest('.medal');
-    if(!btn) return;
-    e.stopPropagation();
-    showMedalPop(btn.dataset.tier);
+    if(e.target.closest('.mastery-strip')) startMastery(systemId);
   };
-  document.addEventListener('click', function(e){
-    if(e.target.closest('#medals') || e.target.closest('#medalPop')) return;
-    const pop=$('medalPop');
-    if(pop) pop.hidden=true;
-  });
   function cleanShareName(raw){
     const s=String(raw||'').trim().replace(/\s+/g,' ').slice(0,24);
     if(!s || /@/.test(s) || /\d/.test(s)) return '';
@@ -1659,12 +1771,11 @@ header{gap:2px; min-height:0}
     const order=[]; h.P.forEach((c,i)=>order.push(['p',c,i])); h.B.forEach((c,i)=>order.push(['b',c,i])); order.sort((x,y)=>(x[2]-y[2])||(x[0]==='p'?-1:1));
     S.cur.order=order;
     const quick=fastPlay();
-    order.forEach(function(entry,k){
-      $(entry[0]==='p'?'pCards':'bCards').appendChild(cardEl(entry[1],k,entry[2]===2));
-      SFX.card(k*.18);
-    });
-    const after=order.length*.18;
-    setTimeout(function(){
+    const hand=S.cur;
+    presentDeal(order,dealSteps[prefs.dealSpeed],prefs.thirdCardPause,()=>S.cur===hand && S.phase==='dealing',function(entry){
+      $(entry[0]==='p'?'pCards':'bCards').appendChild(cardEl(entry[1],entry[2]===2));
+      SFX.card();
+    },function(){
       $('pTot').textContent=h.pt; $('bTot').textContent=h.bt;
       if(h.res==='P') $('pZone').classList.add('win'); if(h.res==='B') $('bZone').classList.add('win');
       msg(h.dragon?'DRAGON 7! Banker wins with a three-card 7':h.panda?'PANDA 8! Player wins with a three-card 8':h.res==='T'?'Tie '+h.pt+' – '+h.bt:(h.res==='B'?'Banker':'Player')+' wins '+Math.max(h.pt,h.bt)+' to '+Math.min(h.pt,h.bt));
@@ -1673,7 +1784,7 @@ header{gap:2px; min-height:0}
       const beat=snappy?280:720;
       const countMs=snappy?220:520;
       const payHand=function(){
-        if(S.phase==='bet' || S.phase==='settle') return;
+        if(S.cur!==hand || S.phase!=='reveal') return;
         skipSettle=null;
         S.phase='settle';
         ['banker','player','tie','dragon','panda'].forEach(function(k){
@@ -1720,7 +1831,7 @@ header{gap:2px; min-height:0}
         const t0=performance.now();
         let hurried=false;
         function frame(now){
-          if(hurried) return;
+          if(hurried || S.cur!==hand) return;
           const p=countMs?Math.min(1,(now-t0)/countMs):1;
           bankShown=fromNight+(toNight-fromNight)*p;
           bankEl.textContent=money(START+bankShown);
@@ -1728,7 +1839,7 @@ header{gap:2px; min-height:0}
           else done();
         }
         function done(){
-          if(S.phase==='bet') return;
+          if(S.cur!==hand || S.phase!=='settle') return;
           hurried=true;
           skipSettle=null;
           bankShown=toNight;
@@ -1781,7 +1892,7 @@ header{gap:2px; min-height:0}
         }
       };
       afterReveal();
-    }, after*1000+120);
+    });
   };
     function checkCount(){}
   function nextHand(){ hidePanel(); S.phase='bet'; render(); }
@@ -1862,11 +1973,8 @@ header{gap:2px; min-height:0}
   const params=new URLSearchParams(location.search);
   const shot=params.get('shot');
   if(shot==='flat') setSystem('flat-banker');
-  if(shot==='badge') showBadge([{systemId:'flat-banker', tier:'bronze'}]);
-  else {
-    const grant=window.WabProgress && WabProgress.takeGrant ? WabProgress.takeGrant() : [];
-    if(grant.length) showBadge(grant);
-  }
+  if(window.WabProgress && WabProgress.takeGrant) WabProgress.takeGrant();
+  if(shot==='badge') openTrophy();
   if(shot==='trophy') openTrophy();
   if(shot==='menu'){ $('pickerList').hidden=false; $('pickerBtn').setAttribute('aria-expanded','true'); }
   if(shot==='dragon') showBeast('dragon', 400);
