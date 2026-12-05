@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Walk-away card — Walk Away Baccarat</title>
-  <meta name="description" content="A personal walk-away card: the bet ladder, the win goal, the stop-loss, and the trailing stop.">
+  <title>Baccarat Walk-Away Card: Printable Strategy &amp; Limits</title>
+  <meta name="description" content="Create a printable baccarat wallet card with your strategy, bet ladder, win goal, stop-loss, and trailing stop. Use the example limits or carry over your saved trip plan.">
   <link rel="canonical" href="https://walkawaybaccarat.com/card/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Walk Away Baccarat">
-  <meta property="og:title" content="Walk-away card">
-  <meta property="og:description" content="A personal walk-away card: the bet ladder, the win goal, the stop-loss, and the trailing stop.">
+  <meta property="og:title" content="Baccarat Walk-Away Card: Printable Strategy &amp; Limits">
+  <meta property="og:description" content="Create a printable baccarat wallet card with your strategy, bet ladder, win goal, stop-loss, and trailing stop. Use the example limits or carry over your saved trip plan.">
   <meta property="og:url" content="https://walkawaybaccarat.com/card/">
   <meta property="og:image" content="https://walkawaybaccarat.com/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Walk-away card">
-  <meta name="twitter:description" content="A personal walk-away card: the bet ladder, the win goal, the stop-loss, and the trailing stop.">
+  <meta name="twitter:title" content="Baccarat Walk-Away Card: Printable Strategy &amp; Limits">
+  <meta name="twitter:description" content="Create a printable baccarat wallet card with your strategy, bet ladder, win goal, stop-loss, and trailing stop. Use the example limits or carry over your saved trip plan.">
   <meta name="twitter:image" content="https://walkawaybaccarat.com/assets/og.png">
   <meta name="theme-color" content="#143322">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -23,7 +23,7 @@
     body.page-card{background:#143322; color:#f4f1e4}
     .card-wrap{max-width:720px; margin:0 auto; padding:24px 16px 72px}
     .card-wrap h1{font-family:Fraunces, Georgia, serif; font-weight:600; margin:0 0 8px}
-    form.pick{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0}
+    form.pick{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:16px 0}
     label{display:grid; gap:4px; font-size:.9rem; color:#efe2b8}
     input,select{background:#10261c; color:#f4f1e4; border:1.5px solid #cbb98a; border-radius:10px; padding:10px; font:600 16px "Source Sans 3", system-ui, sans-serif}
     .actions{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0}
@@ -41,6 +41,8 @@
     .wcard li{margin:4px 0}
     #saved{display:block; max-width:100%; margin-top:12px; border-radius:12px}
     a{color:#efe2b8}
+    .pick label,.pick input,.pick select{min-width:0; max-width:100%}
+    @media screen and (max-width:420px) { form.pick{grid-template-columns:minmax(0,1fr)} }
     @media print {
       body *{visibility:hidden}
       .wcard, .wcard *{visibility:visible}
@@ -59,7 +61,8 @@
   </header>
   <main class="card-wrap">
     <p class="kicker no-print">Carry the exit</p>
-    <h1 class="no-print">Walk-away card</h1>
+    <h1 class="no-print">Baccarat walk-away card</h1>
+    <p class="no-print">Make a pocket reminder of your baccarat strategy and walking-away limits. Choose a strategy and print the card with example limits, or set your own limits in the <a href="/trip/">baccarat trip planner</a> first. For a full-session worksheet, use the <a href="/plan/">baccarat walk-away plan</a>.</p>
     <form class="pick no-print" id="cardForm">
       <label>Bankroll<input name="bankroll" type="number" min="50" step="1" value="1000"></label>
       <label>Unit<input name="unit" type="number" min="1" step="1" value="25"></label>
