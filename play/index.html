@@ -1064,8 +1064,8 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   "Repeat Banker $10": "Repetir $10 a Banca",
   "Raise to $20": "Subir a $20",
   "New cycle, Banker $10": "Ciclo nuevo, $10 a Banca",
-  "YOU WALKED AWAY": "TE RETIRASTE A TIEMPO",
-  "PLAYER WINS!": "¡GANA EL JUGADOR!",
+  "YOU WALKED AWAY": "ES HORA DE RETIRARSE",
+  "PLAYER WINS!": "FIN DE LA SESIÓN",
   "DRAGON 7!": "¡DRAGÓN 7!",
   "PANDA 8!": "¡PANDA 8!",
   " NIGHTS AT THE GOAL": " SESIONES CON META ALCANZADA",
@@ -1363,8 +1363,50 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   function buzz(pattern){ if(reduced || !soundOn || !navigator.vibrate) return; try{ navigator.vibrate(pattern); }catch(e){} }
   function shakeLite(){ if(reduced) return; const a=$('app'); a.classList.remove('shake-lite'); void a.offsetWidth; a.classList.add('shake-lite'); }
   const voiceBank={};
+  const voiceFiles=['dragon7.mp3','panda8.mp3','walkaway.mp3'];
+  const spanishSpeech=Object.create(null);
+  let spanishVoice=null, spanishCue=null;
+  function loadSpanishVoice(file){
+    if(!spanishSpeech[file]){
+      spanishSpeech[file]=fetch('/assets/audio/es-'+file).then(function(res){
+        if(!res.ok) throw new Error('Missing Spanish speech');
+        return res.arrayBuffer();
+      }).catch(function(){ delete spanishSpeech[file]; return null; });
+    }
+    return spanishSpeech[file];
+  }
+  function playSpanishVoice(file, wait){
+    const a=audio();
+    if(!a) return; // The visible announcement still works with no AudioContext.
+    const overlay=document.querySelector('.beast');
+    const cue={};
+    spanishCue=cue;
+    const when=a.currentTime+wait/1000;
+    loadSpanishVoice(file).then(function(bytes){
+      if(!bytes || spanishCue!==cue) return null;
+      // Decode a copy so another occurrence can reuse the downloaded clip.
+      return a.decodeAudioData(bytes.slice(0));
+    }).then(function(buffer){
+      if(!buffer || !soundOn || spanishCue!==cue || a.state!=='running' ||
+          !overlay || !overlay.isConnected) return;
+      const source=a.createBufferSource();
+      source.buffer=buffer;
+      source.connect(master);
+      spanishVoice=source;
+      source.onended=function(){
+        if(spanishVoice===source) spanishVoice=null;
+        source.disconnect();
+      };
+      source.start(Math.max(when,a.currentTime));
+    }).catch(function(){}); // Sound failures must never interrupt a hand.
+  }
   let beastVoice=null, beastVoiceTimer=null;
   function stopBeastVoice(){
+    spanishCue=null;
+    if(spanishVoice){
+      try{ spanishVoice.stop(); }catch(e){}
+      spanishVoice=null;
+    }
     if(beastVoiceTimer){ clearTimeout(beastVoiceTimer); beastVoiceTimer=null; }
     if(!beastVoice) return;
     try{ beastVoice.pause(); }catch(e){}
@@ -1373,8 +1415,9 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   }
   function voiceClip(file, delay){
     stopBeastVoice();
-    if(!soundOn || loc.es) return; // The recorded announcements are English-only; effects still play.
+    if(!soundOn) return;
     const wait=delay==null?(reduced?0:620):delay;
+    if(loc.es){ playSpanishVoice(file, wait); return; }
     try{
       const clip=voiceBank[file] || new Audio('/assets/audio/'+file);
       voiceBank[file]=clip;
@@ -1386,13 +1429,13 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
       if(!wait) return;
       beastVoiceTimer=setTimeout(function(){
         beastVoiceTimer=null;
-        if(beastVoice!==clip || !document.querySelector('.beast')) return;
+        if(!soundOn || beastVoice!==clip || !document.querySelector('.beast')) return;
         try{ clip.currentTime=0; clip.volume=1; }catch(e){}
       }, wait);
     }catch(e){}
   }
   function setSound(){ $('soundBtn').setAttribute('aria-label',soundOn?tr('Sound on'):tr('Sound off')); $('w1').toggleAttribute('hidden',!soundOn); $('w2').toggleAttribute('hidden',!soundOn); $('mute').toggleAttribute('hidden',soundOn); }
-  $('soundBtn').onclick=()=>{ soundOn=!soundOn; try{localStorage.setItem('dct-sound',soundOn?'on':'off');}catch(e){} setSound(); if(soundOn) SFX.chip(); };
+  $('soundBtn').onclick=()=>{ soundOn=!soundOn; try{localStorage.setItem('dct-sound',soundOn?'on':'off');}catch(e){} setSound(); if(soundOn) SFX.chip(); else stopBeastVoice(); };
   setSound();
 
   /* ---------- particles ---------- */
@@ -2449,7 +2492,8 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   paintTripChip();
   requestAnimationFrame(function(){
     ['/assets/img/fx/dragon7.webp','/assets/img/fx/panda8.webp'].forEach(function(src){ const img=new Image(); img.src=src; });
-    if(!loc.es) ['dragon7.mp3','panda8.mp3','walkaway.mp3'].forEach(function(file){
+    if(loc.es && soundOn) voiceFiles.forEach(loadSpanishVoice);
+    if(!loc.es) voiceFiles.forEach(function(file){
       const clip=new Audio('/assets/audio/'+file);
       clip.preload='auto';
       voiceBank[file]=clip;
