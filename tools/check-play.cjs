@@ -378,15 +378,36 @@ ids.forEach((id) => {
 });
 
 const tryHtml = fs.readFileSync(path.join(__dirname, "..", "try", "index.html"), "utf8");
-assert(tryHtml.includes("Play the full game"), "try page points at the game");
-assert(tryHtml.includes('href="/play/"'), "try page links to /play/");
+const tryEs = fs.readFileSync(path.join(__dirname, "..", "es", "try", "index.html"), "utf8");
+const homeEs = fs.readFileSync(path.join(__dirname, "..", "es", "index.html"), "utf8");
+function lead(page, className) {
+  return page.split('class="' + className + '"')[1]?.split('<nav class="chapter-nav"')[0]?.split('<div class="stage"')[0] || "";
+}
+for (const [page, game, className] of [
+  [tryHtml, "/play/", "wrap try-lead"],
+  [tryEs, "/play/?lang=es", "wrap try-lead"]
+]) {
+  const first = lead(page, className);
+  assert(first.includes('href="#bankroll"') && first.includes('href="#card"'), "calculator and card are easy to find");
+  assert(first.includes('href="' + game + '" data-traffic-action="play_launch"'), "calculator links to free play in the reader’s language");
+  assert(page.includes('id="download-pdf" data-traffic-action="card_download"'), "calculator retains its PDF download");
+}
 const home = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const trophyPage = fs.readFileSync(path.join(__dirname, "..", "t", "flat-banker-bronze", "index.html"), "utf8");
 assert(trophyPage.includes('property="og:image"') && trophyPage.includes("flat-banker-bronze.jpg"), "trophy page has its own preview image");
 assert(trophyPage.includes('href="/play/"'), "trophy page invites the free table");
 assert(!/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/.test(trophyPage), "trophy page carries no email");
 assert(fs.existsSync(path.join(__dirname, "..", "assets", "og", "trophies", "oscar-master.jpg")), "each trophy has a preview image");
-assert(home.includes(">Play the free demo<"), "homepage hero offers the demo");
+for (const [page, game, calc] of [
+  [home, "/play/", "/try/"],
+  [homeEs, "/play/?lang=es", "/es/try/"]
+]) {
+  const hero = lead(page, "cine-copy");
+  assert(hero.includes('href="' + game + '" data-traffic-action="play_launch"'), "homepage hero leads to the free game");
+  assert(hero.includes('href="' + calc + '" data-traffic-action="calculator_launch"'), "homepage hero offers the localized calculator");
+  assert(hero.includes('href="' + calc + '#card"'), "homepage hero offers the localized wallet card");
+  assert(!hero.includes("paywall=") && !hero.includes("amazon.com"), "no purchase paths in the homepage hero");
+}
 assert(home.includes("Unlock the full game"), "homepage offers the full game");
 const configHands = fs.readFileSync(path.join(__dirname, "..", "js", "config.js"), "utf8");
 assert(/freeHands:\s*1000/.test(configHands), "FREE_HANDS lives in config");
