@@ -749,6 +749,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
       <label><input type="checkbox" id="thirdCardPause"> Third-card anticipation</label>
       <small>Pause briefly before the first third card, if one is drawn. Changes apply to the next hand.</small>
     </fieldset>
+    <nav aria-label="Game language"><a id="languageSwitch" href="/play/?lang=es" lang="es">Español</a></nav>
     <nav aria-label="Site">
       <a href="/">Home</a>
       <a class="js-signin" href="/account/#signin">Sign in</a>
@@ -862,8 +863,446 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
 <script src="/js/play/progress.js?v=nav50"></script>
 <script src="/js/auth.js?v=nav50"></script>
 <script src="/js/stick.js?v=nav50"></script>
+<script id="wab-game-language">
+/* Spanish presentation only: route language, labels, explanatory copy and quiz text.
+   Strategy IDs, wagers, stored progress and scoring always use the same engine. */
+(function(){
+  const catalog={
+  "Home": "Inicio",
+  "Sign in": "Iniciar sesión",
+  "Settings": "Ajustes",
+  "Sound on": "Sonido activado",
+  "Sound off": "Sonido desactivado",
+  "Session stats": "Estadísticas de la sesión",
+  "Rules": "Reglas",
+  "New night": "Nueva sesión",
+  "Dealing preferences": "Preferencias de reparto",
+  "Deal speed": "Velocidad de reparto",
+  "Normal": "Normal",
+  "Slow": "Lenta",
+  "Extra slow": "Muy lenta",
+  "Third-card anticipation": "Pausa para la tercera carta",
+  "Pause briefly before the first third card, if one is drawn. Changes apply to the next hand.": "Haz una breve pausa antes de repartir la primera tercera carta, si corresponde. Los cambios se aplican a la próxima mano.",
+  "Site": "Sitio web",
+  "Calculator": "Calculadora",
+  "Lab": "Laboratorio",
+  "Book": "Libro",
+  "Trip mode": "Modo viaje",
+  "Daily shoe": "Zapato del día",
+  "Walk-away card": "Tarjeta de salida",
+  "Results": "Resultados",
+  "Method": "Método",
+  "Shuffle a new shoe": "Barajar un zapato nuevo",
+  "Dragon sound": "Sonido del Dragón",
+  "Panda sound": "Sonido del Panda",
+  "My nights": "Mis sesiones",
+  "Strategy: Free play": "Estrategia: Juego libre",
+  "Strategy: ": "Estrategia: ",
+  "Trophies": "Trofeos",
+  "Strategy trophy": "Trofeo de estrategia",
+  "more": "más",
+  "less": "menos",
+  "Player hand": "Mano del Jugador",
+  "Banker hand": "Mano de la Banca",
+  "Panda 8 side bet, pays 25 to 1": "Apuesta lateral Panda 8: paga 25 a 1",
+  "Dragon 7 side bet, pays 40 to 1": "Apuesta lateral Dragón 7: paga 40 a 1",
+  "PLAYER": "JUGADOR",
+  "BANKER": "BANCA",
+  "TIE": "EMPATE",
+  "DRAGON 7": "DRAGÓN 7",
+  "Status": "Estado",
+  "Decks": "Mazos",
+  "Hands": "Manos",
+  "Bankroll": "Saldo",
+  "Tonight +$0 · All-time +$0": "Sesión +$0 · Total +$0",
+  "Walk away": "Retirarse",
+  "First-hand guide": "Guía de la primera mano",
+  "Hide first-hand guide": "Ocultar la guía de la primera mano",
+  "Hide": "Ocultar",
+  "Choose a chip, choose a bet, then press Deal.": "Elige una ficha, elige una apuesta y pulsa Repartir.",
+  "Bets": "Apuestas",
+  "pays 1:1": "paga 1:1",
+  "pays 8:1": "paga 8:1",
+  "pays 1:1 · 3-card 7 push": "paga 1:1 · 7 de 3 cartas: devolución",
+  "5 dollar chip": "Ficha de $5",
+  "10 dollar chip": "Ficha de $10",
+  "25 dollar chip": "Ficha de $25",
+  "100 dollar chip": "Ficha de $100",
+  "Clear": "Borrar",
+  "Deal": "Repartir",
+  "Play money. No cash-out.": "Fichas virtuales. No se puede retirar dinero.",
+  "About this baccarat simulator": "Sobre este simulador de bacará",
+  "Practice EZ Baccarat at your own pace. This is a browser demo for adults 21 and over. It uses virtual chips only: no deposits, wagers of real money, or cash-outs.": "Practica EZ Baccarat a tu ritmo. Esta demo en el navegador es para mayores de 21 años. Solo usa fichas virtuales: no hay depósitos, apuestas de dinero real ni retiros.",
+  "Learn how hands are dealt": "Aprende cómo se reparten las manos",
+  "The table draws third cards automatically. In Settings, slow down the deal or pause briefly before the first third card. See the": "La mesa reparte las terceras cartas automáticamente. En Ajustes puedes reducir la velocidad o hacer una breve pausa antes de la primera tercera carta. Consulta las",
+  "rules and game help": "reglas y la ayuda del juego",
+  "Compare systems with play money": "Compara sistemas con fichas virtuales",
+  "Try flat betting or a progression to see how session swings differ. A betting system does not remove the house edge. Compare results with the": "Prueba la apuesta fija o una progresión para ver cómo varían los resultados de una sesión. Ningún sistema elimina la ventaja de la casa. Compara los resultados con la",
+  "free baccarat calculator": "calculadora gratuita de bacará",
+  "Menu": "Menú",
+  "Trophy case": "Vitrina de trofeos",
+  "Free play": "Juego libre",
+  "Flat bet": "Apuesta fija",
+  "Martingale": "Martingala",
+  "Oscar's Grind": "Método de Oscar",
+  "Player": "Jugador",
+  "Banker": "Banca",
+  "Tie": "Empate",
+  "No bet": "Sin apuesta",
+  "any bet": "cualquier apuesta",
+  "no bet": "sin apuesta",
+  " on ": " a ",
+  " of ": " de ",
+  " wins ": " gana ",
+  " to ": " a ",
+  "spades": "picas",
+  "hearts": "corazones",
+  "diamonds": "diamantes",
+  "clubs": "tréboles",
+  "Stop-loss": "Límite de pérdida",
+  "Out of chips": "Sin fichas",
+  "Lock it in": "Asegura el resultado",
+  "Done": "Listo",
+  "Close": "Cerrar",
+  "Cancel": "Cancelar",
+  "Copied": "Copiado",
+  "Copy link": "Copiar enlace",
+  "Share": "Compartir",
+  "Text": "Enviar por SMS",
+  "Demo ": "Demo: ",
+  " hands left.": " manos restantes.",
+  "Game": "Juego",
+  "Full": "Completo",
+  "Full ": "Completo ",
+  ", locked\"": ", bloqueada\"",
+  "PAYS ": "PAGA ",
+  "Strategy trophy earned": "Trofeo de estrategia obtenido",
+  "Take the strategy check": "Responder la prueba de estrategia",
+  "Strategy trophies": "Trofeos de estrategia",
+  "Walk Away · Strategy collection": "Walk Away · Colección de estrategias",
+  "✓ Trophy earned": "✓ Trofeo obtenido",
+  "Not earned yet": "Aún no obtenido",
+  "Full table strategy": "Estrategia del juego completo",
+  "Take check": "Responder prueba",
+  "Earn one trophy per strategy by answering all three questions. No wins or nights played are required.": "Gana un trofeo por estrategia al acertar las tres preguntas. No hace falta ganar manos ni jugar un mínimo de sesiones.",
+  "Check unavailable": "Prueba no disponible",
+  "The questions didn’t load. Refresh the page and try again.": "No se cargaron las preguntas. Actualiza la página e inténtalo de nuevo.",
+  "Back to trophies": "Volver a los trofeos",
+  "Exit check": "Salir de la prueba",
+  "See result": "Ver resultado",
+  "Next question": "Siguiente pregunta",
+  "All three answers correct. You know how this strategy works.": "Acertaste las tres preguntas. Ya sabes cómo funciona esta estrategia.",
+  "View trophy case": "Ver la vitrina de trofeos",
+  "Try again": "Intentar de nuevo",
+  "Practice hand · ": "Mano de práctica · ",
+  "Watch the cards. The table draws any third card automatically.": "Mira las cartas. La mesa reparte automáticamente cualquier tercera carta.",
+  "Press Deal to see how the cards are drawn.": "Pulsa Repartir para ver cómo salen las cartas.",
+  "Choose Player, Banker or Tie to place a practice bet.": "Elige Jugador, Banca o Empate para hacer una apuesta de práctica.",
+  "Choose a chip, or use the highlighted chip and choose a bet.": "Elige una ficha o usa la ficha resaltada y elige una apuesta.",
+  "Daily shoe. 40 hands, $500. These hands are not part of the demo.": "Zapato del día: 40 manos y $500 en fichas. Estas manos no cuentan para la demo.",
+  "You fell $50 below your best of ": "Bajaste $50 desde tu máximo de ",
+  ". Time to walk with ": ". Es hora de retirarte con ",
+  "Past your −$300 stop. Tap $ to start a fresh night with $500.": "Superaste el límite de −$300. Pulsa $ para comenzar una sesión nueva con $500.",
+  "Up $100. Leave if you fall to ": "Ya ganaste $100. Retírate si bajas a ",
+  "Tonight ": "Sesión ",
+  " · All-time ": " · Total ",
+  "Best this night: ": "Mejor racha de la sesión: ",
+  "best ": "récord ",
+  "Not enough left in your bankroll for that chip.": "No tienes saldo suficiente para esa ficha.",
+  "Tap a chip, then a box.": "Pulsa una ficha y luego una casilla.",
+  "New shoe.": "Zapato nuevo.",
+  "Finish this hand before shuffling.": "Termina esta mano antes de barajar.",
+  "The bankroll was gone.": "Se agotó tu saldo.",
+  "You followed the walk-away rule: this is the −$300 stop-loss.": "Seguiste la regla de salida: este es el límite de pérdida de −$300.",
+  "You followed the walk-away rule: you were up $100, then you hit the trailing stop.": "Seguiste la regla de salida: subiste $100 y luego alcanzaste el límite móvil.",
+  "You followed the walk-away rule: you hit the +$100 target.": "Seguiste la regla de salida: alcanzaste la meta de +$100.",
+  "You left before the +$100 target, the trailing stop, or the −$300 stop.": "Te retiraste antes de alcanzar la meta de +$100, el límite móvil o el límite de −$300.",
+  "You walked away up ": "Te retiraste con una ganancia de ",
+  ". That's the whole game.": ". De eso se trata.",
+  "You stopped the bleeding at −": "Limitaste la pérdida a −",
+  "You walked away even. The night is closed.": "Te retiraste sin ganar ni perder. La sesión terminó.",
+  "Walked at goal": "Se retiró al alcanzar la meta",
+  "Quit": "Salida voluntaria",
+  " hands · ": " manos · ",
+  " nights · ": " sesiones · ",
+  "% winning · ": "% con ganancia · ",
+  " walked away at the goal · All-time ": " con salida en meta · Total ",
+  "3 hands on the plan": "3 manos según el plan",
+  "Banker +": "Banca +",
+  "Banker −": "Banca −",
+  "Banker push": "Banca: apuesta devuelta",
+  "Player +": "Jugador +",
+  "Player −": "Jugador −",
+  "Player push": "Jugador: apuesta devuelta",
+  "Tie +": "Empate +",
+  "Tie −": "Empate −",
+  "Dragon +": "Dragón +",
+  "Dragon −": "Dragón −",
+  "DRAGON 7! Banker wins with a three-card 7": "¡DRAGÓN 7! La Banca gana con un 7 de tres cartas",
+  "PANDA 8! Player wins with a three-card 8": "¡PANDA 8! El Jugador gana con un 8 de tres cartas",
+  "Tie ": "Empate ",
+  "Trip ": "Viaje ",
+  "Trip today": "Viaje hoy",
+  "Trip": "Viaje",
+  "Copied the daily result.": "Se copió el resultado del día.",
+  "You walked away at the goal. ": "Te retiraste al alcanzar la meta. ",
+  "You played the shoe out. ": "Jugaste hasta agotar el zapato. ",
+  "% on plan. ": "% según el plan. ",
+  "Sit out": "No apostar",
+  "Back to $10": "Volver a $10",
+  "Bet the max, $100": "Apostar el máximo, $100",
+  "Bet $160 anyway": "Apostar $160 de todos modos",
+  "Press to $80": "Subir a $80",
+  "Stay at $40": "Mantener $40",
+  "Back to 1 unit, $10": "Volver a 1 unidad, $10",
+  "On to 2 units, $20": "Pasar a 2 unidades, $20",
+  "Repeat $30": "Repetir $30",
+  "Stay at 1 unit, $10": "Mantener 1 unidad, $10",
+  "Drop the bet": "Dejar de apostar",
+  "Press to $20": "Subir a $20",
+  "Press to $30": "Subir a $30",
+  "Repeat Banker $10": "Repetir $10 a Banca",
+  "Raise to $20": "Subir a $20",
+  "New cycle, Banker $10": "Ciclo nuevo, $10 a Banca",
+  "YOU WALKED AWAY": "TE RETIRASTE A TIEMPO",
+  "PLAYER WINS!": "¡GANA EL JUGADOR!",
+  "DRAGON 7!": "¡DRAGÓN 7!",
+  "PANDA 8!": "¡PANDA 8!",
+  " NIGHTS AT THE GOAL": " SESIONES CON META ALCANZADA",
+  "NEW ALL-TIME HIGH": "NUEVO RÉCORD TOTAL",
+  "HOT STREAK": "BUENA RACHA",
+  "ON FIRE": "EN RACHA",
+  "UNSTOPPABLE": "IMPARABLE",
+  "NEW PERSONAL BEST": "NUEVO RÉCORD PERSONAL",
+  "STOP LOSS HIT": "LÍMITE DE PÉRDIDA ALCANZADO",
+  "You're in": "Ya tienes acceso",
+  "The full table is open.": "La mesa completa está disponible.",
+  "Full table": "Mesa completa",
+  "Lifetime $29.99": "De por vida: $29.99",
+  "Best value": "Mejor precio",
+  "Monthly $4.99": "Mensual: $4.99",
+  "Already a member? Sign in": "¿Ya tienes cuenta? Inicia sesión",
+  "We couldn't confirm that payment.": "No pudimos confirmar ese pago.",
+  "Restore access": "Restaurar acceso",
+  "Plan: ": "Plan: ",
+  "✓ Last hand on plan": "✓ Última mano según el plan",
+  "No nights yet. Finish one with Walk away, the goal, or the stop.": "Aún no hay sesiones. Termina una al retirarte, alcanzar la meta o llegar al límite.",
+  "On plan": "Según el plan",
+  "Start": "Inicio",
+  "End": "Fin",
+  "Net": "Resultado",
+  "Peak bankroll": "Saldo máximo",
+  "Make a walk-away card": "Crear una tarjeta de salida",
+  "Start a new night": "Empezar una sesión nueva",
+  "Keep playing": "Seguir jugando",
+  "Start a new night?": "¿Empezar una sesión nueva?",
+  "Your bankroll resets to $500 and a fresh shoe is shuffled.": "Tu saldo volverá a $500 y se barajará un zapato nuevo.",
+  "First name on the card, optional": "Nombre en la tarjeta (opcional)",
+  "Tens and face cards count 0. Aces count 1. Every other card counts its number. Only the last digit is kept, so 15 is 5.": "Los dieces y las figuras valen 0. Los ases valen 1. Las demás cartas valen su número. Solo cuenta la última cifra: 15 se convierte en 5.",
+  "A natural is a two-card 8 or 9. A natural ends the hand. Nobody takes a third card.": "Un natural es un 8 o un 9 con dos cartas. Si hay un natural, termina la mano y nadie recibe una tercera carta.",
+  "If nobody has a natural, Player draws on 0 through 5 and stands on 6 or 7.": "Si no hay un natural, el Jugador recibe carta con 0 a 5 y se planta con 6 o 7.",
+  "Banker then draws by the standard third-card table, using Player’s third card when there is one.": "La Banca aplica entonces la tabla estándar de la tercera carta, teniendo en cuenta la tercera carta del Jugador si la hay.",
+  "How a hand works": "Cómo funciona una mano",
+  "What the boxes pay": "Pagos de las apuestas",
+  "Answer all three questions about a strategy to earn its trophy. No wins or nights played are required.": "Responde bien las tres preguntas para ganar el trofeo de esa estrategia. No hace falta ganar manos ni jugar un mínimo de sesiones.",
+  "pays 1 to 1. It pushes on a tie.": "paga 1 a 1. Si hay empate, se devuelve la apuesta.",
+  "pays 1 to 1, and pushes when Banker wins with a three-card 7.": "paga 1 a 1. Si la Banca gana con un 7 de tres cartas, se devuelve la apuesta.",
+  "pays 8 to 1. Player and Banker both push.": "paga 8 a 1. Se devuelven las apuestas al Jugador y a la Banca.",
+  "pays 40 to 1 when Banker wins with a three-card 7.": "paga 40 a 1 si la Banca gana con un 7 de tres cartas.",
+  "pays 25 to 1 when Player wins with a three-card 8. The Player bet still pays 1 to 1 on that hand.": "paga 25 a 1 si el Jugador gana con un 8 de tres cartas. La apuesta al Jugador sigue pagando 1 a 1 en esa mano.",
+  "Dragon 7": "Dragón 7",
+  "Play money only. No cash-out. 21+.": "Solo fichas virtuales. No se puede retirar dinero. 21+.",
+  "When to leave.": "Cuándo retirarte.",
+  "You start with $500. Once you are up $100, leave if you fall $50 below your best. Stop at −$300.": "Empiezas con $500. Cuando hayas ganado $100, retírate si bajas $50 desde tu máximo. Detente en −$300.",
+  "Your best stays on this device. A global board is not connected yet.": "Tu mejor resultado se guarda en este dispositivo. Aún no hay una clasificación global.",
+  "Bet any box, any amount. Nothing tells you the side or the size. Once you are up $100, leave if you fall $50 below your best. Stop at −$300.": "Apuesta en cualquier casilla y por cualquier monto. No hay lado ni tamaño obligatorio. Una vez que ganes $100, retírate si bajas $50 desde tu máximo. Detente en −$300.",
+  "Bet Player, Banker, Tie, Dragon 7, or Panda 8 in any mix.": "Apuesta a Jugador, Banca, Empate, Dragón 7 o Panda 8 en cualquier combinación.",
+  "There is no required amount. The unit on this table is $10 if you want a starting size.": "No hay un monto obligatorio. Si quieres un punto de partida, la unidad de esta mesa es $10.",
+  "Free play has no strategy trophy.": "El juego libre no tiene trofeo de estrategia.",
+  "Bet $10 on Banker every hand. Do not raise after a win and do not double after a loss. Leave once you are up $100, or if you then fall $50 under your best. Stop at −$300.": "Apuesta $10 a Banca en cada mano. No aumentes al ganar ni dobles al perder. Retírate al ganar $100 o si después bajas $50 desde tu máximo. Detente en −$300.",
+  "The unit is $10.": "La unidad es $10.",
+  "Every hand: Banker $10.": "Cada mano: $10 a Banca.",
+  "A win, a loss, and a tie all leave the next bet at $10.": "Ganes, pierdas o empates, la próxima apuesta sigue siendo de $10.",
+  "Do not add a Player bet. Tie, Dragon 7, and Panda 8 are extra and do not replace the Banker unit.": "No añadas una apuesta al Jugador. Empate, Dragón 7 y Panda 8 son adicionales y no sustituyen la unidad a Banca.",
+  "Start at $10 on Banker. Double after a loss. A win returns to $10. If the double would pass the $100 table max, bet $10 again. A tie, or a Banker win with a three-card 7, repeats the same bet. Leave at +$100, then if you fall $50 under your best. Stop at −$300.": "Empieza con $10 a Banca. Dobla al perder. Si ganas, vuelve a $10. Si al doblar superas el máximo de $100, vuelve a apostar $10. Un empate o un 7 ganador de Banca con tres cartas repite la apuesta. Retírate en +$100 o si después bajas $50 desde tu máximo. Detente en −$300.",
+  "The unit is $10 on Banker.": "La unidad es $10 a Banca.",
+  "After a loss, double: $10, $20, $40, $80.": "Al perder, dobla: $10, $20, $40, $80.",
+  "After a win, go back to $10.": "Al ganar, regresa a $10.",
+  "A tie, or Banker winning with a three-card 7, repeats the same bet.": "Un empate o un 7 ganador de Banca con tres cartas repite la apuesta.",
+  "The table max is $100. When the double would be $160, bet $10 again.": "El máximo es $100. Si al doblar llegarías a $160, vuelve a apostar $10.",
+  "Start at $10 on Banker. Press a win to $20, then to $40. The third win goes back to $10. A loss also goes back to $10. Leave at +$100, then if you fall $50 under your best. Stop at −$300.": "Empieza con $10 a Banca. Tras ganar, sube a $20 y luego a $40. Tras la tercera victoria, vuelve a $10. Una pérdida también te devuelve a $10. Retírate en +$100 o si después bajas $50 desde tu máximo. Detente en −$300.",
+  "Win one: bet $20. Win two: bet $40. Win three: back to $10.": "Primera victoria: apuesta $20. Segunda: $40. Tercera: vuelve a $10.",
+  "A loss at any step returns to $10.": "Si pierdes en cualquier paso, vuelve a $10.",
+  "A tie repeats the current step.": "Un empate repite el paso actual.",
+  "Bet the Fibonacci units on Banker: 1, 1, 2, 3, 5, 8, with $10 as one unit. A loss moves one step forward. A win moves two steps back. Leave at +$100, then if you fall $50 under your best. Stop at −$300.": "Apuesta a Banca las unidades de Fibonacci: 1, 1, 2, 3, 5, 8, con $10 por unidad. Una pérdida avanza un paso. Una victoria retrocede dos. Retírate en +$100 o si después bajas $50 desde tu máximo. Detente en −$300.",
+  "One unit is $10 on Banker. The ladder is 1, 1, 2, 3, 5, 8, 13 units.": "Una unidad son $10 a Banca. La secuencia es de 1, 1, 2, 3, 5, 8 y 13 unidades.",
+  "A loss moves one step forward.": "Una pérdida avanza un paso.",
+  "A win moves two steps back, and never below the first 1.": "Una victoria retrocede dos pasos, sin pasar del primer 1.",
+  "A tie stays on the same step.": "Un empate mantiene el mismo paso.",
+  "This is not a double. $10 becomes $10, then $20, then $30.": "No se trata de doblar. $10 pasa a $10, luego $20 y luego $30.",
+  "Bet the ladder 1, 3, 2, 6 on Banker, with $10 as one unit. Any loss returns to $10. Winning the 6 also returns to $10. Leave at +$100, then if you fall $50 under your best. Stop at −$300.": "Sigue la secuencia 1, 3, 2, 6 a Banca con una unidad de $10. Si pierdes, vuelve a $10. También vuelves a $10 si ganas en el paso 6. Retírate en +$100 o si después bajas $50 desde tu máximo. Detente en −$300.",
+  "One unit is $10 on Banker.": "Una unidad son $10 a Banca.",
+  "The rungs are $10, then $30, then $20, then $60.": "Los pasos son $10, $30, $20 y $60.",
+  "A win climbs one rung.": "Una victoria sube un paso.",
+  "A loss, from any rung, returns to $10.": "Una pérdida, en cualquier paso, te devuelve a $10.",
+  "Winning the $60 rung finishes the ladder and the next bet is $10.": "Ganar en el paso de $60 completa la secuencia. La siguiente apuesta es de $10.",
+  "Start at $10 on Banker. Add $10 after a loss. Take $10 off after a win. Never bet less than $10. Leave at +$100, then if you fall $50 under your best. Stop at −$300.": "Empieza con $10 a Banca. Añade $10 cuando pierdas. Reduce $10 cuando ganes. Nunca apuestes menos de $10. Retírate en +$100 o si después bajas $50 desde tu máximo. Detente en −$300.",
+  "The base is $10 on Banker.": "La base es $10 a Banca.",
+  "A loss raises the bet by one unit.": "Una pérdida sube la apuesta en una unidad.",
+  "A win lowers the bet by one unit.": "Una victoria reduce la apuesta en una unidad.",
+  "At $10, a win stays at $10.": "Si apuestas $10 y ganas, sigue en $10.",
+  "A tie repeats the same bet.": "Un empate repite la apuesta.",
+  "Each cycle tries to win one unit after the 5% Banker commission. On this table the unit is $10, so the cycle ends at +$9.50. Start at $10. A loss repeats that bet. A win raises it by $10, but never above the smallest bet that would finish the cycle, and never below $10. A tie changes nothing. When the cycle goal is reached, start the next one at $10. In the book, a $25 unit ends the cycle at +$23.75. In 100,000 trips with a $1,000 bankroll and $25 bets, a +10% goal and a −50% stop left this ahead on 81% of trips, versus 71% for Flat Banker. Losing trips averaged about −$557, versus −$343. It still loses on average. Leave at +$100, then if you fall $50 under your best. Stop at −$300.": "Cada ciclo busca ganar una unidad después de la comisión del 5% de Banca. La unidad aquí es $10, así que la meta es +$9.50. Empieza con $10. Al perder, repite la apuesta. Al ganar, aumenta $10, sin superar la apuesta mínima que cerraría el ciclo y sin bajar de $10. Un empate no cambia nada. Al alcanzar la meta, reinicia en $10. En el libro, una unidad de $25 cierra el ciclo en +$23.75. En 100,000 viajes simulados con banca de $1,000, apuestas de $25, meta de +10% y límite de −50%, el 81% de los viajes acabó con ganancia, frente al 71% con apuesta fija a Banca. Los viajes con pérdida promediaron cerca de −$557 frente a −$343. Aun así, el promedio es una pérdida. Retírate en +$100 o si después bajas $50 desde tu máximo. Detente en −$300.",
+  "One unit is $10 on Banker. A cycle ends at +$9.50, one unit after commission.": "Una unidad son $10 a Banca. La meta de cada ciclo es +$9.50 después de la comisión.",
+  "After a loss, bet the same amount again.": "Después de perder, apuesta el mismo monto.",
+  "After a win, raise by one unit.": "Después de ganar, sube una unidad.",
+  "Never bet more than the smallest bet that would finish the cycle. Never bet under $10.": "No apuestes más que lo mínimo para completar el ciclo ni menos de $10.",
+  "A tie leaves the bet and the cycle where they are.": "Un empate no cambia ni la apuesta ni el ciclo.",
+  "At the goal, the next bet is $10 and the cycle profit goes back to zero.": "Al alcanzar la meta, la siguiente apuesta es de $10 y el beneficio del ciclo vuelve a cero.",
+  "Book simulation, 100,000 trips, $1,000 bankroll, $25 bets, +10% goal and −50% stop: ahead on 81% of trips, versus 71% for Flat Banker. Losing trips averaged about −$557, versus −$343. The average trip is still a loss.": "Simulación del libro: 100,000 viajes, banca de $1,000, apuestas de $25, meta de +10% y límite de −50%. El 81% acabó con ganancia, frente al 71% con apuesta fija a Banca. Los viajes con pérdida promediaron cerca de −$557 frente a −$343. El promedio sigue siendo una pérdida.",
+  "Bet any side and any amount. The rule is the exit. Once you are up $100, leave if you fall $50 below your best. Stop at −$300 even if you have not hit the goal.": "Apuesta al lado que quieras y por cualquier monto. La regla es cuándo retirarte. Cuando ganes $100, retírate si bajas $50 desde tu máximo. Detente en −$300 aunque no hayas alcanzado la meta.",
+  "There is no required bet. Player, Banker, Tie, Dragon 7, and Panda 8 are all allowed.": "No hay apuesta obligatoria. Puedes elegir Jugador, Banca, Empate, Dragón 7 o Panda 8.",
+  "The discipline is leaving.": "La disciplina consiste en retirarse.",
+  "Up $100: walk away, or leave as soon as you are $50 under your best.": "Con $100 de ganancia: retírate ahora, o en cuanto estés $50 por debajo de tu máximo.",
+  "Down $300: the night is over.": "Con $300 de pérdida: se termina la sesión.",
+  "You won the opening 1 unit. Next bet?": "Ganaste al apostar la primera unidad. ¿Cuál es la próxima apuesta?",
+  "3 units, $30": "3 unidades, $30",
+  "2 units, $20": "2 unidades, $20",
+  "6 units, $60": "6 unidades, $60",
+  "You are on the 3-unit step and you lose. Next bet?": "Estás en el paso de 3 unidades y pierdes. ¿Cuál es la próxima apuesta?",
+  "You won the 2-unit step. The last rung is?": "Ganaste en el paso de 2 unidades. ¿Cuál es el último paso?",
+  "4 units, $40": "4 unidades, $40",
+  "New session. The unit is $10. What do you bet?": "Empieza una sesión. La unidad es $10. ¿Qué apuestas?",
+  "Banker $10": "$10 a Banca",
+  "Banker $20": "$20 a Banca",
+  "Player $10": "$10 a Jugador",
+  "You just lost the $10 Banker bet. Next hand?": "Acabas de perder una apuesta de $10 a Banca. ¿Qué apuestas en la próxima mano?",
+  "You won three in a row. The unit is still $10. Next bet?": "Ganaste tres veces seguidas. La unidad sigue siendo $10. ¿Cuál es la próxima apuesta?",
+  "Banker $30": "$30 a Banca",
+  "Banker $40": "$40 a Banca",
+  "You bet $10 and lost. The next bet is?": "Apostaste $10 y perdiste. ¿Cuál es la próxima apuesta?",
+  "You doubled up to $80 and won. Next bet?": "Doblarla te llevó a $80 y ganaste. ¿Cuál es la próxima apuesta?",
+  "Banker $80": "$80 a Banca",
+  "Banker $160": "$160 a Banca",
+  "The double wants $160. The table max is $100. You should?": "La apuesta doblada sería de $160. El máximo de la mesa es $100. ¿Qué haces?",
+  "You won the first unit. Next bet?": "Ganaste la primera unidad. ¿Cuál es la próxima apuesta?",
+  "You won the $20 press. Next bet?": "Ganaste al subir la apuesta a $20. ¿Cuál es la próxima apuesta?",
+  "Banker $60": "$60 a Banca",
+  "You won the $40, the third win. Next bet?": "Ganaste la de $40, tu tercera victoria. ¿Cuál es la próxima apuesta?",
+  "You are on the first 1 and you lose. Next bet in units?": "Estás en el primer 1 y pierdes. ¿Cuál es la próxima apuesta en unidades?",
+  "1 unit, $10": "1 unidad, $10",
+  "Sequence so far, you are on 3 units and you win. Two steps back lands on?": "Estás en 3 unidades y ganas. ¿A dónde llegas si retrocedes dos pasos?",
+  "A tie. You were betting 2 units. Next bet?": "La mano empató. Estabas apostando 2 unidades. ¿Cuál es la próxima apuesta?",
+  "You lost a one-unit bet. Next bet?": "Perdiste una apuesta de una unidad. ¿Cuál es la próxima apuesta?",
+  "You are at 4 units and you win. Next bet?": "Estás en 4 unidades y ganas. ¿Cuál es la próxima apuesta?",
+  "You are at 1 unit and you win. Next bet?": "Estás en 1 unidad y ganas. ¿Cuál es la próxima apuesta?",
+  "New cycle. The unit is $10. What do you bet?": "Empieza un ciclo. La unidad es $10. ¿Qué apuestas?",
+  "You lost $10. The cycle is −$10. Next bet?": "Perdiste $10. El ciclo está en −$10. ¿Cuál es la próxima apuesta?",
+  "A new cycle. The $10 Banker bet wins $9.50, which is one unit after commission. Next bet?": "Empieza un ciclo. La apuesta de $10 a Banca gana $9.50, una unidad después de la comisión. ¿Cuál es la próxima apuesta?",
+  "Account": "Cuenta",
+  "English": "English",
+  "Game language": "Idioma del juego",
+  "Changing language restarts this practice session. Continue?": "Cambiar el idioma reinicia esta sesión de práctica. ¿Continuar?",
+  "Tap Deal": "Pulsa Repartir",
+  " Banker": " a Banca",
+  " Player": " a Jugador",
+  " Tie": " a Empate",
+  " Dragon": " a Dragón",
+  " Panda": " a Panda",
+  " trophy": " · Trofeo",
+  " check": " · Prueba",
+  "d": " días",
+  "Rules and game help are in English.": "Las reglas externas y la ayuda del juego están en inglés."
+};
+  const KEY='wab-play-language-v1';
+  const current=new URL(location.href);
+  const explicit=current.searchParams.get('lang');
+  let language='en';
+  try{
+    const ref=document.referrer && new URL(document.referrer);
+    const localeFromRef=ref && ref.origin===location.origin
+      ? (/^\/es(?:\/|$)/.test(ref.pathname) ? 'es' : ref.pathname==='/' ? 'en' : null) : null;
+    language=explicit==='es'||explicit==='en' ? explicit : (localeFromRef || localStorage.getItem(KEY) || 'en');
+    if(language!=='es') language='en';
+    localStorage.setItem(KEY,language);
+  }catch(e){ if(explicit==='es') language='es'; }
+  const es=language==='es';
+  const t=value=>es && typeof value==='string' && Object.hasOwn(catalog,value) ? catalog[value] : value;
+  document.documentElement.lang=language;
+  if(es) document.title='Simulador gratis de bacará con fichas virtuales | Walk Away Baccarat';
+  function strategyUrl(id){
+    const u=new URL(location.href);
+    if(id==='free') u.searchParams.delete('s'); else u.searchParams.set('s',id);
+    if(es || u.searchParams.has('lang')) u.searchParams.set('lang',language);
+    return u.pathname+u.search+u.hash;
+  }
+  function text(value){
+    if(!es || !value || !value.trim()) return value;
+    if(Object.hasOwn(catalog,value)) return catalog[value];
+    const trimmed=value.trim(), spaces=value.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    let result=t(trimmed);
+    if(result===trimmed){
+      const rules=[
+        [/^(\d+) of (\d+) earned$/, '$1 de $2 obtenidos'],
+        [/^Question (\d+) of 3$/, 'Pregunta $1 de 3'],
+        [/^You got (\d+) of 3\. Review the missed answers, then try again when you’re ready\.$/, 'Acertaste $1 de 3. Revisa las respuestas incorrectas e inténtalo de nuevo.'],
+        [/^Take the (.+) check$/, 'Responder la prueba de $1'],
+        [/^✓ On plan \((\d+) (?:of|de) (\d+) hands\)$/, '✓ Según el plan ($1 de $2 manos)'],
+        [/^✗ Off plan last hand: you bet (.+), plan was (.+)$/, '✗ Última mano fuera del plan: apostaste $1, el plan era $2'],
+        [/^(\d+) (?:of|de) (\d+) hands$/, '$1 de $2 manos'],
+        [/^PAYS /, 'PAGA '],
+        [/^after (\d+) hands\./, 'tras $1 manos.'],
+        [/(\d+)-day streak\.$/, 'racha de $1 días.']
+      ];
+      for(const [pattern,replacement] of rules) result=result.replace(pattern,replacement);
+    }
+    return spaces[1]+result+spaces[3];
+  }
+  function localize(root){
+    const switcher=root.querySelector('#languageSwitch');
+    if(switcher){
+      const u=new URL(location.href);
+      u.searchParams.set('lang',es?'en':'es');
+      switcher.href=u.pathname+u.search+u.hash;
+      switcher.lang=es?'en':'es';
+      switcher.textContent=es?'English':'Español';
+    }
+    if(!es)return;
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    for(let n=walker.nextNode();n;n=walker.nextNode()){
+      if(!n.parentElement || n.parentElement.closest('script,style'))continue;
+      const next=text(n.nodeValue);
+      if(next!==n.nodeValue)n.nodeValue=next;
+    }
+    for(const el of root.querySelectorAll('[aria-label],[title],[placeholder],[alt]')){
+      for(const key of ['aria-label','title','placeholder','alt']){
+        if(el.hasAttribute(key))el.setAttribute(key,text(el.getAttribute(key)));
+      }
+    }
+    for(const el of root.querySelectorAll('a[href]')){
+      if(el===switcher)continue;
+      const href=el.getAttribute('href');
+      if(href==='/'||href==='/#book') el.setAttribute('href',href.replace('/','/es/'));
+      else if(href==='/try/') el.setAttribute('href','/es/try/');
+      else if(href.startsWith('/play/')){
+        const u=new URL(href,location.href);
+        u.searchParams.set('lang','es');
+        el.setAttribute('href',u.pathname+u.search+u.hash);
+      }else if(/^\/(?:help|account|lab|trip|card|results|method)\//.test(href)) {
+        // Those linked destinations are outside the in-game UI.
+        const label=el.textContent.trim();
+        if(label) el.setAttribute('aria-label',label+' (página en inglés)');
+        el.setAttribute('title','Página en inglés');
+      }
+    }
+  }
+  window.WabI18n=Object.freeze({es,t,localize,strategyUrl});
+})();
+</script>
 <script>
 (function(){
+  const loc=window.WabI18n, tr=loc.t;
+  loc.localize(document.body);
   const dailyMode = /(?:\?|&)daily=1(?:&|$)/.test(location.search);
   let dailyClosed = false;
   const $=id=>document.getElementById(id);
@@ -934,7 +1373,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   }
   function voiceClip(file, delay){
     stopBeastVoice();
-    if(!soundOn) return;
+    if(!soundOn || loc.es) return; // The recorded announcements are English-only; effects still play.
     const wait=delay==null?(reduced?0:620):delay;
     try{
       const clip=voiceBank[file] || new Audio('/assets/audio/'+file);
@@ -952,7 +1391,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
       }, wait);
     }catch(e){}
   }
-  function setSound(){ $('soundBtn').setAttribute('aria-label',soundOn?'Sound on':'Sound off'); $('w1').toggleAttribute('hidden',!soundOn); $('w2').toggleAttribute('hidden',!soundOn); $('mute').toggleAttribute('hidden',soundOn); }
+  function setSound(){ $('soundBtn').setAttribute('aria-label',soundOn?tr('Sound on'):tr('Sound off')); $('w1').toggleAttribute('hidden',!soundOn); $('w2').toggleAttribute('hidden',!soundOn); $('mute').toggleAttribute('hidden',soundOn); }
   $('soundBtn').onclick=()=>{ soundOn=!soundOn; try{localStorage.setItem('dct-sound',soundOn?'on':'off');}catch(e){} setSound(); if(soundOn) SFX.chip(); };
   setSound();
 
@@ -998,8 +1437,9 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
       for(let i=0;i<9;i++) extra+='<i class="leaf" style="left:'+(8+i*10)+'%;animation-delay:'+(i*.08)+'s"></i>';
     }
     extra+='<img class="critter" alt="" src="/assets/img/fx/'+(dragon?'dragon7':'panda8')+'.webp">';
-    o.innerHTML=extra+'<p class="beast-title">'+(dragon?'DRAGON 7!':'PANDA 8!')+'</p>'+(amount?'<p class="beast-pay">PAYS '+money(amount)+'</p>':'');
+    o.innerHTML=extra+'<p class="beast-title">'+(dragon?tr('DRAGON 7!'):tr('PANDA 8!'))+'</p>'+(amount?'<p class="beast-pay">PAYS '+money(amount)+'</p>':'');
     o.addEventListener('click', function(ev){ ev.stopPropagation(); dismissBeast(true); });
+    loc.localize(o);
     document.body.appendChild(o);
     if(dragon) SFX.stingDragon(); else SFX.stingPanda();
     voiceClip(dragon?'dragon7.mp3':'panda8.mp3');
@@ -1059,6 +1499,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     o.setAttribute('role','status');
     o.innerHTML='<div class="flash"></div><div class="flash late"></div><p class="beast-title">YOU WALKED AWAY</p><p class="beast-title line2">PLAYER WINS!</p>';
     o.addEventListener('click', function(ev){ ev.stopPropagation(); dismissBeast(true); });
+    loc.localize(o);
     document.body.appendChild(o);
     voiceClip('walkaway.mp3', 0);
     if(!reduced){
@@ -1105,14 +1546,14 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   let prog=null, systemId='free', sys=null, stratFlags=null, stratClean=true, stratHands=0, planHits=0, planTotal=0, planMisses=0, lastOn=true, lastOff=null, payMiss=false;
   const CTX={unit:10,step:5,max:100};
   const TABS=[
-    {id:'free', label:'Free play'},
-    {id:'martingale', label:'Martingale'},
-    {id:'flat-banker', label:'Flat bet'},
+    {id:'free', label:tr('Free play')},
+    {id:'martingale', label:tr('Martingale')},
+    {id:'flat-banker', label:tr('Flat bet')},
     {id:'paroli', label:'Paroli'},
     {id:'fibonacci', label:'Fibonacci'},
     {id:'1326', label:'1-3-2-6'},
     {id:'dalembert', label:"D'Alembert"},
-    {id:'oscar', label:"Oscar's Grind"}
+    {id:'oscar', label:tr("Oscar's Grind")}
   ];
   const LOCK_SVG='<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
   function strategyAllowed(id){
@@ -1167,21 +1608,21 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     if(!prog || premium()) return;
     prog.demoHands=(prog.demoHands||0)+1;
     const warnAt=Math.max(1, freeLimit()-50);
-    if(prog.demoHands===warnAt && !prog.demoWarned){ prog.demoWarned=true; msg('Demo '+demoLeft()+' hands left.'); }
+    if(prog.demoHands===warnAt && !prog.demoWarned){ prog.demoWarned=true; msg(tr('Demo ')+demoLeft()+tr(' hands left.')); }
     if(window.WabProgress) WabProgress.save(prog);
   }
   function strategyNames(){
-    if(!window.WabEngine) return [{id:'free', name:'Free play'}];
+    if(!window.WabEngine) return [{id:'free', name:tr('Free play')}];
     return WabEngine.SYSTEMS.map(s=>({id:s.id, name:s.name}));
   }
   function renderPicker(){
     const btn=$('pickerBtn'), list=$('pickerList');
     if(!btn || !list) return;
     const cur=TABS.filter(function(t){ return t.id===systemId; })[0] || TABS[0];
-    btn.textContent='Strategy: '+cur.label+' ▾';
+    btn.textContent=tr('Strategy: ')+cur.label+' ▾';
     list.innerHTML=TABS.map(function(t){
       const locked=!strategyAllowed(t.id);
-      return '<li role="option" data-id="'+t.id+'"'+(locked?' class="locked" data-locked="1" aria-label="'+t.label+', locked"':'')+'>'+t.label+(locked?LOCK_SVG:'')+'</li>';
+      return '<li role="option" data-id="'+t.id+'"'+(locked?' class="locked" data-locked="1" aria-label="'+t.label+tr(', locked"'):'')+'>'+t.label+(locked?LOCK_SVG:'')+'</li>';
     }).join('');
   }
   const MASTER_SEALS={
@@ -1211,7 +1652,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     if(!MASTER_SEALS[systemId]){box.innerHTML=''; box.parentElement.hidden=true; return;}
     box.parentElement.hidden=false;
     const earned=masteryEarned(systemId);
-    box.innerHTML='<button type="button" class="mastery-strip">'+masterySeal(systemId,earned)+'<span>'+(earned?'Strategy trophy earned':'Take the strategy check')+'</span></button>';
+    box.innerHTML='<button type="button" class="mastery-strip">'+masterySeal(systemId,earned)+'<span>'+(earned?tr('Strategy trophy earned'):tr('Take the strategy check'))+'</span></button>';
   }
   function mile(text){
     const el=$('mile');
@@ -1223,40 +1664,40 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   }
   var RULES={
     free:{
-      box:'Bet any box, any amount. Nothing tells you the side or the size. Once you are up $100, leave if you fall $50 below your best. Stop at −$300.',
-      steps:['Bet Player, Banker, Tie, Dragon 7, or Panda 8 in any mix.','There is no required amount. The unit on this table is $10 if you want a starting size.','Free play has no strategy trophy.']
+      box:tr('Bet any box, any amount. Nothing tells you the side or the size. Once you are up $100, leave if you fall $50 below your best. Stop at −$300.'),
+      steps:[tr('Bet Player, Banker, Tie, Dragon 7, or Panda 8 in any mix.'),tr('There is no required amount. The unit on this table is $10 if you want a starting size.'),tr('Free play has no strategy trophy.')]
     },
     'flat-banker':{
-      box:'Bet $10 on Banker every hand. Do not raise after a win and do not double after a loss. Leave once you are up $100, or if you then fall $50 under your best. Stop at −$300.',
-      steps:['The unit is $10.','Every hand: Banker $10.','A win, a loss, and a tie all leave the next bet at $10.','Do not add a Player bet. Tie, Dragon 7, and Panda 8 are extra and do not replace the Banker unit.']
+      box:tr('Bet $10 on Banker every hand. Do not raise after a win and do not double after a loss. Leave once you are up $100, or if you then fall $50 under your best. Stop at −$300.'),
+      steps:[tr('The unit is $10.'),tr('Every hand: Banker $10.'),tr('A win, a loss, and a tie all leave the next bet at $10.'),tr('Do not add a Player bet. Tie, Dragon 7, and Panda 8 are extra and do not replace the Banker unit.')]
     },
     martingale:{
-      box:'Start at $10 on Banker. Double after a loss. A win returns to $10. If the double would pass the $100 table max, bet $10 again. A tie, or a Banker win with a three-card 7, repeats the same bet. Leave at +$100, then if you fall $50 under your best. Stop at −$300.',
-      steps:['The unit is $10 on Banker.','After a loss, double: $10, $20, $40, $80.','After a win, go back to $10.','A tie, or Banker winning with a three-card 7, repeats the same bet.','The table max is $100. When the double would be $160, bet $10 again.']
+      box:tr('Start at $10 on Banker. Double after a loss. A win returns to $10. If the double would pass the $100 table max, bet $10 again. A tie, or a Banker win with a three-card 7, repeats the same bet. Leave at +$100, then if you fall $50 under your best. Stop at −$300.'),
+      steps:[tr('The unit is $10 on Banker.'),tr('After a loss, double: $10, $20, $40, $80.'),tr('After a win, go back to $10.'),tr('A tie, or Banker winning with a three-card 7, repeats the same bet.'),tr('The table max is $100. When the double would be $160, bet $10 again.')]
     },
     paroli:{
-      box:'Start at $10 on Banker. Press a win to $20, then to $40. The third win goes back to $10. A loss also goes back to $10. Leave at +$100, then if you fall $50 under your best. Stop at −$300.',
-      steps:['The unit is $10 on Banker.','Win one: bet $20. Win two: bet $40. Win three: back to $10.','A loss at any step returns to $10.','A tie repeats the current step.']
+      box:tr('Start at $10 on Banker. Press a win to $20, then to $40. The third win goes back to $10. A loss also goes back to $10. Leave at +$100, then if you fall $50 under your best. Stop at −$300.'),
+      steps:[tr('The unit is $10 on Banker.'),tr('Win one: bet $20. Win two: bet $40. Win three: back to $10.'),tr('A loss at any step returns to $10.'),tr('A tie repeats the current step.')]
     },
     fibonacci:{
-      box:'Bet the Fibonacci units on Banker: 1, 1, 2, 3, 5, 8, with $10 as one unit. A loss moves one step forward. A win moves two steps back. Leave at +$100, then if you fall $50 under your best. Stop at −$300.',
-      steps:['One unit is $10 on Banker. The ladder is 1, 1, 2, 3, 5, 8, 13 units.','A loss moves one step forward.','A win moves two steps back, and never below the first 1.','A tie stays on the same step.','This is not a double. $10 becomes $10, then $20, then $30.']
+      box:tr('Bet the Fibonacci units on Banker: 1, 1, 2, 3, 5, 8, with $10 as one unit. A loss moves one step forward. A win moves two steps back. Leave at +$100, then if you fall $50 under your best. Stop at −$300.'),
+      steps:[tr('One unit is $10 on Banker. The ladder is 1, 1, 2, 3, 5, 8, 13 units.'),tr('A loss moves one step forward.'),tr('A win moves two steps back, and never below the first 1.'),tr('A tie stays on the same step.'),tr('This is not a double. $10 becomes $10, then $20, then $30.')]
     },
     '1326':{
-      box:'Bet the ladder 1, 3, 2, 6 on Banker, with $10 as one unit. Any loss returns to $10. Winning the 6 also returns to $10. Leave at +$100, then if you fall $50 under your best. Stop at −$300.',
-      steps:['One unit is $10 on Banker.','The rungs are $10, then $30, then $20, then $60.','A win climbs one rung.','A loss, from any rung, returns to $10.','Winning the $60 rung finishes the ladder and the next bet is $10.']
+      box:tr('Bet the ladder 1, 3, 2, 6 on Banker, with $10 as one unit. Any loss returns to $10. Winning the 6 also returns to $10. Leave at +$100, then if you fall $50 under your best. Stop at −$300.'),
+      steps:[tr('One unit is $10 on Banker.'),tr('The rungs are $10, then $30, then $20, then $60.'),tr('A win climbs one rung.'),tr('A loss, from any rung, returns to $10.'),tr('Winning the $60 rung finishes the ladder and the next bet is $10.')]
     },
     dalembert:{
-      box:'Start at $10 on Banker. Add $10 after a loss. Take $10 off after a win. Never bet less than $10. Leave at +$100, then if you fall $50 under your best. Stop at −$300.',
-      steps:['The base is $10 on Banker.','A loss raises the bet by one unit.','A win lowers the bet by one unit.','At $10, a win stays at $10.','A tie repeats the same bet.']
+      box:tr('Start at $10 on Banker. Add $10 after a loss. Take $10 off after a win. Never bet less than $10. Leave at +$100, then if you fall $50 under your best. Stop at −$300.'),
+      steps:[tr('The base is $10 on Banker.'),tr('A loss raises the bet by one unit.'),tr('A win lowers the bet by one unit.'),tr('At $10, a win stays at $10.'),tr('A tie repeats the same bet.')]
     },
     oscar:{
-      box:'Each cycle tries to win one unit after the 5% Banker commission. On this table the unit is $10, so the cycle ends at +$9.50. Start at $10. A loss repeats that bet. A win raises it by $10, but never above the smallest bet that would finish the cycle, and never below $10. A tie changes nothing. When the cycle goal is reached, start the next one at $10. In the book, a $25 unit ends the cycle at +$23.75. In 100,000 trips with a $1,000 bankroll and $25 bets, a +10% goal and a −50% stop left this ahead on 81% of trips, versus 71% for Flat Banker. Losing trips averaged about −$557, versus −$343. It still loses on average. Leave at +$100, then if you fall $50 under your best. Stop at −$300.',
-      steps:['One unit is $10 on Banker. A cycle ends at +$9.50, one unit after commission.','After a loss, bet the same amount again.','After a win, raise by one unit.','Never bet more than the smallest bet that would finish the cycle. Never bet under $10.','A tie leaves the bet and the cycle where they are.','At the goal, the next bet is $10 and the cycle profit goes back to zero.','Book simulation, 100,000 trips, $1,000 bankroll, $25 bets, +10% goal and −50% stop: ahead on 81% of trips, versus 71% for Flat Banker. Losing trips averaged about −$557, versus −$343. The average trip is still a loss.']
+      box:tr('Each cycle tries to win one unit after the 5% Banker commission. On this table the unit is $10, so the cycle ends at +$9.50. Start at $10. A loss repeats that bet. A win raises it by $10, but never above the smallest bet that would finish the cycle, and never below $10. A tie changes nothing. When the cycle goal is reached, start the next one at $10. In the book, a $25 unit ends the cycle at +$23.75. In 100,000 trips with a $1,000 bankroll and $25 bets, a +10% goal and a −50% stop left this ahead on 81% of trips, versus 71% for Flat Banker. Losing trips averaged about −$557, versus −$343. It still loses on average. Leave at +$100, then if you fall $50 under your best. Stop at −$300.'),
+      steps:[tr('One unit is $10 on Banker. A cycle ends at +$9.50, one unit after commission.'),tr('After a loss, bet the same amount again.'),tr('After a win, raise by one unit.'),tr('Never bet more than the smallest bet that would finish the cycle. Never bet under $10.'),tr('A tie leaves the bet and the cycle where they are.'),tr('At the goal, the next bet is $10 and the cycle profit goes back to zero.'),tr('Book simulation, 100,000 trips, $1,000 bankroll, $25 bets, +10% goal and −50% stop: ahead on 81% of trips, versus 71% for Flat Banker. Losing trips averaged about −$557, versus −$343. The average trip is still a loss.')]
     },
     walkaway:{
-      box:'Bet any side and any amount. The rule is the exit. Once you are up $100, leave if you fall $50 below your best. Stop at −$300 even if you have not hit the goal.',
-      steps:['There is no required bet. Player, Banker, Tie, Dragon 7, and Panda 8 are all allowed.','The discipline is leaving.','Up $100: walk away, or leave as soon as you are $50 under your best.','Down $300: the night is over.']
+      box:tr('Bet any side and any amount. The rule is the exit. Once you are up $100, leave if you fall $50 below your best. Stop at −$300 even if you have not hit the goal.'),
+      steps:[tr('There is no required bet. Player, Banker, Tie, Dragon 7, and Panda 8 are all allowed.'),tr('The discipline is leaving.'),tr('Up $100: walk away, or leave as soon as you are $50 under your best.'),tr('Down $300: the night is over.')]
     }
   };
   var MEDAL_COPY='<h3>Strategy trophy</h3><p>Answer all three questions about a strategy to earn its trophy. No wins or nights played are required.</p>';
@@ -1272,7 +1713,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     el.textContent=rulesFor(systemId).box;
     if(!more) return;
     more.hidden=true;
-    more.textContent='more';
+    more.textContent=tr('more');
     requestAnimationFrame(function(){
       more.hidden=el.scrollHeight<=el.clientHeight+2;
     });
@@ -1280,7 +1721,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   function openRules(){
     const pack=rulesFor(systemId);
     const def=window.WabEngine && WabEngine.systemDef(systemId);
-    const name=def ? def.name : 'Free play';
+    const name=def ? tr(def.name) : tr('Free play');
     openSheet('<h2>'+esc(name)+' <button class="pill" data-act="close">Done</button></h2>'
       +'<ul>'+pack.steps.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('')+'</ul>'
       +'<p><b>When to leave.</b> You start with $500. Once you are up $100, leave if you fall $50 below your best. Stop at −$300.</p>'
@@ -1301,7 +1742,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     stratHands=0;
     planHits=0; planTotal=0; planMisses=0; lastOn=true; lastOff=null;
     try{ localStorage.setItem('wab-system', id); }catch(e){}
-    if(history.replaceState) history.replaceState(null, '', id==='free'?'/play/':'/play/?s='+id);
+    if(history.replaceState) history.replaceState(null, '', loc.strategyUrl(id));
     renderPicker();
     renderMedals();
     renderBlurb();
@@ -1321,10 +1762,10 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     const tabs=TABS.filter(t=>Object.hasOwn(MASTER_SEALS,t.id)), count=tabs.filter(t=>masteryEarned(t.id)).length;
     const items=tabs.map(function(t){
       const earned=masteryEarned(t.id), allowed=strategyAllowed(t.id);
-      return '<li class="mastery-tile'+(earned?' is-earned':'')+'">'+masterySeal(t.id,earned)+'<div><h3>'+esc(t.label)+'</h3><span class="mastery-status">'+(earned?'✓ Trophy earned':allowed?'Not earned yet':'Full table strategy')+'</span>'
+      return '<li class="mastery-tile'+(earned?' is-earned':'')+'">'+masterySeal(t.id,earned)+'<div><h3>'+esc(t.label)+'</h3><span class="mastery-status">'+(earned?tr('✓ Trophy earned'):allowed?tr('Not earned yet'):tr('Full table strategy'))+'</span>'
         +(!earned && allowed?'<button type="button" class="mastery-action" data-check="'+t.id+'" aria-label="Take the '+esc(t.label)+' check">Take check <span aria-hidden="true">›</span></button>':'')+'</div></li>';
     }).join('');
-    masterySheet(masteryHeader('Strategy trophies','<button class="pill" type="button" data-act="close">Done</button>')+'<p class="mastery-deck">Earn one trophy per strategy by answering all three questions. No wins or nights played are required.</p><p class="mastery-count">'+count+' of '+tabs.length+' earned</p><ul class="mastery-gallery">'+items+'</ul>');
+    masterySheet(masteryHeader(tr('Strategy trophies'),'<button class="pill" type="button" data-act="close">Done</button>')+'<p class="mastery-deck">Earn one trophy per strategy by answering all three questions. No wins or nights played are required.</p><p class="mastery-count">'+count+tr(' of ')+tabs.length+' earned</p><ul class="mastery-gallery">'+items+'</ul>');
   }
   function startMastery(id){
     if(!Object.hasOwn(MASTER_SEALS,id) || !strategyAllowed(id)) return;
@@ -1337,14 +1778,14 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     showMasteryQuestion();
   }
   function masteryUnavailable(){
-    masterySheet(masteryHeader('Check unavailable','')+'<p>The questions didn’t load. Refresh the page and try again.</p><button type="button" class="pill" data-case>Back to trophies</button>');
+    masterySheet(masteryHeader(tr('Check unavailable'),'')+'<p>The questions didn’t load. Refresh the page and try again.</p><button type="button" class="pill" data-case>Back to trophies</button>');
   }
   function showMasteryQuestion(){
     const run=masteryRun; if(!run) return;
     const row=run.list[run.pos], order=row.q.choices.map((_,i)=>i);
     for(let j=order.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[order[j],order[k]]=[order[k],order[j]];}
-    const answers=order.map(i=>'<label class="mastery-choice"><input type="radio" required name="answer" value="'+i+'"><span>'+esc(row.q.choices[i].t)+'</span></label>').join('');
-    masterySheet(masteryHeader(run.label,'<button type="button" class="pill" data-case>Exit check</button>')+'<p class="mastery-count">Question '+(run.pos+1)+' of 3</p><form id="masteryForm"><fieldset><legend>'+esc(row.q.prompt)+'</legend>'+answers+'</fieldset><button type="submit" class="pill primary">'+(run.pos===2?'See result':'Next question')+'</button></form>');
+    const answers=order.map(i=>'<label class="mastery-choice"><input type="radio" required name="answer" value="'+i+'"><span>'+esc(tr(row.q.choices[i].t))+'</span></label>').join('');
+    masterySheet(masteryHeader(run.label,'<button type="button" class="pill" data-case>Exit check</button>')+'<p class="mastery-count">Question '+(run.pos+1)+' of 3</p><form id="masteryForm"><fieldset><legend>'+esc(tr(row.q.prompt))+'</legend>'+answers+'</fieldset><button type="submit" class="pill primary">'+(run.pos===2?tr('See result'):tr('Next question'))+'</button></form>');
     const form=$('masteryForm');
     form.onsubmit=function(e){
       e.preventDefault(); const input=form.querySelector('input:checked');
@@ -1360,10 +1801,10 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     if(run.hits===3){
       if(!masteryEarned(run.id)){ WabProgress.passQuiz(prog,run.id); WabProgress.save(prog); }
       renderMedals();
-      masterySheet('<div class="mastery-award">'+masterySeal(run.id,true)+masteryHeader(run.label+' trophy','')+'<p>All three answers correct. You know how this strategy works.</p><button type="button" class="pill primary" data-case>View trophy case</button></div>');
+      masterySheet('<div class="mastery-award">'+masterySeal(run.id,true)+masteryHeader(run.label+tr(' trophy'),'')+'<p>All three answers correct. You know how this strategy works.</p><button type="button" class="pill primary" data-case>View trophy case</button></div>');
     }else{
-      const feedback=run.misses.map(row=>'<li>'+esc(row.q.prompt)+'<br><strong>'+esc(row.q.choices[row.key].t)+'</strong></li>').join('');
-      masterySheet(masteryHeader(run.label+' check','')+'<p>You got '+run.hits+' of 3. Review the missed answers, then try again when you’re ready.</p><ul class="mastery-review">'+feedback+'</ul><div class="btnrow"><button type="button" class="pill primary" data-check="'+run.id+'">Try again</button><button type="button" class="pill" data-case>Back to trophies</button></div>');
+      const feedback=run.misses.map(row=>'<li>'+esc(tr(row.q.prompt))+'<br><strong>'+esc(tr(row.q.choices[row.key].t))+'</strong></li>').join('');
+      masterySheet(masteryHeader(run.label+tr(' check'),'')+'<p>You got '+run.hits+' of 3. Review the missed answers, then try again when you’re ready.</p><ul class="mastery-review">'+feedback+'</ul><div class="btnrow"><button type="button" class="pill primary" data-check="'+run.id+'">Try again</button><button type="button" class="pill" data-case>Back to trophies</button></div>');
     }
   }
   $('sheetIn').addEventListener('click',function(e){
@@ -1373,11 +1814,11 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   function moneyAmt(n){ return '$'+Math.abs(Math.round(n)); }
   function describeBet(B){
     const bits=[];
-    if(B.banker) bits.push(moneyAmt(B.banker)+' Banker');
-    if(B.player) bits.push(moneyAmt(B.player)+' Player');
-    if(B.tie) bits.push(moneyAmt(B.tie)+' Tie');
-    if(B.dragon) bits.push(moneyAmt(B.dragon)+' Dragon');
-    if(B.panda) bits.push(moneyAmt(B.panda)+' Panda');
+    if(B.banker) bits.push(moneyAmt(B.banker)+tr(' Banker'));
+    if(B.player) bits.push(moneyAmt(B.player)+tr(' Player'));
+    if(B.tie) bits.push(moneyAmt(B.tie)+tr(' Tie'));
+    if(B.dragon) bits.push(moneyAmt(B.dragon)+tr(' Dragon'));
+    if(B.panda) bits.push(moneyAmt(B.panda)+tr(' Panda'));
     return bits.length?bits.join(' + '):'$0';
   }
   function shortStake(B, sug){
@@ -1387,9 +1828,9 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     return describeBet(B);
   }
   function describePlan(sug){
-    if(!sug || sug.exit) return 'any bet';
-    if(!sug.side || !sug.amount) return 'no bet';
-    return moneyAmt(sug.amount)+' on '+(sug.side==='player'?'Player':'Banker');
+    if(!sug || sug.exit) return tr('any bet');
+    if(!sug.side || !sug.amount) return tr('no bet');
+    return moneyAmt(sug.amount)+tr(' on ')+(sug.side==='player'?tr('Player'):tr('Banker'));
   }
   function noteStrategy(h, B, bankBefore){
     if(!window.WabEngine || !sys || systemId==='free') return;
@@ -1415,7 +1856,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
       if(matched){
         WabEngine.noteVerified(systemId, before, sys, stratFlags, bank, false);
         stratHands+=1;
-        if(stratHands===3) mile('3 hands on the plan');
+        if(stratHands===3) mile(tr('3 hands on the plan'));
       }
     }
   }
@@ -1424,14 +1865,14 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     if(!el) return;
     if(systemId==='free' || !window.WabEngine || !sys){ el.hidden=true; return; }
     const sug=WabEngine.suggest(systemId, sys, CTX, START+(S?S.night:0), null);
-    let html='Plan: '+esc(describePlan(sug));
+    let html=tr('Plan: ')+esc(describePlan(sug));
     if(planTotal){
-      if(lastOn && stratClean) html+=' · <span class="ok">✓ On plan ('+planHits+' of '+planTotal+' hands)</span>';
+      if(lastOn && stratClean) html+=' · <span class="ok">✓ On plan ('+planHits+tr(' of ')+planTotal+' hands)</span>';
       else if(!lastOn && lastOff) html+=' · <span class="bad">✗ Off plan last hand: you bet '+esc(lastOff.bet)+', plan was '+esc(lastOff.plan)+'</span>';
-      else html+=' · <span class="ok">✓ Last hand on plan</span> · '+planHits+' of '+planTotal;
+      else html+=' · <span class="ok">✓ Last hand on plan</span> · '+planHits+tr(' of ')+planTotal;
     }
     el.hidden=false;
-    el.innerHTML=html;
+    el.innerHTML=html; loc.localize(el);
   }
   function nightsSum(){
     var rows=(prog && prog.nights) || [];
@@ -1444,7 +1885,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     const tonight=S ? S.night : 0;
     const all=nightsSum() + (S && !S.nightSaved ? tonight : 0);
     const chip=function(n){ return '<b class="'+(n>=0?'up':'dn')+'">'+(n>0?'+':'')+money(n)+'</b>'; };
-    el.innerHTML='Tonight '+chip(tonight)+' · All-time '+chip(all);
+    el.innerHTML=tr('Tonight ')+chip(tonight)+tr(' · All-time ')+chip(all);
   }
   function goalRun(rows){
     var n=0;
@@ -1462,8 +1903,8 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     });
     const total=nightsSum();
     const run=goalRun(prog.nights||[]);
-    if(run>=2) showFx(run+' NIGHTS AT THE GOAL');
-    else if(total>beforePeak && S.night>0) showFx('NEW ALL-TIME HIGH');
+    if(run>=2) showFx(run+tr(' NIGHTS AT THE GOAL'));
+    else if(total>beforePeak && S.night>0) showFx(tr('NEW ALL-TIME HIGH'));
     WabProgress.save(prog);
     paintNightLine();
   }
@@ -1489,14 +1930,14 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
       }).join(' ');
       spark='<svg class="spark" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><polyline fill="none" stroke="#e0c56a" stroke-width="2" points="'+coords+'"/></svg>';
     }
-    const endName={goal:'Walked at goal', stop:'Stop-loss', quit:'Quit'};
+    const endName={goal:tr('Walked at goal'), stop:tr('Stop-loss'), quit:tr('Quit')};
     const list=rows.map(function(n){
-      const when=new Date(n.at).toLocaleDateString('en-US', {month:'short', day:'numeric'});
+      const when=new Date(n.at).toLocaleDateString(loc.es?'es-US':'en-US', {month:'short', day:'numeric'});
       const tab=TABS.filter(function(t){ return t.id===n.strategy; })[0];
-      return '<div class="nightrow"><span>'+esc(when)+'</span><span>'+esc(tab?tab.label:n.strategy)+' · '+n.hands+' hands · '+esc(endName[n.ending]||n.ending)+'</span><b class="'+(n.net>=0?'up':'dn')+'">'+(n>0?'+':'')+money(n.net)+'</b></div>';
+      return '<div class="nightrow"><span>'+esc(when)+'</span><span>'+esc(tab?tab.label:n.strategy)+' · '+n.hands+tr(' hands · ')+esc(endName[n.ending]||n.ending)+'</span><b class="'+(n.net>=0?'up':'dn')+'">'+(n>0?'+':'')+money(n.net)+'</b></div>';
     }).join('') || '<p class="note">No nights yet. Finish one with Walk away, the goal, or the stop.</p>';
     openSheet('<h2>My nights <button class="pill" data-act="close">Done</button></h2>'
-      +'<p class="note">'+rows.length+' nights · '+winPct+'% winning · '+goals+' walked away at the goal · All-time '+(total>0?'+':'')+money(total)+'</p>'
+      +'<p class="note">'+rows.length+tr(' nights · ')+winPct+tr('% winning · ')+goals+tr(' walked away at the goal · All-time ')+(total>0?'+':'')+money(total)+'</p>'
       +spark+list);
   }
   function finishStrategy(ending){
@@ -1541,15 +1982,15 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     const staked=Object.values(S.bets).some(function(amount){ return amount>0; });
     const dealing=S.phase!=='bet';
     const step=dealing||staked?3:firstHandChipPicked?2:1;
-    const label='Practice hand · '+step+'/3';
-    const hint=dealing?'Watch the cards. The table draws any third card automatically.':staked?'Press Deal to see how the cards are drawn.':firstHandChipPicked?'Choose Player, Banker or Tie to place a practice bet.':'Choose a chip, or use the highlighted chip and choose a bet.';
+    const label=tr('Practice hand · ')+step+'/3';
+    const hint=dealing?tr('Watch the cards. The table draws any third card automatically.'):staked?tr('Press Deal to see how the cards are drawn.'):firstHandChipPicked?tr('Choose Player, Banker or Tie to place a practice bet.'):tr('Choose a chip, or use the highlighted chip and choose a bet.');
     if($('firstHandStep').textContent!==label) $('firstHandStep').textContent=label;
     if($('firstHandText').textContent!==hint) $('firstHandText').textContent=hint;
   }
   $('firstHandDismiss').onclick=function(){ finishFirstHandGuide(); };
   function newNight(){
     S={mainSheet:null,rounds:0,justDone:false,alert:null,broke:false,shoe:freshShoe(),hand:1,bet:10,cyc:0,night:0,peak:0,trailing:false,stopped:false,walked:false,streak:0,bestStreak:0,bestHand:0,stats:{n:0,nc:0,count:0,oscar:0,dragon:0,hands:0,dragonHits:0},phase:'bet',last:null,oscarWhy:null,bets:{banker:0,player:0,tie:0,dragon:0,panda:0}};
-    skipSettle=null; userCount=0; clearCards(); msg(dailyMode?'Daily shoe. 40 hands, $500. These hands are not part of the demo.':firstHandEligible()?'':'Choose a chip, choose a bet, then press Deal.'); render();
+    skipSettle=null; userCount=0; clearCards(); msg(dailyMode?tr('Daily shoe. 40 hands, $500. These hands are not part of the demo.'):firstHandEligible()?'':tr('Choose a chip, choose a bet, then press Deal.')); render();
     if(dailyMode && window.WabStick && window.WabEngine){
       const day=WabStick.chicagoDate();
       S.shoe=WabEngine.freshShoe(8, WabStick.rngFor(day));
@@ -1575,8 +2016,8 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     $('handsFig').textContent=String(S.stats.hands||0);
     const demo=$('demoFig'), lab=$('demoLab');
     const pill=$('demoPill');
-    if(pill && pill.firstChild) pill.firstChild.nodeValue=premium()?'Full ':'Demo ';
-    if(premium()){ lab.textContent='Game'; demo.textContent='Full'; }
+    if(pill && pill.firstChild) pill.firstChild.nodeValue=premium()?tr('Full '):tr('Demo ');
+    if(premium()){ lab.textContent=tr('Game'); demo.textContent=tr('Full'); }
     else { lab.textContent='Demo'; demo.textContent=String(demoLeft()); }
     if(S.phase==='bet') bankShown=S.night;
     const n=S.phase==='bet'?S.night:bankShown;
@@ -1588,11 +2029,11 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
       const note=document.createElement('div');
       note.className='banner stop';
       note.innerHTML='We couldn\'t confirm that payment. <a href="/account/">Restore access</a>';
-      bn.appendChild(note);
+      loc.localize(note); bn.appendChild(note);
     }
-    if(S.walked) add('walk','You fell $50 below your best of '+money(S.peak)+'. Time to walk with '+money(S.night)+'.');
-    else if(S.stopped) add('stop','Past your −$300 stop. Tap $ to start a fresh night with $500.');
-    else if(S.trailing) add('walk','Up $100. Leave if you fall to '+money(S.peak-50)+'.');
+    if(S.walked) add('walk',tr('You fell $50 below your best of ')+money(S.peak)+tr('. Time to walk with ')+money(S.night)+'.');
+    else if(S.stopped) add('stop',tr('Past your −$300 stop. Tap $ to start a fresh night with $500.'));
+    else if(S.trailing) add('walk',tr('Up $100. Leave if you fall to ')+money(S.peak-50)+'.');
     renderCoach();
     renderPlan();
     renderMedals();
@@ -1607,12 +2048,12 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
       el.hidden=false;
       el.className='streak'+(S.streak>=7?' max':S.streak>=5?' fire':S.streak>=3?' hot':'');
       el.innerHTML='<i class="flame" aria-hidden="true"></i>'+S.streak;
-      el.title='Best this night: '+S.bestStreak;
+      el.title=tr('Best this night: ')+S.bestStreak;
     }else if(S.bestStreak>0){
       el.hidden=false;
       el.className='streak dim';
-      el.textContent='best '+S.bestStreak;
-      el.title='Best this night: '+S.bestStreak;
+      el.textContent=tr('best ')+S.bestStreak;
+      el.title=tr('Best this night: ')+S.bestStreak;
     }else el.hidden=true;
   }
   let fxTimer=null;
@@ -1633,12 +2074,12 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     setTimeout(function(){ d.remove(); }, 900);
   }
   function cardEl(c,third){ const d=document.createElement('div'); d.className='c'+(c.s==='♥'||c.s==='♦'?' red':'')+(third?' third':'');
-    d.setAttribute('aria-label',c.r+' of '+{'♠':'spades','♥':'hearts','♦':'diamonds','♣':'clubs'}[c.s]);
+    d.setAttribute('aria-label',c.r+tr(' of ')+{'♠':tr('spades'),'♥':tr('hearts'),'♦':tr('diamonds'),'♣':tr('clubs')}[c.s]);
     d.innerHTML='<span class="r">'+c.r+'<i>'+c.s+'</i></span><span class="s">'+c.s+'</span>'; return d; }
 
   /* ---------- input ---------- */
   document.querySelectorAll('#rail .chip').forEach(c=>c.onclick=()=>{ audio(); chip=+c.dataset.v; document.querySelectorAll('#rail .chip').forEach(x=>x.classList.toggle('sel',x===c)); firstHandChipPicked=true; renderFirstHandGuide(); SFX.tick(); });
-  document.querySelectorAll('.box').forEach(bx=>{ const place=()=>{ if(S.phase!=='bet') return; audio(); const tot=S.bets.banker+S.bets.player+S.bets.tie+S.bets.dragon+S.bets.panda; if(tot+chip>START+S.night){ msg('Not enough left in your bankroll for that chip.',true); SFX.wrong(); return; } S.bets[bx.dataset.bet]+=chip; SFX.chip(); renderBets(); msg(''); };
+  document.querySelectorAll('.box').forEach(bx=>{ const place=()=>{ if(S.phase!=='bet') return; audio(); const tot=S.bets.banker+S.bets.player+S.bets.tie+S.bets.dragon+S.bets.panda; if(tot+chip>START+S.night){ msg(tr('Not enough left in your bankroll for that chip.'),true); SFX.wrong(); return; } S.bets[bx.dataset.bet]+=chip; SFX.chip(); renderBets(); msg(''); };
     bx.onclick=place; bx.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); place(); } }; });
   $('clearBtn').onclick=()=>{ for(const k in S.bets) S.bets[k]=0; SFX.tick(); renderBets(); };
   $('walkBtn').onclick=()=>{ if(!S || S.phase!=='bet') return; audio(); showWalkSlam(function(){ openWalk('cash'); }); };
@@ -1648,7 +2089,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     if(e.key==='ArrowUp'||e.key==='='||e.key==='+'){ e.preventDefault(); setCount(1);} else if(e.key==='ArrowDown'||e.key==='-'){ e.preventDefault(); setCount(-1);} });
 
   /* ---------- sheets ---------- */
-  function openSheet(html,main){ if(main) S.mainSheet=html; $('sheetIn').innerHTML=html; $('sheet').hidden=false; const f=$('sheet').querySelector('button'); if(f) f.focus(); }
+  function openSheet(html,main){ if(main) S.mainSheet=html; $('sheetIn').innerHTML=html; loc.localize($('sheetIn')); $('sheet').hidden=false; const f=$('sheet').querySelector('button'); if(f) f.focus(); }
   function nightEnding(){
     if(S.broke) return 'bust';
     if(S.stopped || S.night<=-300) return 'stop';
@@ -1657,25 +2098,25 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   }
   function nightRule(){
     if(systemId==='free') return '';
-    if(S.broke) return 'The bankroll was gone.';
-    if(S.stopped || S.night<=-300) return 'You followed the walk-away rule: this is the −$300 stop-loss.';
-    if(S.walked) return 'You followed the walk-away rule: you were up $100, then you hit the trailing stop.';
-    if(S.night>=100) return 'You followed the walk-away rule: you hit the +$100 target.';
-    var early='You left before the +$100 target, the trailing stop, or the −$300 stop.';
+    if(S.broke) return tr('The bankroll was gone.');
+    if(S.stopped || S.night<=-300) return tr('You followed the walk-away rule: this is the −$300 stop-loss.');
+    if(S.walked) return tr('You followed the walk-away rule: you were up $100, then you hit the trailing stop.');
+    if(S.night>=100) return tr('You followed the walk-away rule: you hit the +$100 target.');
+    var early=tr('You left before the +$100 target, the trailing stop, or the −$300 stop.');
     return early;
   }
   function cheerLine(){
-    if(S.night>0) return 'You walked away up '+money(S.night)+'. That\'s the whole game.';
-    if(S.night<0) return 'You stopped the bleeding at −'+money(Math.abs(S.night))+'.';
-    return 'You walked away even. The night is closed.';
+    if(S.night>0) return tr('You walked away up ')+money(S.night)+tr('. That\'s the whole game.');
+    if(S.night<0) return tr('You stopped the bleeding at −')+money(Math.abs(S.night))+'.';
+    return tr('You walked away even. The night is closed.');
   }
   function openWalk(mode){
     const box=$('alertfx');
     const up=S.night>=0 && !S.broke && !S.stopped;
     box.className='alertfx '+(up?'walk':'stop');
-    $('alertT').textContent=mode==='broke'?'Out of chips':mode==='stop'?'Stop-loss':mode==='walk'?'Lock it in':'Walk away';
+    $('alertT').textContent=mode==='broke'?tr('Out of chips'):mode==='stop'?tr('Stop-loss'):mode==='walk'?tr('Lock it in'):tr('Walk away');
     const net=S.night;
-    const onPlan=systemId==='free'?'':'<div class="wide"><small>On plan</small><b>'+planHits+' of '+planTotal+' hands</b></div>';
+    const onPlan=systemId==='free'?'':'<div class="wide"><small>On plan</small><b>'+planHits+tr(' of ')+planTotal+' hands</b></div>';
     $('alertSum').innerHTML='<div><small>Start</small><b>$500</b></div><div><small>End</small><b>'+money(START+net)+'</b></div><div><small>Net</small><b>'+(net>0?'+':'')+money(net)+'</b></div><div><small>Hands</small><b>'+(S.stats.hands||0)+'</b></div><div class="wide"><small>Peak bankroll</small><b>'+money(START+Math.max(0,S.peak))+'</b></div>'+onPlan;
     $('alertP').textContent=cheerLine();
     $('alertR').textContent=nightRule();
@@ -1683,6 +2124,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     const cardLink='<p class="note"><a href="/card/?strategy='+encodeURIComponent(systemId)+'">Make a walk-away card</a></p>';
     if(mode==='cash' || mode==='broke') $('alertB').innerHTML='<button class="pill primary" data-act="walknight">Start a new night</button>'+cardLink;
     else $('alertB').innerHTML='<button class="pill primary" data-act="walknight">Walk away</button><button class="pill" data-act="dismiss">Keep playing</button>'+cardLink;
+    loc.localize($('alertSum')); loc.localize($('alertB'));
     box.hidden=false;
     if(mode!=='stop' && mode!=='cash' && mode!=='walk'){ if(up) SFX.cheer(); else SFX.sad(); }
     const f=box.querySelector('button'); if(f) f.focus();
@@ -1692,7 +2134,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   function hidePanel(){ $('panel').hidden=true; $('panel').innerHTML=''; $('msg').hidden=false; $('betting').hidden=false; }
   function closeSheet(){ $('sheet').hidden=true; if(S.mainSheet&&S.phase!=='bet'){ openSheet(S.mainSheet); const o=$('sCount'); if(o) o.textContent=sign(userCount)||'0'; } }
   document.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a) return; const act=a.dataset.act;
-    if(act==='walknight'){ $('alertfx').hidden=true; closeSheet(); hidePanel(); finishStrategy(nightEnding()); if(dailyMode){ endDaily(); return; } newNight(); return; } if(act==='dismiss'){ $('alertfx').hidden=true; if(S) S.dismissed=true; stratClean=false; return; } if(act==='close') closeSheet(); if(act==='next') nextHand(); if(act==='minus') setCount(-1); if(act==='plus') setCount(1); if(act==='check') checkCount(); if(act==='night'){ closeSheet(); hidePanel(); finishStrategy(S&&S.night>0?'goal':'stop'); newNight(); } if(act==='shoe'){ if(S.phase!=='bet'){ msg('Finish this hand before shuffling.'); return; } closeSheet(); S.shoe=freshShoe(); S.last=null; userCount=0; clearCards(); msg('New shoe.'); render(); }
+    if(act==='walknight'){ $('alertfx').hidden=true; closeSheet(); hidePanel(); finishStrategy(nightEnding()); if(dailyMode){ endDaily(); return; } newNight(); return; } if(act==='dismiss'){ $('alertfx').hidden=true; if(S) S.dismissed=true; stratClean=false; return; } if(act==='close') closeSheet(); if(act==='next') nextHand(); if(act==='minus') setCount(-1); if(act==='plus') setCount(1); if(act==='check') checkCount(); if(act==='night'){ closeSheet(); hidePanel(); finishStrategy(S&&S.night>0?'goal':'stop'); newNight(); } if(act==='shoe'){ if(S.phase!=='bet'){ msg(tr('Finish this hand before shuffling.')); return; } closeSheet(); S.shoe=freshShoe(); S.last=null; userCount=0; clearCards(); msg(tr('New shoe.')); render(); }
     if(act==='dragon'){ closeSheet(); if($('playMenu')) $('playMenu').hidden=true; dragonParty(0); }
     if(act==='panda'){ closeSheet(); if($('playMenu')) $('playMenu').hidden=true; pandaParty(0); }
     if(act==='shoe' && $('playMenu')) $('playMenu').hidden=true; });
@@ -1751,7 +2193,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     const how=b.dataset.how;
     if(how==='sms'){ location.href='sms:?&body='+encodeURIComponent(text+' '+url); return; }
     if(how==='copy'){
-      const done=function(){ const prev=b.textContent; b.textContent='Copied'; setTimeout(function(){ b.textContent=prev; }, 1200); };
+      const done=function(){ const prev=b.textContent; b.textContent=tr('Copied'); setTimeout(function(){ b.textContent=prev; }, 1200); };
       if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(function(){ done(); });
       else done();
       return;
@@ -1778,21 +2220,24 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   $('blurbMore').onclick=function(){
     const el=$('blurb');
     const open=el.classList.toggle('open');
-    this.textContent=open?'less':'more';
+    this.textContent=open?tr('less'):tr('more');
   };
-  $('gearBtn').setAttribute('aria-label','Menu');
+  $('gearBtn').setAttribute('aria-label',tr('Menu'));
   $('gearBtn').setAttribute('aria-expanded','false');
   $('gearBtn').setAttribute('aria-controls','playMenu');
   $('gearBtn').onclick=function(){
     const m=$('playMenu');
     const open=m.hidden;
-    m.hidden=!open;
+    m.hidden=!open; if(open) loc.localize(m);
     $('gearBtn').setAttribute('aria-expanded', open?'true':'false');
   };
   $('menuHelp').onclick=function(){ $('playMenu').hidden=true; $('helpBtn').click(); };
   $('menuNight').onclick=function(){ $('playMenu').hidden=true; $('nightBtn').click(); };
+  $('languageSwitch').onclick=function(e){
+    if(S && (S.phase!=='bet' || (S.stats && S.stats.hands) || Object.values(S.bets).some(Boolean)) && !confirm(tr('Changing language restarts this practice session. Continue?'))) e.preventDefault();
+  };
   $('menuNights').onclick=function(){ $('playMenu').hidden=true; openNights(); };
-  $('statsBtn').setAttribute('aria-label','Trophy case');
+  $('statsBtn').setAttribute('aria-label',tr('Trophy case'));
   $('statsBtn').onclick=openTrophy;
   $('helpBtn').onclick=openRules;
   $('nightBtn').onclick=()=>openSheet('<h2>Start a new night? <button class="pill" data-act="close">Cancel</button></h2><p class="note">Your bankroll resets to $500 and a fresh shoe is shuffled.</p><div class="btnrow"><button class="pill primary" data-act="night">New night</button></div>');
@@ -1806,18 +2251,18 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     if(S.phase!=='bet') return; audio();
     const B=S.bets;
     if(demoOver()){ openPaywall(); return; }
-    if(!B.banker&&!B.player&&!B.tie&&!B.dragon&&!B.panda){ msg('Tap a chip, then a box.',true); return; }
+    if(!B.banker&&!B.player&&!B.tie&&!B.dragon&&!B.panda){ msg(tr('Tap a chip, then a box.'),true); return; }
     S.stats.n++; S.stats.hands++;
     /* strategy noted after the hand */
 
     const before=S.shoe.pos, rcB=S.shoe.rc, h=playHand();
     S.cur={cards:S.shoe.cards.slice(before,S.shoe.pos),delta:S.shoe.rc-rcB,h,rcBefore:rcB};
     let net=0; const notes=[];
-    if(B.dragon){ if(h.dragon){ net+=40*B.dragon; notes.push('Dragon +'+money(40*B.dragon)); S.stats.dragonHits++; } else { net-=B.dragon; notes.push('Dragon −'+money(B.dragon)); } }
+    if(B.dragon){ if(h.dragon){ net+=40*B.dragon; notes.push(tr('Dragon +')+money(40*B.dragon)); S.stats.dragonHits++; } else { net-=B.dragon; notes.push(tr('Dragon −')+money(B.dragon)); } }
     if(B.panda){ if(h.panda){ net+=25*B.panda; notes.push('Panda +'+money(25*B.panda)); } else { net-=B.panda; notes.push('Panda −'+money(B.panda)); } }
-    if(B.banker){ if(h.res==='B'&&!h.dragon){ net+=B.banker; notes.push('Banker +'+money(B.banker)); } else if(h.res==='P'){ net-=B.banker; notes.push('Banker −'+money(B.banker)); } else notes.push('Banker push'); }
-    if(B.player){ if(h.res==='P'){ net+=B.player; notes.push('Player +'+money(B.player)); } else if(h.res==='B'){ net-=B.player; notes.push('Player −'+money(B.player)); } else notes.push('Player push'); }
-    if(B.tie){ if(h.res==='T'){ net+=8*B.tie; notes.push('Tie +'+money(8*B.tie)); } else { net-=B.tie; notes.push('Tie −'+money(B.tie)); } }
+    if(B.banker){ if(h.res==='B'&&!h.dragon){ net+=B.banker; notes.push(tr('Banker +')+money(B.banker)); } else if(h.res==='P'){ net-=B.banker; notes.push(tr('Banker −')+money(B.banker)); } else notes.push(tr('Banker push')); }
+    if(B.player){ if(h.res==='P'){ net+=B.player; notes.push(tr('Player +')+money(B.player)); } else if(h.res==='B'){ net-=B.player; notes.push(tr('Player −')+money(B.player)); } else notes.push(tr('Player push')); }
+    if(B.tie){ if(h.res==='T'){ net+=8*B.tie; notes.push(tr('Tie +')+money(8*B.tie)); } else { net-=B.tie; notes.push(tr('Tie −')+money(B.tie)); } }
     const fromNight=S.night, toNight=fromNight+net;
     S.phase='dealing'; S.hand++; render(); msg('');
 
@@ -1832,7 +2277,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     },function(){
       $('pTot').textContent=h.pt; $('bTot').textContent=h.bt;
       if(h.res==='P') $('pZone').classList.add('win'); if(h.res==='B') $('bZone').classList.add('win');
-      msg(h.dragon?'DRAGON 7! Banker wins with a three-card 7':h.panda?'PANDA 8! Player wins with a three-card 8':h.res==='T'?'Tie '+h.pt+' – '+h.bt:(h.res==='B'?'Banker':'Player')+' wins '+Math.max(h.pt,h.bt)+' to '+Math.min(h.pt,h.bt));
+      msg(h.dragon?tr('DRAGON 7! Banker wins with a three-card 7'):h.panda?tr('PANDA 8! Player wins with a three-card 8'):h.res==='T'?tr('Tie ')+h.pt+' – '+h.bt:(h.res==='B'?tr('Banker'):tr('Player'))+tr(' wins ')+Math.max(h.pt,h.bt)+tr(' to ')+Math.min(h.pt,h.bt));
       S.phase='reveal';
       const snappy=quick;
       const beat=snappy?280:720;
@@ -1873,10 +2318,10 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
           S.streak=(S.streak||0)+1;
           if(S.streak>S.bestStreak) S.bestStreak=S.streak;
           paintStreak();
-          if(S.streak===3){ showFx('HOT STREAK'); SFX.hot(); }
-          else if(S.streak===5){ showFx('ON FIRE'); SFX.fire(); }
-          else if(S.streak>=7){ showFx('UNSTOPPABLE'); SFX.unstop(); }
-          else if(freshBest) showFx('NEW PERSONAL BEST','best');
+          if(S.streak===3){ showFx(tr('HOT STREAK')); SFX.hot(); }
+          else if(S.streak===5){ showFx(tr('ON FIRE')); SFX.fire(); }
+          else if(S.streak>=7){ showFx(tr('UNSTOPPABLE')); SFX.unstop(); }
+          else if(freshBest) showFx(tr('NEW PERSONAL BEST'),'best');
         }else if(net<0){
           SFX.lose();
           if(S.streak){ SFX.fizzle(); const flame=$('streak'); if(flame){ flame.classList.add('fizzle'); } }
@@ -1918,7 +2363,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
           if(S.alert==='stop'){
             S.alert=null;
             playBankrupt();
-            showFx('STOP LOSS HIT','loss');
+            showFx(tr('STOP LOSS HIT'),'loss');
             let opened=false;
             const openStop=function(){ if(opened) return; opened=true; stopBankrupt(); const el=$('fxbanner'); if(el) el.hidden=true; skipSettle=null; showAlert('stop'); };
             lossTimer=setTimeout(openStop, 1600);
@@ -1958,15 +2403,15 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   }
   function shareDaily(text){
     const url='https://walkawaybaccarat.com/play';
-    if(navigator.share){ navigator.share({title:'Daily shoe', text:text, url:url}).catch(function(){}); return; }
-    if(navigator.clipboard) navigator.clipboard.writeText(text).then(function(){ msg('Copied the daily result.'); });
+    if(navigator.share){ navigator.share({title:tr('Daily shoe'), text:text, url:url}).catch(function(){}); return; }
+    if(navigator.clipboard) navigator.clipboard.writeText(text).then(function(){ msg(tr('Copied the daily result.')); });
   }
   function showDaily(rec, date){
     const St=window.WabStick;
-    const text=St.shareLine(rec, date);
+    const text=loc.es ? ('Zapato del día · '+date+' · '+rec.hands+' manos · '+money(rec.net)+' · fichas virtuales') : St.shareLine(rec, date);
     openSheet('<h2>Daily shoe <button class="pill" data-act="close">Done</button></h2>'
-      +'<p>'+St.pretty(date)+' · '+St.nameOf(rec.strategy||systemId)+'</p>'
-      +'<p><b>'+(rec.net>0?'+':'')+money(rec.net)+'</b> after '+rec.hands+' hands. '+(rec.walked?'You walked away at the goal. ':'You played the shoe out. ')+(rec.onPct==null?'':rec.onPct+'% on plan. ')+rec.streak+'-day streak.</p>'
+      +'<p>'+(loc.es ? new Date(date+'T12:00:00').toLocaleDateString('es-US',{month:'long',day:'numeric'}) : St.pretty(date))+' · '+tr(St.nameOf(rec.strategy||systemId))+'</p>'
+      +'<p><b>'+(rec.net>0?'+':'')+money(rec.net)+'</b> after '+rec.hands+' hands. '+(rec.walked?tr('You walked away at the goal. '):tr('You played the shoe out. '))+(rec.onPct==null?'':rec.onPct+tr('% on plan. '))+rec.streak+'-day streak.</p>'
       +'<p class="note">Your best stays on this device. A global board is not connected yet.</p>'
       +'<div class="btnrow"><button class="pill primary" type="button" id="dailyShare">Share</button></div>');
     const btn=$('dailyShare');
@@ -1995,15 +2440,16 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     if(!trip){ el.hidden=true; return; }
     const left=WabStick.daysUntil(trip.date);
     el.hidden=false;
-    el.textContent=left>0?('Trip '+left+'d'):left===0?'Trip today':'Trip';
+    el.textContent=left>0?(tr('Trip ')+left+tr('d')):left===0?tr('Trip today'):tr('Trip');
   }
   function boot(){
+  loc.localize(document.body); // Auth may have repainted the sign-in label.
   bootProgress();
   newNight();
   paintTripChip();
   requestAnimationFrame(function(){
     ['/assets/img/fx/dragon7.webp','/assets/img/fx/panda8.webp'].forEach(function(src){ const img=new Image(); img.src=src; });
-    ['dragon7.mp3','panda8.mp3','walkaway.mp3'].forEach(function(file){
+    if(!loc.es) ['dragon7.mp3','panda8.mp3','walkaway.mp3'].forEach(function(file){
       const clip=new Audio('/assets/audio/'+file);
       clip.preload='auto';
       voiceBank[file]=clip;
@@ -2035,7 +2481,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   if(shot==='dragon') showBeast('dragon', 400);
   if(shot==='panda') showBeast('panda', 250);
   if(shot==='walk') setTimeout(function(){ showWalkSlam(); }, 40);
-  if(shot==='stop') setTimeout(function(){ playBankrupt(); showFx('STOP LOSS HIT','loss'); }, 40);
+  if(shot==='stop') setTimeout(function(){ playBankrupt(); showFx(tr('STOP LOSS HIT'),'loss'); }, 40);
   function armShoe(list){
     const cards=list.map(function(x){ return {r:x[0], s:x[1], v:val(x[0])}; });
     while(cards.length<24) cards.push({r:'9', s:'♣', v:9});
@@ -2064,7 +2510,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     })();
   }
   if(params.get('paywall')) openPaywall();
-  if(params.get('unlocked')==='1' && premium()) showFx("You're in");
+  if(params.get('unlocked')==='1' && premium()) showFx(tr("You're in"));
   retryCheckout();
   }
   function retryCheckout(){
