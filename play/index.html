@@ -656,8 +656,8 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
 @media(min-width:700px){
   #app{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:14px}
   #app>*{grid-column:1/-1}
-  #app .actionrow{grid-column:1}
-  #app .rail{grid-column:2}
+  #app .rail{grid-column:1}
+  #app .actionrow{grid-column:2}
   #app .st{padding:6px 10px}
   #app .box.player,#app .box.tie,#app .box.banker{padding:8px}
 }
@@ -800,16 +800,16 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     <div class="box tie" role="button" tabindex="0" data-bet="tie"><span class="nm">TIE</span><div class="bets" id="bet-tie"></div><span class="py">pays 8:1</span></div>
     <div class="box banker" role="button" tabindex="0" data-bet="banker"><span class="nm">BANKER</span><div class="bets" id="bet-banker"></div><span class="py">pays 1:1 · 3-card 7 push</span></div>
   </section>
-  <div class="actionrow">
-    <button class="act" id="clearBtn">Clear</button>
-    <button class="act primary" id="dealBtn">Deal</button>
-  </div>
-
   <div class="rail" id="rail">
     <button class="chip" data-v="5" aria-label="5 dollar chip"><span>5</span></button>
     <button class="chip sel" data-v="10" aria-label="10 dollar chip"><span>10</span></button>
     <button class="chip" data-v="25" aria-label="25 dollar chip"><span>25</span></button>
     <button class="chip" data-v="100" aria-label="100 dollar chip"><span>100</span></button>
+  </div>
+
+  <div class="actionrow">
+    <button class="act" id="clearBtn">Clear</button>
+    <button class="act primary" id="dealBtn">Deal</button>
   </div>
   <p class="legal">Play money. No cash-out. <strong>21+</strong>. <a href="tel:18004262537">1-800-GAMBLER</a></p>
 </main>
