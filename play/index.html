@@ -715,8 +715,9 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
 .practice-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px;margin-top:20px}
 .practice-guide a{color:#ffe0a2;text-underline-offset:.22em}
 </style>
+<script defer src="/js/traffic-sprint.js"></script>
 </head>
-<body>
+<body data-traffic-site="baccarat" data-traffic-page="play">
 <canvas id="fx" aria-hidden="true"></canvas>
 <main class="table" id="app">
   <header>
@@ -2299,6 +2300,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     /* strategy noted after the hand */
 
     const before=S.shoe.pos, rcB=S.shoe.rc, h=playHand();
+    window.prodecaTraffic?.record("first_hand");
     S.cur={cards:S.shoe.cards.slice(before,S.shoe.pos),delta:S.shoe.rc-rcB,h,rcBefore:rcB};
     let net=0; const notes=[];
     if(B.dragon){ if(h.dragon){ net+=40*B.dragon; notes.push(tr('Dragon +')+money(40*B.dragon)); S.stats.dragonHits++; } else { net-=B.dragon; notes.push(tr('Dragon −')+money(B.dragon)); } }

@@ -38,8 +38,9 @@
   <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/css/styles.css?v=nav50">
+  <script defer src="/js/traffic-sprint.js"></script>
 </head>
-<body class="page-try">
+<body class="page-try" data-traffic-site="baccarat" data-traffic-page="es-calculator">
   <a class="skip" href="#bankroll">Saltar a la calculadora</a>
   <header class="site-header">
     <div class="bar">
@@ -60,9 +61,14 @@
   </header>
   <main id="content">
     <div class="wrap try-lead">
-      <p class="kicker">Práctica gratis · sin cuenta · 21+</p>
-      <h1>Calculadora de banca para el viaje</h1>
-      <p>Los enlaces de capítulo del libro llegan a la página en inglés. El simulador va primero. Nada de lo que escribes se sube, y aquí no se pide un correo.</p>
+      <p class="kicker">Calculadora gratis · sin cuenta · 21+</p>
+      <h1>Calculadora de bacará: fija tus límites antes de jugar</h1>
+      <p>Prueba cómo cambian los resultados de una sesión simulada cuando ajustas tu presupuesto, tu límite de pérdida y tu tope de manos. Luego puedes guardar esos límites en una tarjeta imprimible. La simulación no predice lo que ocurrirá en un casino.</p>
+      <div class="hero-more no-print" style="margin-block:1.25rem" role="group" aria-label="Herramientas gratuitas">
+        <a class="btn btn-gold" href="#bankroll">Usar la calculadora</a>
+        <a class="btn btn-ghost" href="/play/?lang=es" data-traffic-action="play_launch">Practicar una mano con fichas virtuales</a>
+        <a class="btn btn-ghost" href="#card">Crear mi tarjeta de salida</a>
+      </div>
       <nav class="chapter-nav" aria-label="Capítulos">
         <a href="#leave-ahead">Salir ganando</a>
         <a href="#deal">El reparto</a>
@@ -85,7 +91,7 @@
       <h2>Banca</h2>
       <p>Define el dinero que puedes perder, la apuesta y las líneas donde se acaba la sesión. Los enlaces de capítulo precargan una estrategia en estos controles.</p>
       <aside class="rule-note" aria-label="Reglas de la calculadora" style="border-inline-start:3px solid currentColor;padding-inline-start:1rem;margin-block:1.25rem">
-        <p><strong>Qué simula:</strong> Bacará tradicional de ocho mazos con una comisión del 5% en las apuestas ganadoras a la Banca, como en el estudio del libro. La <a href="/play/?lang=es">mesa con fichas virtuales</a> usa EZ Baccarat, por lo que los resultados no son equivalentes.</p>
+        <p><strong>Qué simula:</strong> Bacará tradicional de ocho mazos con una comisión del 5% en las apuestas ganadoras a la Banca, como en el estudio del libro. La <a href="/play/?lang=es" data-traffic-action="play_launch">mesa con fichas virtuales</a> usa EZ Baccarat, por lo que los resultados no son equivalentes.</p>
         <p><strong>Cómo leer el resultado:</strong> El porcentaje de viajes que terminan con ganancia indica su frecuencia. El resultado esperado es la ganancia o pérdida promedio de todos los viajes simulados. Las ganancias pequeñas y frecuentes pueden coexistir con una pérdida promedio.</p>
       </aside>
       <div id="trip-calc"></div>
@@ -94,7 +100,7 @@
 
     <section id="leave-ahead" class="wrap try-block">
       <p class="kicker">El gancho</p>
-      <h2>7 de cada 10 viajes pueden salir ganando.</h2>
+      <h2>Salir con ganancias más veces no significa ganar en promedio.</h2>
       <p data-lesson="leave-ahead"></p>
       <p>Banca fija, $1,000, apuestas de $25, 100,000 viajes. Sin meta de ganancia, el 44.1% termina adelante y el viaje promedio pierde $49.89. Con una meta de +10% y un límite de −50%, el 70.6% termina adelante. La ganancia promedio es $109.99. La pérdida promedio es $343.11. El viaje promedio igual pierde $23.02, porque esos viajes duraron unas 86 manos en vez de 190.</p>
       <div class="pair">
@@ -230,7 +236,7 @@
         <p id="plan-sentence"><strong>La sesión se acaba</strong> cuando se cruza la meta de ganancia, el límite o el tope de manos. No lo renegocies a mitad del zapato.</p>
         <p class="fine" id="plan-meta"></p>
       </div>
-      <p><a href="#card">Pon estos números en la tarjeta de bolsillo</a> · <a href="/plan/">Abrir la hoja más larga</a></p>
+      <p><a href="#card">Pon estos números en la tarjeta de bolsillo</a> · <a href="/plan/" hreflang="en">Abrir la hoja más larga (en inglés)</a></p>
     </section>
 
     <section id="card" class="wrap try-block">
@@ -250,7 +256,7 @@
       </div>
       <p class="no-print">
         <button class="btn btn-felt" type="button" id="print-card">Imprimir o guardar como PDF</button>
-        <button class="btn btn-gold" type="button" id="download-pdf">Descargar PDF</button>
+        <button class="btn btn-gold" type="button" id="download-pdf" data-traffic-action="card_download">Descargar PDF</button>
         <button class="btn btn-ghost" type="button" id="card-sync">Usar los ajustes de la calculadora</button>
       </p>
     </section>
@@ -277,9 +283,9 @@
 
     <section class="wrap try-block">
       <p class="kicker">Debajo de la práctica gratis</p>
-      <h2>Juega la mesa completa</h2>
-      <p>Vegas es gratis. El mismo zapato de ocho mazos, la misma regla de salida y una mesa en la que de verdad te puedes sentar. Los otros salones son el recorrido de pago. Esa mesa está en inglés.</p>
-      <p><a class="btn btn-gold" href="/play/?lang=es">Jugar la mesa completa</a></p>
+      <h2>Prueba lo aprendido en una mano</h2>
+      <p>La mesa de práctica está disponible en español y usa fichas virtuales. Juega sin registrarte. La mesa usa las reglas de EZ Baccarat, no las reglas con comisión de esta calculadora.</p>
+      <p><a class="btn btn-gold" href="/play/?lang=es" data-traffic-action="play_launch">Jugar con fichas virtuales</a></p>
     </section>
   </main>
   <footer class="site-footer">

@@ -38,8 +38,9 @@
   <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/css/styles.css">
+  <script defer src="/js/traffic-sprint.js"></script>
 </head>
-<body class="page-try">
+<body class="page-try" data-traffic-site="baccarat" data-traffic-page="calculator">
   <a class="skip" href="#bankroll">Skip to the calculator</a>
   <header class="site-header">
     <div class="bar">
@@ -49,14 +50,20 @@
         <a href="/try/" aria-current="page">Calculator</a>
         <a href="/lab/">Lab</a>
         <a href="/help/">Help</a>
+        <a href="/es/try/" lang="es" hreflang="es">Español</a>
       </nav>
     </div>
   </header>
   <main id="content">
     <div class="wrap try-lead">
-      <p class="kicker">Free practice · no account · 21+</p>
-      <h1>Trip Bankroll Calculator</h1>
-      <p>The book’s chapter links land on this page. The simulator is first. Nothing you type is uploaded, and nothing here asks for an email.</p>
+      <p class="kicker">Free calculator · no account · 21+</p>
+      <h1>Baccarat bankroll calculator: set your walk-away limits</h1>
+      <p>See how a budget, a stop-loss and a hand cap change the results of simulated sessions. Then save those limits on a printable card. A simulation does not predict what will happen at a casino.</p>
+      <div class="hero-more no-print" style="margin-block:1.25rem" role="group" aria-label="Free tools">
+        <a class="btn btn-gold" href="#bankroll">Use the calculator</a>
+        <a class="btn btn-ghost" href="/play/" data-traffic-action="play_launch">Practice a hand with virtual chips</a>
+        <a class="btn btn-ghost" href="#card">Make my walk-away card</a>
+      </div>
       <nav class="chapter-nav" aria-label="Chapters">
         <a href="#leave-ahead">Leave ahead</a>
         <a href="#deal">The deal</a>
@@ -79,7 +86,7 @@
       <h2>Bankroll</h2>
       <p>Set the money you can lose, the bet, and the lines where the session ends. Chapter links preload a strategy in these controls.</p>
       <aside class="rule-note" aria-label="Calculator rules" style="border-inline-start:3px solid currentColor;padding-inline-start:1rem;margin-block:1.25rem">
-        <p><strong>What this models:</strong> Traditional eight-deck baccarat with a 5% commission on winning Banker bets, as in the book’s study. The <a href="/play/">play-money table</a> uses EZ Baccarat instead, so the results are not interchangeable. <a href="/help/#baccarat-versions">Compare the two rule sets</a>.</p>
+        <p><strong>What this models:</strong> Traditional eight-deck baccarat with a 5% commission on winning Banker bets, as in the book’s study. The <a href="/play/" data-traffic-action="play_launch">play-money table</a> uses EZ Baccarat instead, so the results are not interchangeable. <a href="/help/#baccarat-versions">Compare the two rule sets</a>.</p>
         <p><strong>How to read the result:</strong> “Leave ahead” is how often a simulated trip ends up. “Expected” is the average gain or loss across all simulated trips. Read both: frequent small wins can still leave you with a loss on average.</p>
       </aside>
       <div id="trip-calc"></div>
@@ -88,7 +95,7 @@
 
     <section id="leave-ahead" class="wrap try-block">
       <p class="kicker">The hook</p>
-      <h2>7 in 10 trips can leave ahead.</h2>
+      <h2>Finishing ahead more often isn’t the same as winning on average</h2>
       <p data-lesson="leave-ahead"></p>
       <p>Flat Banker, $1,000, $25 bets, 100,000 trips. With no win goal, 44.1% finish ahead and the average trip loses $49.89. With a +10% win goal and a −50% stop, 70.6% finish ahead. The average win is $109.99. The average loss is $343.11. The average trip still loses $23.02, because those trips lasted about 86 hands instead of 190.</p>
       <div class="pair">
@@ -244,7 +251,7 @@
       </div>
       <p class="no-print">
         <button class="btn btn-felt" type="button" id="print-card">Print or save as PDF</button>
-        <button class="btn btn-gold" type="button" id="download-pdf">Download PDF</button>
+        <button class="btn btn-gold" type="button" id="download-pdf" data-traffic-action="card_download">Download PDF</button>
         <button class="btn btn-ghost" type="button" id="card-sync">Use calculator settings</button>
       </p>
     </section>
@@ -271,9 +278,9 @@
 
     <section class="wrap try-block">
       <p class="kicker">Below the free practice</p>
-      <h2>Play the full game</h2>
+      <h2>Put what you learned into practice</h2>
       <p>Try the free Vegas table with virtual chips. It uses EZ Baccarat rules rather than the book’s commission rules. The other rooms are part of the paid tour.</p>
-      <p><a class="btn btn-gold" href="/play/">Play the full game</a></p>
+      <p><a class="btn btn-gold" href="/play/" data-traffic-action="play_launch">Play with virtual chips</a></p>
     </section>
   </main>
   <footer class="site-footer">
