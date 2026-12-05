@@ -646,6 +646,11 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
 #app .bankline{flex-wrap:wrap}
 #app .nightline{font-size:11px;overflow-wrap:anywhere}
 #app .msg{line-height:1.35}
+#app .first-hand[hidden]{display:none}
+#app .first-hand{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;padding:4px 10px;margin:0;border:1px solid var(--felt-rim);border-radius:10px;color:#f6ebcf;background:#14342b;font:500 13px/1.35 var(--f-body)}
+#app .first-hand strong{color:var(--gold-hi);font-weight:700}
+#app .first-hand p{margin:0}
+#app .first-hand button{min-height:44px;padding:4px 7px;background:transparent;border:0;color:#f6ebcf;font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 #app .betting{grid-template-columns:minmax(0,1fr) minmax(0,.74fr) minmax(0,1fr);grid-template-rows:minmax(65px,auto);gap:6px}
 #app .betting .box{background:rgba(4,28,21,.32);border:1px solid var(--felt-rim);border-radius:10px;align-content:center;gap:2px;padding:5px}
 #app .betting .box.sel{border-color:var(--sel)}
@@ -813,7 +818,11 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
 
   <section class="panel" id="panel" aria-live="polite" hidden></section>
   <div class="coach" id="coach" aria-live="polite" hidden></div>
-  <div class="msg" id="msg" role="status">Tap a chip, then a box. Then Deal.</div>
+  <aside id="firstHand" class="first-hand" aria-label="First-hand guide" hidden>
+    <p role="status"><strong id="firstHandStep"></strong> <span id="firstHandText"></span></p>
+    <button id="firstHandDismiss" type="button" aria-label="Hide first-hand guide">Hide</button>
+  </aside>
+  <div class="msg" id="msg" role="status">Choose a chip, choose a bet, then press Deal.</div>
   <section class="betting" id="betting" aria-label="Bets">
     <div class="box player" role="button" tabindex="0" data-bet="player"><span class="nm">PLAYER</span><div class="bets" id="bet-player"></div><span class="py">pays 1:1</span></div>
     <div class="box tie" role="button" tabindex="0" data-bet="tie"><span class="nm">TIE</span><div class="bets" id="bet-tie"></div><span class="py">pays 8:1</span></div>
@@ -1512,9 +1521,35 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   function freshShoe(){ const cards=[]; for(let d=0;d<DECKS;d++) for(const s of SUITS) for(const r of RANKS) cards.push({r,s,v:val(r)});
     for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
     const burn=cards[0], n=burn.v===0?10:burn.v; return {cards,pos:1+n,cut:cards.length-CUT_FROM_END,rc:0,burn,burnN:n}; }
+  const firstHandKey='wab-first-hand-guide-v1';
+  let firstHandSeen=false, firstHandChipPicked=false;
+  try { firstHandSeen=localStorage.getItem(firstHandKey)==='done'; }catch(e){}
+  function firstHandEligible(){
+    return !firstHandSeen && !dailyMode && !premium() && prog && !prog.demoHands;
+  }
+  function finishFirstHandGuide(){
+    firstHandSeen=true;
+    try { localStorage.setItem(firstHandKey,'done'); }catch(e){}
+    const wasFocused=document.activeElement===$('firstHandDismiss');
+    renderFirstHandGuide();
+    if(wasFocused){ const chipButton=document.querySelector('#rail .chip.sel') || document.querySelector('#rail .chip'); if(chipButton) chipButton.focus(); }
+  }
+  function renderFirstHandGuide(){
+    const card=$('firstHand'), visible=firstHandEligible() && !!S;
+    card.hidden=!visible;
+    if(!visible) return;
+    const staked=Object.values(S.bets).some(function(amount){ return amount>0; });
+    const dealing=S.phase!=='bet';
+    const step=dealing||staked?3:firstHandChipPicked?2:1;
+    const label='Practice hand · '+step+'/3';
+    const hint=dealing?'Watch the cards. The table draws any third card automatically.':staked?'Press Deal to see how the cards are drawn.':firstHandChipPicked?'Choose Player, Banker or Tie to place a practice bet.':'Choose a chip, or use the highlighted chip and choose a bet.';
+    if($('firstHandStep').textContent!==label) $('firstHandStep').textContent=label;
+    if($('firstHandText').textContent!==hint) $('firstHandText').textContent=hint;
+  }
+  $('firstHandDismiss').onclick=function(){ finishFirstHandGuide(); };
   function newNight(){
     S={mainSheet:null,rounds:0,justDone:false,alert:null,broke:false,shoe:freshShoe(),hand:1,bet:10,cyc:0,night:0,peak:0,trailing:false,stopped:false,walked:false,streak:0,bestStreak:0,bestHand:0,stats:{n:0,nc:0,count:0,oscar:0,dragon:0,hands:0,dragonHits:0},phase:'bet',last:null,oscarWhy:null,bets:{banker:0,player:0,tie:0,dragon:0,panda:0}};
-    skipSettle=null; userCount=0; clearCards(); msg(dailyMode?'Daily shoe. 40 hands, $500. These hands are not part of the demo.':'Tap a chip, then a box. Then Deal.'); render();
+    skipSettle=null; userCount=0; clearCards(); msg(dailyMode?'Daily shoe. 40 hands, $500. These hands are not part of the demo.':firstHandEligible()?'':'Choose a chip, choose a bet, then press Deal.'); render();
     if(dailyMode && window.WabStick && window.WabEngine){
       const day=WabStick.chicagoDate();
       S.shoe=WabEngine.freshShoe(8, WabStick.rngFor(day));
@@ -1534,7 +1569,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   function clearCards(){ ['pCards','bCards'].forEach(id=>$(id).querySelectorAll('.c').forEach(n=>n.remove())); $('pTot').textContent=''; $('bTot').textContent=''; $('pZone').classList.remove('win'); $('bZone').classList.remove('win'); }
   function chipsHTML(amt){ const out=[]; let a=amt; for(const c of [100,25,10,5]) while(a>=c){ out.push(c); a-=c; }
     return out.map((c,i)=>'<span class="chip mini" data-v="'+c+'" style="animation-delay:'+(i*.04)+'s"><span>'+c+'</span></span>').join('')+(amt?'<span class="betamt">'+money(amt)+'</span>':''); }
-  function renderBets(){ for(const k of ['banker','player','tie','dragon','panda']){ $('bet-'+k).innerHTML=chipsHTML(S.bets[k]); document.querySelector('.box[data-bet="'+k+'"]').classList.toggle('sel',S.bets[k]>0); } }
+  function renderBets(){ for(const k of ['banker','player','tie','dragon','panda']){ $('bet-'+k).innerHTML=chipsHTML(S.bets[k]); document.querySelector('.box[data-bet="'+k+'"]').classList.toggle('sel',S.bets[k]>0); } renderFirstHandGuide(); }
   function render(){
     $('dVal').textContent=decksLeft();
     $('handsFig').textContent=String(S.stats.hands||0);
@@ -1602,7 +1637,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     d.innerHTML='<span class="r">'+c.r+'<i>'+c.s+'</i></span><span class="s">'+c.s+'</span>'; return d; }
 
   /* ---------- input ---------- */
-  document.querySelectorAll('#rail .chip').forEach(c=>c.onclick=()=>{ audio(); chip=+c.dataset.v; document.querySelectorAll('#rail .chip').forEach(x=>x.classList.toggle('sel',x===c)); SFX.tick(); });
+  document.querySelectorAll('#rail .chip').forEach(c=>c.onclick=()=>{ audio(); chip=+c.dataset.v; document.querySelectorAll('#rail .chip').forEach(x=>x.classList.toggle('sel',x===c)); firstHandChipPicked=true; renderFirstHandGuide(); SFX.tick(); });
   document.querySelectorAll('.box').forEach(bx=>{ const place=()=>{ if(S.phase!=='bet') return; audio(); const tot=S.bets.banker+S.bets.player+S.bets.tie+S.bets.dragon+S.bets.panda; if(tot+chip>START+S.night){ msg('Not enough left in your bankroll for that chip.',true); SFX.wrong(); return; } S.bets[bx.dataset.bet]+=chip; SFX.chip(); renderBets(); msg(''); };
     bx.onclick=place; bx.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); place(); } }; });
   $('clearBtn').onclick=()=>{ for(const k in S.bets) S.bets[k]=0; SFX.tick(); renderBets(); };
@@ -1868,6 +1903,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
           if(S.trailing&&S.night<=S.peak-50&&!S.walked){ S.walked=true; S.alert='walk'; }
           if(S.night<=-300&&!S.stopped){ S.stopped=true; S.alert='stop'; }
           if(START+S.night<10&&!S.broke){ S.broke=true; S.alert='broke'; }
+          if(firstHandEligible()) finishFirstHandGuide();
           noteDemo();
           noteStrategy(h, B, START+fromNight);
           for(const k in S.bets) S.bets[k]=0;
