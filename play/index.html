@@ -1368,7 +1368,7 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   let spanishVoice=null, spanishCue=null;
   function loadSpanishVoice(file){
     if(!spanishSpeech[file]){
-      spanishSpeech[file]=fetch('/assets/audio/es-'+file).then(function(res){
+      spanishSpeech[file]=fetch('/assets/audio/es-'+file+'?v=dealer-2').then(function(res){
         if(!res.ok) throw new Error('Missing Spanish speech');
         return res.arrayBuffer();
       }).catch(function(){ delete spanishSpeech[file]; return null; });
