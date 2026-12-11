@@ -1,0 +1,24 @@
+{
+  "name": "Walk Away Baccarat",
+  "short_name": "Walk Away",
+  "description": "Book, free practice, and trip tools. No real-money bets.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#0e2419",
+  "theme_color": "#070b09",
+  "icons": [
+    {
+      "src": "/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -81,7 +81,13 @@ const page = `<!DOCTYPE html>
   <meta property="og:url" content="https://walkawaybaccarat.com/results/">
   <meta property="og:image" content="https://walkawaybaccarat.com/assets/og.png">
   <meta name="theme-color" content="#0e2419">
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body class="page-plain">

@@ -52,6 +52,13 @@ function pageHtml(id, system, tier) {
   <meta name="twitter:title" content="${esc(title)} · Walk Away Baccarat">
   <meta name="twitter:description" content="A trophy from the Walk Away Baccarat table.">
   <meta name="twitter:image" content="${image}">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -120,6 +127,13 @@ function indexHtml() {
   <meta property="og:image" content="https://walkawaybaccarat.com/assets/og/trophies/flat-banker-gold.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://walkawaybaccarat.com/assets/og/trophies/flat-banker-gold.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
   <style>
     body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #0c2416; color: #f6edd4; font: 18px/1.45 Georgia, serif; text-align: center; padding: 24px; }
     a { color: #e0c56a; }
