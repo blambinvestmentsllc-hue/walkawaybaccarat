@@ -955,6 +955,59 @@ code.ref {
   letter-spacing: -0.03em;
   text-shadow: 0 0 42px rgba(228, 207, 160, 0.18);
 }
+.play-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.2rem;
+  margin: 1.05rem 0 0;
+}
+.page-home .play-now-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 15.5rem;
+  min-height: 4.25rem;
+  padding: 0.85rem 2.15rem;
+  border-radius: 999px;
+  background: #e4cfa0;
+  color: #1c1914;
+  border: 2px solid #f6edd4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+  font: 800 1.45rem/1 var(--sans);
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.page-home .play-now-btn:hover {
+  background: #f4e7c8;
+  color: #1c1914;
+}
+.page-home .play-now-btn:focus-visible {
+  outline: 3px solid #fffdf8;
+  outline-offset: 4px;
+  color: #1c1914;
+}
+.page-home .play-now-how {
+  font: 650 1.05rem/1 var(--sans);
+  color: var(--gold-2);
+  text-underline-offset: 0.2em;
+}
+.page-home .play-now-how:hover { color: #fffdf8; }
+.page-home .play-now-how:focus-visible {
+  outline: 2px solid #fffdf8;
+  outline-offset: 4px;
+  border-radius: 4px;
+  color: #fffdf8;
+}
+@media (max-width: 720px) {
+  .page-home .play-now-btn {
+    width: 100%;
+    min-height: 4rem;
+    font-size: 1.35rem;
+  }
+}
 .page-home .lede {
   margin: 0.9rem 0 0;
   max-width: 34rem;
@@ -1040,7 +1093,8 @@ code.ref {
   .pcard.c4 { animation-delay: 0.32s; }
   .pchip { animation: chip-in 0.8s ease both; }
   .chip-b { animation-delay: 0.2s; }
-  .page-home .cta-play { animation: pulse 2.8s ease-in-out infinite; }
+  .page-home .cta-play,
+  .page-home .play-now-btn { animation: pulse 2.8s ease-in-out infinite; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pcard { transform: rotate(var(--rot)); }
@@ -1318,5 +1372,6 @@ code.ref {
   html.js .page-home .reveal.in { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .page-home .cta-play { animation: none; }
+  .page-home .cta-play,
+  .page-home .play-now-btn { animation: none; }
 }
