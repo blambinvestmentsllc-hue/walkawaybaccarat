@@ -668,6 +668,11 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
 #app .chip{width:clamp(44px,5vw,52px);height:clamp(44px,5vw,52px);font-size:16px}
 #app .chip.sel{filter:none;outline:2px solid #fff0b1;outline-offset:2px;transform:translateY(-1px)}
 #app :focus-visible{outline:3px solid #fff0b1;outline-offset:2px}
+#app .exit-line{display:flex;flex-wrap:nowrap;align-items:center;justify-self:center;width:max-content;max-width:100%;gap:0 .55rem;margin:0;padding:3px 12px;border:1px solid var(--felt-rim);border-radius:999px;background:#14342b;color:#f6ebcf;font:600 13px/1.2 var(--f-body);overflow-x:auto;scrollbar-width:none}
+#app .exit-line::-webkit-scrollbar{display:none}
+#app .exit-kicker{flex:none;color:#d8c394;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+#app .exit-dot{flex:none;color:#d8c394}
+#app .exit-line a{flex:none;color:var(--gold-hi);font-weight:700;text-underline-offset:2px;white-space:nowrap}
 #app .legal{white-space:normal;line-height:1.4}
 #app #banner:empty,#app .blurb[hidden]{display:none!important}
 @media(max-width:639px){
@@ -700,6 +705,11 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
 @media(max-height:700px){
   #app{--space:5px;--card-w:clamp(64px,14vh,102px)}
   #app .zone{padding-block:5px;gap:3px}
+  #app .exit-line{padding:1px 8px;font-size:12px}
+}
+@media(max-width:380px){
+  #app .exit-line{gap:0 .4rem;padding-inline:8px}
+  #app .exit-kicker{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){
   #app .chip{transition:none}
@@ -742,6 +752,14 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
       <button class="ib" id="nightBtn" aria-label="New night"><span class="glyph">$</span></button>
     </div>
   </header>
+  <nav class="exit-line" id="exitLine" aria-label="Free practice. The method, a walk-away plan, and the book.">
+    <span class="exit-kicker">Before you sit</span>
+    <a href="/method/">Method</a>
+    <span class="exit-dot" aria-hidden="true">·</span>
+    <a href="/plan/">Plan</a>
+    <span class="exit-dot" aria-hidden="true">·</span>
+    <a class="js-book" href="https://www.amazon.com/dp/B0HTKC2YSB" data-traffic-action="amazon_click" target="_blank" rel="noopener" aria-label="Walk Away Baccarat">Book</a>
+  </nav>
   <div class="slidedown" id="playMenu" hidden>
     <fieldset class="deal-settings">
       <legend>Dealing preferences</legend>
@@ -898,6 +916,8 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
   "Walk-away card": "Tarjeta de salida",
   "Results": "Resultados",
   "Method": "Método",
+  "Before you sit": "Antes de sentarte",
+  "Free practice. The method, a walk-away plan, and the book.": "Práctica gratis. El método, un plan de salida y el libro en español. El método y el plan están en inglés.",
   "Shuffle a new shoe": "Barajar un zapato nuevo",
   "Dragon sound": "Sonido del Dragón",
   "Panda sound": "Sonido del Panda",
@@ -1288,13 +1308,20 @@ body{min-height:100vh;min-height:100dvh;background:#11372c radial-gradient(ellip
     for(const el of root.querySelectorAll('a[href]')){
       if(el===switcher)continue;
       const href=el.getAttribute('href');
+      if(el.classList.contains('js-book')){
+        el.setAttribute('href','https://www.amazon.com/dp/B0HVMTF8FG');
+        el.setAttribute('hreflang','es');
+        el.setAttribute('title','Edición impresa en español');
+        el.setAttribute('aria-label','Edición impresa en español');
+        continue;
+      }
       if(href==='/'||href==='/#book') el.setAttribute('href',href.replace('/','/es/'));
       else if(href==='/try/') el.setAttribute('href','/es/try/');
       else if(href.startsWith('/play/')){
         const u=new URL(href,location.href);
         u.searchParams.set('lang','es');
         el.setAttribute('href',u.pathname+u.search+u.hash);
-      }else if(/^\/(?:help|account|lab|trip|card|results|method)\//.test(href)) {
+      }else if(/^\/(?:help|account|lab|trip|card|results|method|plan)\//.test(href)) {
         // Those linked destinations are outside the in-game UI.
         const label=el.textContent.trim();
         if(label) el.setAttribute('aria-label',label+' (página en inglés)');

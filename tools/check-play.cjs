@@ -398,16 +398,28 @@ assert(trophyPage.includes('property="og:image"') && trophyPage.includes("flat-b
 assert(trophyPage.includes('href="/play/"'), "trophy page invites the free table");
 assert(!/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/.test(trophyPage), "trophy page carries no email");
 assert(fs.existsSync(path.join(__dirname, "..", "assets", "og", "trophies", "oscar-master.jpg")), "each trophy has a preview image");
-for (const [page, game, calc] of [
-  [home, "/play/", "/try/"],
-  [homeEs, "/play/?lang=es", "/es/try/"]
+for (const [page, game, calc, book] of [
+  [home, "/play/", "/try/", false],
+  [homeEs, "/play/?lang=es", "/es/try/", true]
 ]) {
   const hero = lead(page, "cine-copy");
   assert(hero.includes('href="' + game + '" data-traffic-action="play_launch"'), "homepage hero leads to the free game");
   assert(hero.includes('href="' + calc + '" data-traffic-action="calculator_launch"'), "homepage hero offers the localized calculator");
   assert(hero.includes('href="' + calc + '#card"'), "homepage hero offers the localized wallet card");
-  assert(!hero.includes("paywall=") && !hero.includes("amazon.com"), "no purchase paths in the homepage hero");
+  assert(!hero.includes("paywall="), "no paywall path in the homepage hero");
+  if (book) {
+    assert(hero.includes('href="/method/"') && hero.includes('href="/plan/"'), "spanish homepage hero links the method and the plan");
+    assert(hero.includes("https://www.amazon.com/dp/B0HVMTF8FG"), "spanish homepage hero links the spanish paperback");
+    assert(hero.includes("https://www.amazon.com/dp/B0HTKC2YSB"), "spanish homepage hero links the english book");
+  } else {
+    assert(!hero.includes("amazon.com"), "no purchase path in the english homepage hero");
+  }
 }
+const play = fs.readFileSync(path.join(__dirname, "..", "play", "index.html"), "utf8");
+assert(play.includes('class="exit-line"'), "play table offers the exit path above the felt");
+assert(play.includes('href="/method/"') && play.includes('href="/plan/"'), "play table links the method and the plan");
+assert(play.includes("https://www.amazon.com/dp/B0HTKC2YSB"), "play table links the english book");
+assert(play.includes("https://www.amazon.com/dp/B0HVMTF8FG"), "spanish play mode links the spanish paperback");
 assert(home.includes("Unlock the full game"), "homepage offers the full game");
 const configHands = fs.readFileSync(path.join(__dirname, "..", "js", "config.js"), "utf8");
 assert(/freeHands:\s*1000/.test(configHands), "FREE_HANDS lives in config");

@@ -1045,6 +1045,14 @@ code.ref {
 .page-home button.cta-book { font: 700 1.05rem/1 var(--sans); }
 .hero-more { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0.85rem 0 0; font-size: 1rem; }
 .hero-more a { font-weight: 600; }
+.exit-note {
+  margin: 0.75rem 0 0;
+  max-width: 38rem;
+  font-size: 0.98rem;
+  line-height: 1.4;
+  color: rgba(243, 238, 228, 0.9);
+}
+.exit-note a { font-weight: 700; text-underline-offset: 0.16em; }
 
 .stage {
   position: relative;
