@@ -23,7 +23,10 @@
   apply("[data-cta='monthly']", payUrl(cfg.stripe.monthlyUrl, "monthly"));
   apply("[data-cta='lifetime']", payUrl(cfg.stripe.lifetimeUrl, "lifetime"));
   apply("[data-cta='walk71']", payUrl(cfg.stripe.walk71Url || cfg.stripe.monthlyUrl, "monthly", cfg.trialCode || "WALK71"));
-  var bookUrl = cfg.bookUrl || (cfg.book && cfg.book.url);
+  var spanish = (document.documentElement.lang || "").toLowerCase().indexOf("es") === 0;
+  var bookUrl = spanish
+    ? (cfg.bookUrlEs || cfg.bookUrl)
+    : (cfg.bookUrl || (cfg.book && cfg.book.url));
   apply("[data-cta='book']", bookUrl);
   if (bookUrl && /^https?:/i.test(bookUrl)) {
     var books = document.querySelectorAll("[data-cta='book']");

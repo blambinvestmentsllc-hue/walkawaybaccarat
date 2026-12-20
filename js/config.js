@@ -23,13 +23,14 @@ window.WAB_CONFIG = {
     monthlyPrice: "$4.99/month",
     lifetimePrice: "$29.99 lifetime"
   },
-  /* Every Get the book control reads bookUrl. The #book section stays on the page. */
-  bookUrl: "https://www.amazon.com/dp/B0HTKC2YSB",
+  /* English pages read bookUrl. Spanish pages read bookUrlEs. */
+  bookUrl: "https://www.amazon.com/dp/B0HVN41YV9",
+  bookUrlEs: "https://www.amazon.com/dp/B0HVMTF8FG",
   book: {
     title: "Walk Away Baccarat",
     subtitle: "The Honest Strategy and Bankroll Playbook for Your Vegas or Macau Trip",
     release: "December 2026",
-    url: "https://www.amazon.com/dp/B0HTKC2YSB"
+    url: "https://www.amazon.com/dp/B0HVN41YV9"
   },
   /* Homepage and /lab/ waitlist. /try/ has no form. */
   waitlist: {

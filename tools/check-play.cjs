@@ -410,7 +410,7 @@ for (const [page, game, calc, book] of [
   if (book) {
     assert(hero.includes('href="/method/"') && hero.includes('href="/plan/"'), "spanish homepage hero links the method and the plan");
     assert(hero.includes("https://www.amazon.com/dp/B0HVMTF8FG"), "spanish homepage hero links the spanish paperback");
-    assert(hero.includes("https://www.amazon.com/dp/B0HTKC2YSB"), "spanish homepage hero links the english book");
+    assert(hero.includes("https://www.amazon.com/dp/B0HVN41YV9"), "spanish homepage hero links the english book");
   } else {
     assert(!hero.includes("amazon.com"), "no purchase path in the english homepage hero");
   }
@@ -418,7 +418,7 @@ for (const [page, game, calc, book] of [
 const play = fs.readFileSync(path.join(__dirname, "..", "play", "index.html"), "utf8");
 assert(play.includes('class="exit-line"'), "play table offers the exit path above the felt");
 assert(play.includes('href="/method/"') && play.includes('href="/plan/"'), "play table links the method and the plan");
-assert(play.includes("https://www.amazon.com/dp/B0HTKC2YSB"), "play table links the english book");
+assert(play.includes("https://www.amazon.com/dp/B0HVN41YV9"), "play table links the english book");
 assert(play.includes("https://www.amazon.com/dp/B0HVMTF8FG"), "spanish play mode links the spanish paperback");
 assert(home.includes("Unlock the full game"), "homepage offers the full game");
 const configHands = fs.readFileSync(path.join(__dirname, "..", "js", "config.js"), "utf8");
