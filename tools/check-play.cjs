@@ -385,7 +385,7 @@ function lead(page, className) {
 }
 for (const [page, game, className] of [
   [tryHtml, "/play/", "wrap try-lead"],
-  [tryEs, "/play/?lang=es", "wrap try-lead"]
+  [tryEs, "/es/play/", "wrap try-lead"]
 ]) {
   const first = lead(page, className);
   assert(first.includes('href="#bankroll"') && first.includes('href="#card"'), "calculator and card are easy to find");
@@ -400,7 +400,7 @@ assert(!/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/.test(trophyPage), "trophy page carries 
 assert(fs.existsSync(path.join(__dirname, "..", "assets", "og", "trophies", "oscar-master.jpg")), "each trophy has a preview image");
 for (const [page, game, calc, book] of [
   [home, "/play/", "/try/", false],
-  [homeEs, "/play/?lang=es", "/es/try/", true]
+  [homeEs, "/es/play/", "/es/try/", true]
 ]) {
   const hero = lead(page, "cine-copy");
   assert(hero.includes('href="' + game + '" data-traffic-action="play_launch"'), "homepage hero leads to the free game");
@@ -416,10 +416,18 @@ for (const [page, game, calc, book] of [
   }
 }
 const play = fs.readFileSync(path.join(__dirname, "..", "play", "index.html"), "utf8");
+const playEs = fs.readFileSync(path.join(__dirname, "..", "es", "play", "index.html"), "utf8");
 assert(play.includes('class="exit-line"'), "play table offers the exit path above the felt");
 assert(play.includes('href="/method/"') && play.includes('href="/plan/"'), "play table links the method and the plan");
 assert(play.includes("https://www.amazon.com/dp/B0HVN41YV9"), "play table links the english book");
-assert(play.includes("https://www.amazon.com/dp/B0HVMTF8FG"), "spanish play mode links the spanish paperback");
+assert(play.includes('rel="canonical" href="https://walkawaybaccarat.com/play/"'), "english play canonical stays clean");
+assert(play.includes('hreflang="es" href="https://walkawaybaccarat.com/es/play/"'), "english play points at the spanish table");
+assert(play.includes("<h1>Free Online Baccarat (EZ Baccarat)</h1>"), "english play heading matches the free-game query");
+assert(playEs.includes('<link rel="canonical" href="https://walkawaybaccarat.com/es/play/">'), "spanish play canonical is the spanish table");
+assert(playEs.includes('hreflang="en" href="https://walkawaybaccarat.com/play/"'), "spanish play points back at the english table");
+assert(playEs.includes("<h1>Bacará Online Gratis (EZ Baccarat)</h1>"), "spanish play heading is in Spanish");
+assert(playEs.includes("https://www.amazon.com/dp/B0HVMTF8FG"), "spanish play links the spanish paperback");
+assert(!playEs.includes("/play/?lang=es") && !homeEs.includes("/play/?lang=es"), "spanish pages no longer send players through the language query");
 assert(home.includes("Unlock the full game"), "homepage offers the full game");
 const configHands = fs.readFileSync(path.join(__dirname, "..", "js", "config.js"), "utf8");
 assert(/freeHands:\s*1000/.test(configHands), "FREE_HANDS lives in config");

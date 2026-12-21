@@ -10,10 +10,10 @@
   var params = new URLSearchParams(location.search);
   if (params.get('traffic_optout') === '1') return;
   var isApp = site === 'prodeca' && /^\/app\/(faa-part-107|series-65|series-66)\/quiz\/?$/.test(location.pathname);
-  var game = site === 'baccarat' && /^\/play\/?$/.test(location.pathname);
+  var game = site === 'baccarat' && /^\/(?:es\/)?play\/?$/.test(location.pathname);
   var page = (d.body && d.body.dataset.trafficPage) || '';
   if (isApp) page = location.pathname.split('/')[2];
-  if (game && params.get('lang') === 'es') page = 'es-play';
+  if (game && /^\/es\/play\/?$/.test(location.pathname)) page = 'es-play';
   var pages = site === 'prodeca' ? ['part-107','series-65','series-66'] :
       ['home','calculator','es-home','es-calculator','play','es-play'];
   function normalize(p) { return p === 'faa-part-107' ? 'part-107' : p; }
