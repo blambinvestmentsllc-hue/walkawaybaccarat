@@ -73,6 +73,15 @@ function pageHtml(id, system, tier) {
     a.cta { display: inline-block; margin-top: 18px; padding: 12px 18px; border-radius: 999px; background: #e0c56a; color: #2a2416; font: 700 16px/1 "Source Sans 3", sans-serif; text-decoration: none; }
     p.fine { margin: 14px 0 0; color: #cbb98a; font: 14px/1.4 "Source Sans 3", sans-serif; }
   </style>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-JTS0P93C1Z"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-JTS0P93C1Z');
+  </script>
 </head>
 <body>
   <article class="card">
@@ -138,6 +147,15 @@ function indexHtml() {
     body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #0c2416; color: #f6edd4; font: 18px/1.45 Georgia, serif; text-align: center; padding: 24px; }
     a { color: #e0c56a; }
   </style>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-JTS0P93C1Z"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-JTS0P93C1Z');
+  </script>
 </head>
 <body>
   <main>
